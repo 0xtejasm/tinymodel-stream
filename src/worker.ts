@@ -3,6 +3,15 @@ import { env, pipeline, TextStreamer } from '@huggingface/transformers';
 // We only ship pre-converted ONNX weights from the Hub.
 env.allowLocalModels = false;
 
+// Cloudflare caps each deployed asset at 25 MiB and the ORT WASM binary is
+// bigger than that, so it is fetched from the CDN at runtime instead of being
+// bundled. Keep this version in sync with onnxruntime-web in package-lock.json.
+const ORT_VERSION = '1.31.0-dev.20260914-8d85527a0';
+const wasm = env.backends.onnx.wasm;
+if (wasm) {
+  wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
+}
+
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
