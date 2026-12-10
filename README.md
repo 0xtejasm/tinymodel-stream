@@ -29,6 +29,10 @@ Only ONNX-converted weights from the Hugging Face Hub are used. Add a model in
 - `src/models.ts` - the model catalog.
 - `?device=wasm` or `?device=webgpu` in the URL forces a backend, useful for debugging.
 
+The ONNX Runtime WASM binary exceeds Cloudflare's 25 MiB per-asset limit, so it
+(and its JS glue) is served from the R2 bucket `tinymodel-assets` at
+`assets.tinymodel.stream`. `scripts/r2-cors.json` holds the bucket CORS rules.
+
 The first visit downloads the weights (the browser caches them). The first answer is
 slower because the runtime compiles the model; later answers are faster.
 
