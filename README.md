@@ -45,11 +45,30 @@ Requires Node 20+.
 
 ## Deploy
 
-Hosted on Cloudflare Pages:
+Hosted on Cloudflare Pages, at `tinymodel.stream`.
+
+### From the dashboard
+
+Connect the GitHub repo in **Workers & Pages → Pages → Connect to Git**:
 
 - Build command: `npm run build`
 - Output directory: `dist`
-- Domain: `tinymodel.stream`
+
+### From the CLI
+
+Create an API token once: **My Profile → API Tokens → Create Token → "Edit Cloudflare Workers"**
+(add *Zone:Read* and *DNS:Edit* if you also want to attach the domain). Then:
+
+```sh
+export CLOUDFLARE_API_TOKEN=...
+export CLOUDFLARE_ACCOUNT_ID=...
+
+npm run deploy                  # build, create the Pages project if needed, deploy
+npm run domain -- tinymodel.stream   # attach the custom domain + DNS record
+```
+
+The token is a credential: don't commit it, and revoke it when you're done.
+
 
 ## Roadmap
 
