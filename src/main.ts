@@ -1,0 +1,201 @@
+import './style.css';
+import { DEFAULT_MODEL, MODELS } from './models';
+
+interface ChatMessage {
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+}
+
+type Device = 'webgpu' | 'wasm';
+
+const modelSelect = document.querySelector<HTMLSelectElement>('#model')!;
+const modelMeta = document.querySelector<HTMLParagraphElement>('#model-meta')!;
+const deviceBadge = document.querySelector<HTMLSpanElement>('#device-badge')!;
+const statusEl = document.querySelector<HTMLParagraphElement>('#status')!;
+const progressWrap = document.querySelector<HTMLDivElement>('#progress-wrap')!;
+const progressBar = document.querySelector<HTMLDivElement>('#progress-bar')!;
+const chatEl = document.querySelector<HTMLDivElement>('#chat')!;
+const form = document.querySelector<HTMLFormElement>('#composer')!;
+const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
+const sendBtn = document.querySelector<HTMLButtonElement>('#send')!;
+const statsEl = document.querySelector<HTMLDivElement>('#stats')!;
+
+let preferredDevice: Device = 'wasm';
+
+let worker: Worker | null = null;
+let ready = false;
+let busy = false;
+let messages: ChatMessage[] = [];
+let assistantText = '';
+let assistantEl: HTMLElement | null = null;
+let currentModel = localStorage.getItem('tinymodel.model') ?? DEFAULT_MODEL;
+
+if (!MODELS.some((model) => model.id === currentModel)) currentModel = DEFAULT_MODEL;
+
+for (const model of MODELS) {
+  const option = document.createElement('option');
+  option.value = model.id;
+  option.textContent = `${model.name} (${model.approxSize})`;
+  modelSelect.append(option);
+}
+modelSelect.value = currentModel;
+
+function updateMeta(): void {
+  const model = MODELS.find((entry) => entry.id === currentModel);
+  modelMeta.textContent = model
+    ? `${model.params} params · ${model.approxSize} · ${model.license} · ${model.note}`
+    : '';
+}
+
+async function pickDevice(): Promise<Device> {
+  const forced = new URLSearchParams(location.search).get('device');
+  if (forced === 'wasm' || forced === 'webgpu') return forced;
+  // navigator.gpu can exist without a usable adapter (VMs, headless, some Linux setups).
+  if (!('gpu' in navigator)) return 'wasm';
+  try {
+    const gpu = (navigator as any).gpu;
+    const adapter = await gpu?.requestAdapter();
+    return adapter ? 'webgpu' : 'wasm';
+  } catch {
+    return 'wasm';
+  }
+}
+
+function startWorker(): void {
+  worker?.terminate();
+  worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  ready = false;
+  busy = false;
+  assistantEl = null;
+  assistantText = '';
+  messages = [];
+  chatEl.replaceChildren();
+  setComposerEnabled(false);
+  progressWrap.hidden = true;
+  progressBar.style.width = '0%';
+  deviceBadge.textContent = preferredDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)';
+  statusEl.textContent = 'Loading model… the first download is cached by the browser.';
+  statsEl.textContent = 'First answer is slower: the browser compiles the model on load.';
+  updateMeta();
+
+  worker.onmessage = (event: MessageEvent) => handleWorkerMessage(event.data);
+  worker.onerror = (event) => {
+    statusEl.textContent = `Worker error: ${event.message}`;
+    setComposerEnabled(false);
+  };
+  worker.postMessage({ type: 'load', modelId: currentModel, device: preferredDevice });
+}
+
+function handleWorkerMessage(message: any): void {
+  switch (message.type) {
+    case 'progress': {
+      progressWrap.hidden = false;
+      const percent = Number(message.progress ?? 0);
+      progressBar.style.width = `${percent.toFixed(0)}%`;
+      statusEl.textContent = `Downloading ${shortFile(message.file)} · ${percent.toFixed(0)}%`;
+      break;
+    }
+    case 'fallback':
+      statusEl.textContent = 'WebGPU failed, falling back to CPU (WASM)…';
+      deviceBadge.textContent = 'WASM (CPU)';
+      break;
+    case 'loaded':
+      ready = true;
+      progressWrap.hidden = true;
+      deviceBadge.textContent = message.device === 'webgpu' ? 'WebGPU' : 'WASM (CPU)';
+      statusEl.textContent = `Ready in ${(message.loadMs / 1000).toFixed(1)}s · runs entirely on your device.`;
+      setComposerEnabled(true);
+      addMessage('system', `Model ready on ${message.device === 'webgpu' ? 'WebGPU' : 'CPU'}. Nothing you type leaves this tab.`);
+      break;
+    case 'token':
+      if (assistantEl) {
+        assistantText += message.text;
+        assistantEl.textContent = assistantText;
+        scrollChat();
+      }
+      break;
+    case 'done':
+      busy = false;
+      setComposerEnabled(true);
+      if (assistantText) messages.push({ role: 'assistant', content: assistantText });
+      statsEl.textContent = `${message.tokens} tokens · ${message.tokensPerSec.toFixed(1)} tok/s · ${(message.ms / 1000).toFixed(1)}s`;
+      assistantEl = null;
+      assistantText = '';
+      promptEl.focus();
+      break;
+    case 'error':
+      busy = false;
+      setComposerEnabled(true);
+      statusEl.textContent = `Error: ${message.message}`;
+      if (assistantEl && !assistantText) assistantEl.textContent = `Error: ${message.message}`;
+      assistantEl = null;
+      assistantText = '';
+      break;
+  }
+}
+
+function addMessage(role: 'user' | 'assistant' | 'system', text: string): HTMLElement {
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${role}`;
+  bubble.textContent = text;
+  chatEl.append(bubble);
+  scrollChat();
+  return bubble;
+}
+
+function scrollChat(): void {
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function setComposerEnabled(enabled: boolean): void {
+  promptEl.disabled = !enabled;
+  sendBtn.disabled = !enabled || busy;
+  if (enabled) promptEl.focus();
+}
+
+function shortFile(file: string | undefined): string {
+  if (!file) return 'weights';
+  // Model shards have long paths; the file name is enough.
+  return file.split('/').pop() ?? file;
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const text = promptEl.value.trim();
+  if (!text || !ready || busy || !worker) return;
+
+  promptEl.value = '';
+  autoGrow();
+  messages.push({ role: 'user', content: text });
+  addMessage('user', text);
+  assistantEl = addMessage('assistant', '');
+  assistantText = '';
+  busy = true;
+  setComposerEnabled(false);
+  worker.postMessage({ type: 'generate', messages, maxNewTokens: 256 });
+});
+
+promptEl.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+promptEl.addEventListener('input', autoGrow);
+
+function autoGrow(): void {
+  promptEl.style.height = 'auto';
+  promptEl.style.height = `${Math.min(promptEl.scrollHeight, 160)}px`;
+}
+
+modelSelect.addEventListener('change', () => {
+  currentModel = modelSelect.value;
+  localStorage.setItem('tinymodel.model', currentModel);
+  startWorker();
+});
+
+void pickDevice().then((device) => {
+  preferredDevice = device;
+  startWorker();
+});

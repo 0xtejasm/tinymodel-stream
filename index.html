@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Tiny AI models running entirely in your browser. Nothing leaves your device."
+    />
+    <title>tinymodel.stream</title>
+  </head>
+  <body>
+    <main id="app">
+      <header class="hero">
+        <h1>tinymodel<span>.stream</span></h1>
+        <p class="tagline">
+          Tiny AI models, running entirely in your browser. Nothing you type leaves your device.
+        </p>
+      </header>
+
+      <section class="model-card">
+        <div class="model-head">
+          <div class="model-picker">
+            <label class="muted small" for="model">Model</label>
+            <select id="model"></select>
+            <p id="model-meta" class="muted small"></p>
+          </div>
+          <span class="badge" id="device-badge">detecting…</span>
+        </div>
+        <div class="progress" id="progress-wrap" hidden>
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <p class="muted small" id="status">Preparing…</p>
+      </section>
+
+      <section class="chat" id="chat" aria-live="polite"></section>
+
+      <form class="composer" id="composer">
+        <textarea
+          id="prompt"
+          rows="1"
+          placeholder="Ask something small… (Enter to send, Shift+Enter for a new line)"
+          autocomplete="off"
+          disabled
+        ></textarea>
+        <button id="send" type="submit" disabled>Send</button>
+      </form>
+
+      <footer class="stats" id="stats">First answer is slower: the browser compiles the model on load.</footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
