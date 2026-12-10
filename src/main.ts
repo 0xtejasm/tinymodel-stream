@@ -27,6 +27,22 @@ const loadGate = document.querySelector<HTMLDivElement>('#load-gate')!;
 const loadBtn = document.querySelector<HTMLButtonElement>('#load')!;
 const gateNote = document.querySelector<HTMLParagraphElement>('#gate-note')!;
 
+// The landing page and the playground share one document; the URL decides
+// which one is shown. /playground is served by the SPA fallback in production.
+const isPlayground = location.pathname.replace(/\/+$/, '') === '/playground';
+const heroEl = document.querySelector<HTMLElement>('.hero')!;
+const whyEl = document.querySelector<HTMLElement>('.why')!;
+const playgroundEl = document.querySelector<HTMLElement>('#playground')!;
+
+if (isPlayground) {
+  document.title = 'Playground · tinymodel.stream';
+  heroEl.hidden = true;
+  whyEl.hidden = true;
+  playgroundEl.hidden = false;
+} else {
+  playgroundEl.hidden = true;
+}
+
 let preferredDevice: Device = 'wasm';
 let worker: Worker | null = null;
 let ready = false;
@@ -379,7 +395,9 @@ if (rotator) {
 
 /* ---------- init ---------- */
 
-void pickDevice().then((device) => {
-  preferredDevice = device;
-  showGate();
-});
+if (isPlayground) {
+  void pickDevice().then((device) => {
+    preferredDevice = device;
+    showGate();
+  });
+}

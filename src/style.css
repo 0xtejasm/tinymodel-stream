@@ -154,6 +154,10 @@ body::before {
   gap: 1.1rem;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .hero-mark {
   width: 64px;
   height: 64px;
