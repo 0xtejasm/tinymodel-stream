@@ -117,6 +117,7 @@ function handleWorkerMessage(message: any): void {
     case 'done':
       busy = false;
       setComposerEnabled(true);
+      assistantEl?.classList.remove('streaming');
       if (assistantText) messages.push({ role: 'assistant', content: assistantText });
       statsEl.textContent = `${message.tokens} tokens · ${message.tokensPerSec.toFixed(1)} tok/s · ${(message.ms / 1000).toFixed(1)}s`;
       assistantEl = null;
@@ -126,6 +127,7 @@ function handleWorkerMessage(message: any): void {
     case 'error':
       busy = false;
       setComposerEnabled(true);
+      assistantEl?.classList.remove('streaming');
       statusEl.textContent = `Error: ${message.message}`;
       if (assistantEl && !assistantText) assistantEl.textContent = `Error: ${message.message}`;
       assistantEl = null;
@@ -169,6 +171,7 @@ form.addEventListener('submit', (event) => {
   messages.push({ role: 'user', content: text });
   addMessage('user', text);
   assistantEl = addMessage('assistant', '');
+  assistantEl.classList.add('streaming');
   assistantText = '';
   busy = true;
   setComposerEnabled(false);
@@ -187,6 +190,55 @@ promptEl.addEventListener('input', autoGrow);
 function autoGrow(): void {
   promptEl.style.height = 'auto';
   promptEl.style.height = `${Math.min(promptEl.scrollHeight, 160)}px`;
+}
+
+// Scroll-reveal: fade sections in as they enter the viewport.
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const revealEls = document.querySelectorAll<HTMLElement>('.reveal');
+if (reducedMotion || !('IntersectionObserver' in window)) {
+  revealEls.forEach((el) => el.classList.add('in'));
+} else {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          observer.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.12 },
+  );
+  revealEls.forEach((el) => observer.observe(el));
+}
+
+// Hero rotator: type a word, hold it, delete it, next one.
+const rotator = document.querySelector<HTMLSpanElement>('#rotator');
+if (rotator) {
+  const words = ['private', 'offline', 'tiny', 'yours'];
+  let word = 0;
+  let chars = words[0].length;
+  let deleting = false;
+  const tick = (): void => {
+    if (reducedMotion) {
+      rotator.textContent = words[word];
+      return;
+    }
+    const current = words[word];
+    rotator.textContent = current.slice(0, chars);
+    let delay = deleting ? 45 : 90;
+    if (!deleting && chars === current.length) {
+      deleting = true;
+      delay = 1600;
+    } else if (deleting && chars === 0) {
+      deleting = false;
+      word = (word + 1) % words.length;
+      delay = 350;
+    }
+    chars += deleting ? -1 : 1;
+    window.setTimeout(tick, delay);
+  };
+  tick();
 }
 
 modelSelect.addEventListener('change', () => {

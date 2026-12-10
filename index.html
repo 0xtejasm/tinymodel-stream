@@ -8,46 +8,129 @@
       name="description"
       content="Tiny AI models running entirely in your browser. Nothing leaves your device."
     />
+    <meta name="theme-color" content="#05070a" />
     <title>tinymodel.stream</title>
   </head>
   <body>
+    <div class="aurora" aria-hidden="true"></div>
     <main id="app">
-      <header class="hero">
-        <h1>tinymodel<span>.stream</span></h1>
-        <p class="tagline">
-          Tiny AI models, running entirely in your browser. Nothing you type leaves your device.
-        </p>
+      <header class="topbar">
+        <a class="brand" href="#top">
+          <span class="brand-mark">t</span>
+          <span>tinymodel<span class="brand-dim">.stream</span></span>
+        </a>
+        <nav class="nav">
+          <a href="#playground">Playground</a>
+          <a href="#why">Why</a>
+          <a class="nav-gh" href="https://github.com/0xtejasm/tinymodel-stream" target="_blank" rel="noreferrer">
+            GitHub ↗
+          </a>
+        </nav>
       </header>
 
-      <section class="model-card">
-        <div class="model-head">
-          <div class="model-picker">
-            <label class="muted small" for="model">Model</label>
-            <select id="model"></select>
-            <p id="model-meta" class="muted small"></p>
-          </div>
-          <span class="badge" id="device-badge">detecting…</span>
+      <section class="hero" id="top">
+        <div class="eyebrow reveal">
+          <span class="pulse-dot"></span>
+          100% on-device · no server · no API key
         </div>
-        <div class="progress" id="progress-wrap" hidden>
-          <div class="progress-bar" id="progress-bar"></div>
+        <h1 class="reveal">
+          Tiny models.<br />
+          <span class="gradient-text">Big ideas.</span><span class="caret" aria-hidden="true">_</span>
+        </h1>
+        <p class="hero-sub reveal">
+          Open-weight language models that run entirely in your browser - private by
+          design, free by nature. Your words stay
+          <span class="rotator-wrap"><span id="rotator">private</span><span class="rotator-caret" aria-hidden="true"></span></span>
+        </p>
+        <div class="hero-actions reveal">
+          <a class="btn primary" href="#playground">Try it now</a>
+          <a class="btn ghost" href="#why">Why on-device?</a>
         </div>
-        <p class="muted small" id="status">Preparing…</p>
+        <div class="chips reveal">
+          <span class="chip">0 servers</span>
+          <span class="chip">0 API keys</span>
+          <span class="chip">118 MB – 483 MB</span>
+          <span class="chip">offline after first load</span>
+        </div>
       </section>
 
-      <section class="chat" id="chat" aria-live="polite"></section>
+      <section class="playground" id="playground">
+        <div class="section-head reveal">
+          <h2>Playground</h2>
+          <p>The first load downloads and caches the weights. After that, it runs locally.</p>
+        </div>
 
-      <form class="composer" id="composer">
-        <textarea
-          id="prompt"
-          rows="1"
-          placeholder="Ask something small… (Enter to send, Shift+Enter for a new line)"
-          autocomplete="off"
-          disabled
-        ></textarea>
-        <button id="send" type="submit" disabled>Send</button>
-      </form>
+        <div class="model-card glass reveal">
+          <div class="model-head">
+            <div class="model-picker">
+              <label class="label" for="model">Model</label>
+              <select id="model"></select>
+              <p id="model-meta" class="muted small"></p>
+            </div>
+            <span class="badge" id="device-badge">detecting…</span>
+          </div>
+          <div class="progress" id="progress-wrap" hidden>
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <p class="muted small" id="status">Preparing…</p>
+        </div>
 
-      <footer class="stats" id="stats">First answer is slower: the browser compiles the model on load.</footer>
+        <div class="chat-wrap glass reveal">
+          <section class="chat" id="chat" aria-live="polite"></section>
+
+          <form class="composer" id="composer">
+            <textarea
+              id="prompt"
+              rows="1"
+              placeholder="Ask something small… (Enter to send, Shift+Enter for a new line)"
+              autocomplete="off"
+              disabled
+            ></textarea>
+            <button id="send" type="submit" disabled>
+              <span>Send</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M4 12 20 4l-8 16-2-6-6-2Z" fill="currentColor" />
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <footer class="stats" id="stats">
+          First answer is slower: the browser compiles the model on load.
+        </footer>
+      </section>
+
+      <section class="why" id="why">
+        <div class="section-head reveal">
+          <h2>Why on-device?</h2>
+          <p>Because the best way to keep a secret is to never send it anywhere.</p>
+        </div>
+        <div class="features">
+          <article class="feature glass reveal">
+            <span class="feature-icon" aria-hidden="true">◈</span>
+            <h3>Runs on your hardware</h3>
+            <p>WebGPU when your browser has it, CPU fallback when it doesn't. The model lives in your tab, not in a datacenter.</p>
+          </article>
+          <article class="feature glass reveal">
+            <span class="feature-icon" aria-hidden="true">⌁</span>
+            <h3>Nothing is uploaded</h3>
+            <p>There is no backend and no API key. Open DevTools while it answers: zero network requests carry your text.</p>
+          </article>
+          <article class="feature glass reveal">
+            <span class="feature-icon" aria-hidden="true">▤</span>
+            <h3>Cached once, fast after</h3>
+            <p>Weights download once and stay in your browser cache. After that it works offline - and costs us nothing to serve.</p>
+          </article>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span>tinymodel.stream</span>
+        <span class="foot-dot">·</span>
+        <a href="https://github.com/0xtejasm/tinymodel-stream" target="_blank" rel="noreferrer">built in the open</a>
+        <span class="foot-dot">·</span>
+        <span>Apache-2.0 models</span>
+      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
