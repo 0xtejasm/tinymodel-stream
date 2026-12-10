@@ -6,7 +6,7 @@ interface ChatMessage {
   content: string;
 }
 
-type Device = 'webgpu' | 'wasm';
+type Device = 'wasm' | 'webgpu';
 
 const modelSelect = document.querySelector<HTMLSelectElement>('#model')!;
 const modelMeta = document.querySelector<HTMLParagraphElement>('#model-meta')!;
@@ -14,7 +14,11 @@ const deviceBadge = document.querySelector<HTMLSpanElement>('#device-badge')!;
 const statusEl = document.querySelector<HTMLParagraphElement>('#status')!;
 const progressWrap = document.querySelector<HTMLDivElement>('#progress-wrap')!;
 const progressBar = document.querySelector<HTMLDivElement>('#progress-bar')!;
-const chatEl = document.querySelector<HTMLDivElement>('#chat')!;
+const chatEl = document.querySelector<HTMLElement>('#chat')!;
+const chatEmpty = document.querySelector<HTMLDivElement>('#chat-empty')!;
+const chatModel = document.querySelector<HTMLSpanElement>('#chat-model')!;
+const clearBtn = document.querySelector<HTMLButtonElement>('#clear')!;
+const jumpBtn = document.querySelector<HTMLButtonElement>('#jump')!;
 const form = document.querySelector<HTMLFormElement>('#composer')!;
 const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
 const sendBtn = document.querySelector<HTMLButtonElement>('#send')!;
@@ -24,7 +28,6 @@ const loadBtn = document.querySelector<HTMLButtonElement>('#load')!;
 const gateNote = document.querySelector<HTMLParagraphElement>('#gate-note')!;
 
 let preferredDevice: Device = 'wasm';
-
 let worker: Worker | null = null;
 let ready = false;
 let busy = false;
@@ -33,6 +36,9 @@ let messages: ChatMessage[] = [];
 let assistantText = '';
 let assistantEl: HTMLElement | null = null;
 let currentModel = localStorage.getItem('tinymodel.model') ?? DEFAULT_MODEL;
+
+// Tiny models have small context windows; send only the last few turns.
+const MAX_CONTEXT_MESSAGES = 10;
 
 if (!MODELS.some((model) => model.id === currentModel)) currentModel = DEFAULT_MODEL;
 
@@ -44,11 +50,16 @@ for (const model of MODELS) {
 }
 modelSelect.value = currentModel;
 
+function modelInfo() {
+  return MODELS.find((entry) => entry.id === currentModel);
+}
+
 function updateMeta(): void {
-  const model = MODELS.find((entry) => entry.id === currentModel);
+  const model = modelInfo();
   modelMeta.textContent = model
     ? `${model.params} params · ${model.approxSize} · ${model.license} · ${model.note}`
     : '';
+  chatModel.textContent = model ? model.name : '-';
 }
 
 async function pickDevice(): Promise<Device> {
@@ -66,7 +77,7 @@ async function pickDevice(): Promise<Device> {
 }
 
 function showGate(): void {
-  const model = MODELS.find((entry) => entry.id === currentModel);
+  const model = modelInfo();
   const saveData = (navigator as any).connection?.saveData === true;
   loadGate.hidden = false;
   loadBtn.textContent = model ? `Download & run · ${model.approxSize}` : 'Download & run model';
@@ -78,6 +89,18 @@ function showGate(): void {
   progressWrap.hidden = true;
   progressBar.style.width = '0%';
   setComposerEnabled(false);
+  updateMeta();
+}
+
+function clearChat(): void {
+  messages = [];
+  assistantEl = null;
+  assistantText = '';
+  chatEl.replaceChildren(chatEmpty);
+  chatEmpty.hidden = false;
+  clearBtn.disabled = true;
+  jumpBtn.hidden = true;
+  statsEl.textContent = 'First answer is slower: the browser compiles the model on load.';
 }
 
 function startWorker(): void {
@@ -85,17 +108,13 @@ function startWorker(): void {
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
   ready = false;
   busy = false;
-  assistantEl = null;
-  assistantText = '';
-  messages = [];
-  chatEl.replaceChildren();
+  loadedModel = null;
+  clearChat();
   setComposerEnabled(false);
   progressWrap.hidden = true;
   progressBar.style.width = '0%';
   deviceBadge.textContent = preferredDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)';
   statusEl.textContent = 'Loading model… the first download is cached by the browser.';
-  statsEl.textContent = 'First answer is slower: the browser compiles the model on load.';
-  updateMeta();
 
   worker.onmessage = (event: MessageEvent) => handleWorkerMessage(event.data);
   worker.onerror = (event) => {
@@ -137,8 +156,13 @@ function handleWorkerMessage(message: any): void {
     case 'done':
       busy = false;
       setComposerEnabled(true);
-      assistantEl?.classList.remove('streaming');
+      if (assistantEl) {
+        assistantEl.classList.remove('streaming');
+        const row = assistantEl.parentElement;
+        if (row && assistantText) addCopyButton(row, assistantText);
+      }
       if (assistantText) messages.push({ role: 'assistant', content: assistantText });
+      clearBtn.disabled = messages.length === 0;
       statsEl.textContent = `${message.tokens} tokens · ${message.tokensPerSec.toFixed(1)} tok/s · ${(message.ms / 1000).toFixed(1)}s`;
       assistantEl = null;
       assistantText = '';
@@ -147,26 +171,63 @@ function handleWorkerMessage(message: any): void {
     case 'error':
       busy = false;
       setComposerEnabled(true);
-      assistantEl?.classList.remove('streaming');
+      if (assistantEl) {
+        assistantEl.classList.remove('streaming');
+        if (!assistantText) assistantEl.textContent = `Error: ${message.message}`;
+      }
       statusEl.textContent = `Error: ${message.message}`;
-      if (assistantEl && !assistantText) assistantEl.textContent = `Error: ${message.message}`;
       assistantEl = null;
       assistantText = '';
       break;
   }
 }
 
-function addMessage(role: 'user' | 'assistant' | 'system', text: string): HTMLElement {
+function addMessage(role: ChatMessage['role'], text: string): HTMLElement {
+  chatEmpty.hidden = true;
+  const row = document.createElement('div');
+  row.className = `msg ${role}`;
+  if (role !== 'system') {
+    const who = document.createElement('span');
+    who.className = 'msg-who';
+    who.textContent = role === 'user' ? 'You' : (modelInfo()?.name ?? 'Model');
+    row.append(who);
+  }
   const bubble = document.createElement('div');
   bubble.className = `bubble ${role}`;
   bubble.textContent = text;
-  chatEl.append(bubble);
-  scrollChat();
+  row.append(bubble);
+  chatEl.append(row);
+  scrollChat(true);
   return bubble;
 }
 
-function scrollChat(): void {
-  chatEl.scrollTop = chatEl.scrollHeight;
+function addCopyButton(row: Element, text: string): void {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'copy-btn';
+  button.textContent = 'copy';
+  button.addEventListener('click', () => {
+    void (async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = 'copied';
+      } catch {
+        button.textContent = 'copy failed';
+      }
+      window.setTimeout(() => {
+        button.textContent = 'copy';
+      }, 1500);
+    })();
+  });
+  row.append(button);
+}
+
+function nearBottom(): boolean {
+  return chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight < 90;
+}
+
+function scrollChat(force = false): void {
+  if (force || nearBottom()) chatEl.scrollTop = chatEl.scrollHeight;
 }
 
 function setComposerEnabled(enabled: boolean): void {
@@ -177,9 +238,15 @@ function setComposerEnabled(enabled: boolean): void {
 
 function shortFile(file: string | undefined): string {
   if (!file) return 'weights';
-  // Model shards have long paths; the file name is enough.
   return file.split('/').pop() ?? file;
 }
+
+function autoGrow(): void {
+  promptEl.style.height = 'auto';
+  promptEl.style.height = `${Math.min(promptEl.scrollHeight, 160)}px`;
+}
+
+/* ---------- events ---------- */
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -195,7 +262,11 @@ form.addEventListener('submit', (event) => {
   assistantText = '';
   busy = true;
   setComposerEnabled(false);
-  worker.postMessage({ type: 'generate', messages, maxNewTokens: 256 });
+  clearBtn.disabled = true;
+
+  const context = messages.slice(-MAX_CONTEXT_MESSAGES);
+  while (context.length > 0 && context[0].role !== 'user') context.shift();
+  worker.postMessage({ type: 'generate', messages: context, maxNewTokens: 256 });
 });
 
 promptEl.addEventListener('keydown', (event) => {
@@ -207,13 +278,51 @@ promptEl.addEventListener('keydown', (event) => {
 
 promptEl.addEventListener('input', autoGrow);
 
-function autoGrow(): void {
-  promptEl.style.height = 'auto';
-  promptEl.style.height = `${Math.min(promptEl.scrollHeight, 160)}px`;
-}
+chatEl.addEventListener('scroll', () => {
+  const show = !nearBottom() && chatEl.scrollHeight > chatEl.clientHeight + 10;
+  jumpBtn.hidden = !show;
+});
 
-// Scroll-reveal: fade sections in as they enter the viewport.
+jumpBtn.addEventListener('click', () => {
+  jumpBtn.hidden = true;
+  scrollChat(true);
+});
+
+clearBtn.addEventListener('click', () => {
+  if (!busy) clearChat();
+});
+
+modelSelect.addEventListener('change', () => {
+  currentModel = modelSelect.value;
+  localStorage.setItem('tinymodel.model', currentModel);
+  updateMeta();
+  if (loadedModel !== currentModel) {
+    worker?.terminate();
+    worker = null;
+    ready = false;
+    busy = false;
+    loadedModel = null;
+    showGate();
+  }
+});
+
+loadBtn.addEventListener('click', () => {
+  loadGate.hidden = true;
+  startWorker();
+});
+
+document.querySelectorAll<HTMLButtonElement>('.suggestion').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    promptEl.value = chip.dataset.prompt ?? '';
+    autoGrow();
+    promptEl.focus();
+  });
+});
+
+/* ---------- motion ---------- */
+
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const revealEls = document.querySelectorAll<HTMLElement>('.reveal');
 if (reducedMotion || !('IntersectionObserver' in window)) {
   revealEls.forEach((el) => el.classList.add('in'));
@@ -232,7 +341,6 @@ if (reducedMotion || !('IntersectionObserver' in window)) {
   revealEls.forEach((el) => observer.observe(el));
 }
 
-// Hero rotator: type a word, hold it, delete it, next one.
 const rotator = document.querySelector<HTMLSpanElement>('#rotator');
 if (rotator) {
   const words = ['private', 'offline', 'tiny', 'yours'];
@@ -261,24 +369,7 @@ if (rotator) {
   tick();
 }
 
-modelSelect.addEventListener('change', () => {
-  currentModel = modelSelect.value;
-  localStorage.setItem('tinymodel.model', currentModel);
-  updateMeta();
-  if (loadedModel !== currentModel) {
-    worker?.terminate();
-    worker = null;
-    ready = false;
-    busy = false;
-    loadedModel = null;
-    showGate();
-  }
-});
-
-loadBtn.addEventListener('click', () => {
-  loadGate.hidden = true;
-  startWorker();
-});
+/* ---------- init ---------- */
 
 void pickDevice().then((device) => {
   preferredDevice = device;

@@ -8,34 +8,28 @@
       name="description"
       content="Tiny AI models running entirely in your browser. Nothing leaves your device."
     />
-    <meta name="theme-color" content="#05070a" />
+    <meta name="theme-color" content="#08090a" />
     <title>tinymodel.stream</title>
   </head>
   <body>
-    <div class="aurora" aria-hidden="true"></div>
     <main id="app">
       <header class="topbar">
         <a class="brand" href="#top">
-          <img class="brand-mark" src="/tinymodels-logo.svg" alt="" width="26" height="26" />
-          <span>tinymodel<span class="brand-dim">.stream</span></span>
+          <img class="brand-mark" src="/tinymodels-logo.svg" alt="" width="22" height="22" />
+          <span>tinymodel<span class="dim">.stream</span></span>
         </a>
         <nav class="nav">
           <a href="#playground">Playground</a>
           <a href="#why">Why</a>
-          <a class="nav-gh" href="https://github.com/0xtejasm/tinymodel-stream" target="_blank" rel="noreferrer">
-            GitHub ↗
-          </a>
+          <a class="nav-gh" href="https://github.com/0xtejasm/tinymodel-stream" target="_blank" rel="noreferrer">GitHub ↗</a>
         </nav>
       </header>
 
       <section class="hero" id="top">
-        <div class="eyebrow reveal">
-          <span class="pulse-dot"></span>
-          100% on-device · no server · no API key
-        </div>
+        <p class="eyebrow reveal"><span class="dot"></span>100% on-device · no server · no API key</p>
         <h1 class="reveal">
           Tiny models.<br />
-          <span class="gradient-text">Big ideas.</span><span class="caret" aria-hidden="true">_</span>
+          <span class="accent-word">Big ideas.</span><span class="caret" aria-hidden="true">_</span>
         </h1>
         <p class="hero-sub reveal">
           Open-weight language models that run entirely in your browser - private by
@@ -46,24 +40,24 @@
           <a class="btn primary" href="#playground">Try it now</a>
           <a class="btn ghost" href="#why">Why on-device?</a>
         </div>
-        <div class="chips reveal">
-          <span class="chip">0 servers</span>
-          <span class="chip">0 API keys</span>
-          <span class="chip">118 MB – 483 MB</span>
-          <span class="chip">offline after first load</span>
-        </div>
+        <p class="hero-meta reveal">
+          135M–483M params · Apache-2.0 · 0 servers · 0 API keys · offline after first load
+        </p>
       </section>
 
       <section class="playground" id="playground">
         <div class="section-head reveal">
-          <h2>Playground</h2>
-          <p>The first load downloads and caches the weights. After that, it runs locally.</p>
+          <span class="section-index">01</span>
+          <div>
+            <h2>Playground</h2>
+            <p>The first load downloads and caches the weights. After that, it runs locally.</p>
+          </div>
         </div>
 
-        <div class="model-card glass reveal">
+        <div class="model-card reveal">
           <div class="model-head">
             <div class="model-picker">
-              <label class="label" for="model">Model</label>
+              <label class="mono-label" for="model">Model</label>
               <select id="model"></select>
               <p id="model-meta" class="muted small"></p>
             </div>
@@ -74,7 +68,7 @@
           </div>
           <p class="muted small" id="status">Preparing…</p>
           <div class="load-gate" id="load-gate" hidden>
-            <button id="load" type="button">Download &amp; run model</button>
+            <button id="load" class="btn primary" type="button">Download &amp; run model</button>
             <p class="muted small" id="gate-note">
               Nothing downloads until you press this. Weights are cached by your browser after the
               first load.
@@ -82,8 +76,34 @@
           </div>
         </div>
 
-        <div class="chat-wrap glass reveal">
-          <section class="chat" id="chat" aria-live="polite"></section>
+        <div class="chat-wrap reveal">
+          <div class="chat-top">
+            <span class="mono-label">Chat</span>
+            <div class="chat-top-actions">
+              <span class="mono-label" id="chat-model">-</span>
+              <button id="clear" class="text-btn" type="button" disabled>Clear</button>
+            </div>
+          </div>
+
+          <section class="chat" id="chat" aria-live="polite">
+            <div class="chat-empty" id="chat-empty">
+              <p class="chat-empty-title">Nothing leaves this tab.</p>
+              <p class="muted small">Load a model, then try one of these:</p>
+              <div class="suggestions">
+                <button type="button" class="suggestion" data-prompt="Explain what a token is, in two sentences.">
+                  Explain what a token is
+                </button>
+                <button type="button" class="suggestion" data-prompt="Write a haiku about tiny models running on a laptop.">
+                  Haiku about tiny models
+                </button>
+                <button type="button" class="suggestion" data-prompt="Summarize why running models in the browser is private.">
+                  Why browser models are private
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <button id="jump" class="jump" type="button" hidden>↓ Latest</button>
 
           <form class="composer" id="composer">
             <textarea
@@ -95,36 +115,39 @@
             ></textarea>
             <button id="send" type="submit" disabled>
               <span>Send</span>
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
                 <path d="M4 12 20 4l-8 16-2-6-6-2Z" fill="currentColor" />
               </svg>
             </button>
           </form>
-        </div>
 
-        <footer class="stats" id="stats">
-          First answer is slower: the browser compiles the model on load.
-        </footer>
+          <footer class="stats" id="stats">
+            First answer is slower: the browser compiles the model on load.
+          </footer>
+        </div>
       </section>
 
       <section class="why" id="why">
         <div class="section-head reveal">
-          <h2>Why on-device?</h2>
-          <p>Because the best way to keep a secret is to never send it anywhere.</p>
+          <span class="section-index">02</span>
+          <div>
+            <h2>Why on-device?</h2>
+            <p>Because the best way to keep a secret is to never send it anywhere.</p>
+          </div>
         </div>
         <div class="features">
-          <article class="feature glass reveal">
-            <span class="feature-icon" aria-hidden="true">◈</span>
+          <article class="feature reveal">
+            <span class="feature-num">01</span>
             <h3>Runs on your hardware</h3>
             <p>WebGPU when your browser has it, CPU fallback when it doesn't. The model lives in your tab, not in a datacenter.</p>
           </article>
-          <article class="feature glass reveal">
-            <span class="feature-icon" aria-hidden="true">⌁</span>
+          <article class="feature reveal">
+            <span class="feature-num">02</span>
             <h3>Nothing is uploaded</h3>
             <p>There is no backend and no API key. Open DevTools while it answers: zero network requests carry your text.</p>
           </article>
-          <article class="feature glass reveal">
-            <span class="feature-icon" aria-hidden="true">▤</span>
+          <article class="feature reveal">
+            <span class="feature-num">03</span>
             <h3>Cached once, fast after</h3>
             <p>Weights download once and stay in your browser cache. After that it works offline - and costs us nothing to serve.</p>
           </article>
@@ -137,6 +160,8 @@
         <a href="https://github.com/0xtejasm/tinymodel-stream" target="_blank" rel="noreferrer">built in the open</a>
         <span class="foot-dot">·</span>
         <span>Apache-2.0 models</span>
+        <span class="foot-dot">·</span>
+        <span>no cookies, no tracking</span>
       </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
