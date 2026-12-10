@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="tinymodels.stream logo">
+  <defs>
+    <!-- Subtle ambient radial depth on matte obsidian black -->
+    <radialGradient id="bgGlow" cx="54%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#1A1118" stop-opacity="0.72" />
+      <stop offset="60%" stop-color="#0C141A" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#08090C" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Primary Red -> Blue -> Green ribbon gradient -->
+    <linearGradient id="tmMainGrad" x1="95" y1="250" x2="388" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF5263" />
+      <stop offset="22%" stop-color="#DC2626" />
+      <stop offset="52%" stop-color="#2563EB" />
+      <stop offset="78%" stop-color="#0D9488" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+
+    <!-- Recessed ribbon fold shading -->
+    <linearGradient id="tmUUnderGrad" x1="125" y1="275" x2="195" y2="342" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DC2626" stop-opacity="0" />
+      <stop offset="45%" stop-color="#6D28D9" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#1D4ED8" stop-opacity="0.88" />
+    </linearGradient>
+
+    <linearGradient id="tmArchUnderGrad" x1="230" y1="215" x2="380" y2="275" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E40AF" stop-opacity="0.75" />
+      <stop offset="55%" stop-color="#0F766E" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#047857" stop-opacity="0.85" />
+    </linearGradient>
+
+    <!-- Crisp folded-edge ribbon highlights -->
+    <linearGradient id="tmFoldEdge" x1="130" y1="330" x2="215" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCA5A5" stop-opacity="0.85" />
+      <stop offset="60%" stop-color="#60A5FA" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="tmArchCrest" x1="215" y1="230" x2="365" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.78" />
+      <stop offset="50%" stop-color="#5EEAD4" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.65" />
+    </linearGradient>
+
+    <!-- Subtle top-to-bottom beveled glass sheen -->
+    <linearGradient id="tmBevelFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16" />
+      <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#05070D" stop-opacity="0.16" />
+    </linearGradient>
+
+    <!-- Rim highlight around outer edges -->
+    <linearGradient id="tmRimStroke" x1="95" y1="168" x2="386" y2="345" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FECACA" stop-opacity="0.75" />
+      <stop offset="48%" stop-color="#7DD3FC" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#A7F3D0" stop-opacity="0.6" />
+    </linearGradient>
+
+    <!-- Stream trail gradient (Red -> Blue -> Green) -->
+    <linearGradient id="streamTrailGrad" x1="274" y1="208" x2="372" y2="178" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF4444" stop-opacity="0" />
+      <stop offset="42%" stop-color="#3B82F6" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.94" />
+    </linearGradient>
+
+    <!-- Focal isometric cube faces: Red on TOP, Blue on LEFT, Green on RIGHT -->
+    <linearGradient id="cubeTop" x1="378" y1="158" x2="408" y2="164" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8A95" />
+      <stop offset="100%" stop-color="#EF4444" />
+    </linearGradient>
+    <linearGradient id="cubeLeft" x1="378" y1="164" x2="394" y2="193" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <linearGradient id="cubeRight" x1="394" y1="169" x2="409" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+
+    <!-- Soft ambient glow behind focal cube -->
+    <filter id="cubeGlow" x="-90%" y="-90%" width="280%" height="280%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="blur" />
+      <feColorMatrix in="blur" type="matrix"
+        values="0.95 0 0 0 0.25
+                0 0.45 0 0 0.15
+                0 0 0.65 0 0.25
+                0 0 0 0.72 0" result="coloredBlur" />
+      <feMerge>
+        <feMergeNode in="coloredBlur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Clip path for clean edge-locked bevel & fold shading -->
+    <clipPath id="tmClip">
+      <path d="M 125 168
+               L 157 168
+               L 157 214
+               L 206 214
+               L 188 245
+               L 157 245
+               L 157 279
+               C 157 303, 166 317, 179 317
+               C 192 317, 202 303, 202 279
+               C 202 232, 226 211, 256 211
+               C 272 211, 285 217, 294 228
+               C 303 217, 316 211, 331 211
+               C 361 211, 386 232, 386 279
+               L 386 343
+               L 354 343
+               L 354 279
+               C 354 253, 344 243, 331 243
+               C 319 243, 309 253, 309 279
+               L 309 343
+               L 277 343
+               L 277 279
+               C 277 253, 268 243, 256 243
+               C 243 243, 234 253, 234 279
+               C 234 322, 211 347, 179 347
+               C 146 347, 125 322, 125 279
+               L 125 245
+               L 95 245
+               L 95 214
+               L 125 214 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- 1. Solid non-transparent black background (remove these 2 rects for a transparent-bg web SVG) -->
+  <rect id="background" width="512" height="512" fill="#08090C" />
+  <rect id="background-glow" width="512" height="512" fill="url(#bgGlow)" />
+
+  <!-- 2. Flowing 'tm' continuous wave ribbon -->
+  <g id="tm-monogram">
+    <g clip-path="url(#tmClip)">
+      <rect x="90" y="160" width="305" height="195" fill="url(#tmMainGrad)" />
+
+      <!-- U-turn fold -->
+      <path d="M 124 276
+               C 124 318, 146 346, 179 348
+               C 162 341, 154 322, 155 276 Z"
+            fill="url(#tmUUnderGrad)" />
+      <path d="M 134 321
+               C 157 341, 185 336, 204 309
+               C 214 294, 219 275, 221 255"
+            fill="none" stroke="url(#tmFoldEdge)" stroke-width="2.2" stroke-linecap="round" />
+
+      <!-- First 'm' arch pocket -->
+      <path d="M 233 279
+               C 233 243, 247 222, 268 220
+               C 283 219, 294 230, 300 248
+               C 289 237, 275 236, 261 239
+               C 245 242, 236 256, 234 279 Z"
+            fill="url(#tmArchUnderGrad)" />
+      <path d="M 224 260 C 232 231, 250 218, 274 222"
+            fill="none" stroke="url(#tmArchCrest)" stroke-width="2.0" stroke-linecap="round" />
+
+      <!-- Second 'm' arch pocket -->
+      <path d="M 308 279
+               C 308 243, 322 222, 343 220
+               C 363 219, 377 235, 384 264
+               C 374 244, 358 237, 340 239
+               C 322 241, 311 256, 309 279 Z"
+            fill="url(#tmArchUnderGrad)" />
+      <path d="M 299 260 C 307 231, 325 218, 349 222"
+            fill="none" stroke="url(#tmArchCrest)" stroke-width="2.0" stroke-linecap="round" />
+
+      <!-- Glass bevel sheen -->
+      <rect x="90" y="160" width="305" height="195" fill="url(#tmBevelFill)" />
+
+      <!-- Crisp inner bevel rim -->
+      <path d="M 125 168 L 157 168 L 157 214 L 206 214 L 188 245 L 157 245 L 157 279 C 157 303, 166 317, 179 317 C 192 317, 202 303, 202 279 C 202 232, 226 211, 256 211 C 272 211, 285 217, 294 228 C 303 217, 316 211, 331 211 C 361 211, 386 232, 386 279 L 386 343 L 354 343 L 354 279 C 354 253, 344 243, 331 243 C 319 243, 309 253, 309 279 L 309 343 L 277 343 L 277 279 C 277 253, 268 243, 256 243 C 243 243, 234 253, 234 279 C 234 322, 211 347, 179 347 C 146 347, 125 322, 125 279 L 125 245 L 95 245 L 95 214 L 125 214 Z"
+            fill="none" stroke="url(#tmRimStroke)" stroke-width="2.6" stroke-linejoin="round" />
+    </g>
+  </g>
+
+  <!-- 3. Stream trails sweeping toward the cube -->
+  <g id="stream-trails" fill="none" stroke-linecap="round">
+    <path d="M 284 205 C 314 193, 338 201, 368 182"
+          stroke="url(#streamTrailGrad)" stroke-width="1.6" />
+    <path d="M 294 213 C 322 201, 345 205, 370 189"
+          stroke="url(#streamTrailGrad)" stroke-width="1.2" stroke-opacity="0.72" />
+    <path d="M 272 201 C 302 190, 326 193, 346 180"
+          stroke="url(#streamTrailGrad)" stroke-width="0.9" stroke-opacity="0.48" />
+  </g>
+
+  <!-- 4. Tiny floating micro-cubes (Red top, Blue left, Green right) -->
+  <g id="micro-cubes">
+    <g transform="translate(353, 176)">
+      <polygon points="0,-4.2 3.8,-2.0 0,0.2 -3.8,-2.0" fill="#FF7A85" />
+      <polygon points="-3.8,-2.0 0,0.2 0,4.4 -3.8,2.2" fill="#3B82F6" />
+      <polygon points="3.8,-2.0 3.8,2.2 0,4.4 0,0.2" fill="#10B981" />
+    </g>
+    <g transform="translate(376, 206)">
+      <polygon points="0,-2.5 2.3,-1.1 0,0.2 -2.3,-1.1" fill="#FF7A85" />
+      <polygon points="-2.3,-1.1 0,0.2 0,2.7 -2.3,1.4" fill="#3B82F6" />
+      <polygon points="2.3,-1.1 2.3,1.4 0,2.7 0,0.2" fill="#10B981" />
+    </g>
+  </g>
+
+  <!-- 5. Focal glowing tri-prism cube (Red top, Blue left, Green right) -->
+  <g id="focal-cube" filter="url(#cubeGlow)" transform="rotate(-2 393 176)">
+    <polygon points="393,156 411,166 393,176 375,166" fill="url(#cubeTop)" />
+    <polygon points="375,166 393,176 393,196 375,186" fill="url(#cubeLeft)" />
+    <polygon points="393,176 411,166 411,186 393,196" fill="url(#cubeRight)" />
+    <polyline points="375,166 393,176 411,166" fill="none" stroke="#FFE4E6" stroke-width="1.2" stroke-opacity="0.92" />
+    <line x1="393" y1="176" x2="393" y2="196" stroke="#E2E8F0" stroke-width="1.1" stroke-opacity="0.82" />
+  </g>
+</svg>

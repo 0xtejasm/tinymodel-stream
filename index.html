@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/tinymodels-logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
@@ -16,7 +16,7 @@
     <main id="app">
       <header class="topbar">
         <a class="brand" href="#top">
-          <span class="brand-mark">t</span>
+          <img class="brand-mark" src="/tinymodels-logo.svg" alt="" width="26" height="26" />
           <span>tinymodel<span class="brand-dim">.stream</span></span>
         </a>
         <nav class="nav">
@@ -73,6 +73,13 @@
             <div class="progress-bar" id="progress-bar"></div>
           </div>
           <p class="muted small" id="status">Preparing…</p>
+          <div class="load-gate" id="load-gate" hidden>
+            <button id="load" type="button">Download &amp; run model</button>
+            <p class="muted small" id="gate-note">
+              Nothing downloads until you press this. Weights are cached by your browser after the
+              first load.
+            </p>
+          </div>
         </div>
 
         <div class="chat-wrap glass reveal">

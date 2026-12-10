@@ -119,16 +119,11 @@ body::after {
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 1.7rem;
+  height: 1.7rem;
   border-radius: 8px;
-  font-weight: 800;
-  font-size: 1rem;
-  color: #06231f;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 0 20px rgba(94, 234, 212, 0.35);
+  display: block;
+  box-shadow: 0 0 20px rgba(94, 234, 212, 0.25);
 }
 
 .nav {

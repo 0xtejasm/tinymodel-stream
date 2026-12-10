@@ -19,12 +19,16 @@ const form = document.querySelector<HTMLFormElement>('#composer')!;
 const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
 const sendBtn = document.querySelector<HTMLButtonElement>('#send')!;
 const statsEl = document.querySelector<HTMLDivElement>('#stats')!;
+const loadGate = document.querySelector<HTMLDivElement>('#load-gate')!;
+const loadBtn = document.querySelector<HTMLButtonElement>('#load')!;
+const gateNote = document.querySelector<HTMLParagraphElement>('#gate-note')!;
 
 let preferredDevice: Device = 'wasm';
 
 let worker: Worker | null = null;
 let ready = false;
 let busy = false;
+let loadedModel: string | null = null;
 let messages: ChatMessage[] = [];
 let assistantText = '';
 let assistantEl: HTMLElement | null = null;
@@ -59,6 +63,21 @@ async function pickDevice(): Promise<Device> {
   } catch {
     return 'wasm';
   }
+}
+
+function showGate(): void {
+  const model = MODELS.find((entry) => entry.id === currentModel);
+  const saveData = (navigator as any).connection?.saveData === true;
+  loadGate.hidden = false;
+  loadBtn.textContent = model ? `Download & run · ${model.approxSize}` : 'Download & run model';
+  gateNote.textContent = saveData
+    ? 'Your browser reports Save-Data mode. This is a large download - it only starts if you press the button.'
+    : 'Nothing downloads until you press this. Weights are cached by your browser after the first load.';
+  statusEl.textContent = 'Choose a model, then download it - nothing loads automatically.';
+  deviceBadge.textContent = preferredDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)';
+  progressWrap.hidden = true;
+  progressBar.style.width = '0%';
+  setComposerEnabled(false);
 }
 
 function startWorker(): void {
@@ -101,6 +120,7 @@ function handleWorkerMessage(message: any): void {
       break;
     case 'loaded':
       ready = true;
+      loadedModel = currentModel;
       progressWrap.hidden = true;
       deviceBadge.textContent = message.device === 'webgpu' ? 'WebGPU' : 'WASM (CPU)';
       statusEl.textContent = `Ready in ${(message.loadMs / 1000).toFixed(1)}s · runs entirely on your device.`;
@@ -244,10 +264,23 @@ if (rotator) {
 modelSelect.addEventListener('change', () => {
   currentModel = modelSelect.value;
   localStorage.setItem('tinymodel.model', currentModel);
+  updateMeta();
+  if (loadedModel !== currentModel) {
+    worker?.terminate();
+    worker = null;
+    ready = false;
+    busy = false;
+    loadedModel = null;
+    showGate();
+  }
+});
+
+loadBtn.addEventListener('click', () => {
+  loadGate.hidden = true;
   startWorker();
 });
 
 void pickDevice().then((device) => {
   preferredDevice = device;
-  startWorker();
+  showGate();
 });
