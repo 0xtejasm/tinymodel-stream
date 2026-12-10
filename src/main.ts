@@ -338,7 +338,15 @@ if (reducedMotion || !('IntersectionObserver' in window)) {
     },
     { threshold: 0.12 },
   );
-  revealEls.forEach((el) => observer.observe(el));
+  revealEls.forEach((el) => {
+    // Elements already on screen at load must not animate: the upward shift
+    // reads as the page scrolling the moment it loads.
+    if (el.getBoundingClientRect().top < window.innerHeight) {
+      el.classList.add('in');
+    } else {
+      observer.observe(el);
+    }
+  });
 }
 
 const rotator = document.querySelector<HTMLSpanElement>('#rotator');
