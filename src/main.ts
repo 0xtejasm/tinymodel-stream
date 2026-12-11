@@ -27,20 +27,41 @@ const loadGate = document.querySelector<HTMLDivElement>('#load-gate')!;
 const loadBtn = document.querySelector<HTMLButtonElement>('#load')!;
 const gateNote = document.querySelector<HTMLParagraphElement>('#gate-note')!;
 
-// The landing page and the playground share one document; the URL decides
-// which one is shown. /playground is served by the SPA fallback in production.
-const isPlayground = location.pathname.replace(/\/+$/, '') === '/playground';
+// The landing page, playground and model pages share one document; the URL
+// decides which one is shown. Unknown paths are served by the SPA fallback.
+const routePath = location.pathname.replace(/\/+$/, '');
+const isPlayground = routePath === '/playground';
+const modelDetailId = routePath.startsWith('/models/')
+  ? decodeURIComponent(routePath.slice('/models/'.length))
+  : null;
+
 const heroEl = document.querySelector<HTMLElement>('.hero')!;
 const whyEl = document.querySelector<HTMLElement>('.why')!;
 const playgroundEl = document.querySelector<HTMLElement>('#playground')!;
+const modelsEl = document.querySelector<HTMLElement>('#models')!;
+const limitsEl = document.querySelector<HTMLElement>('#limits')!;
+const detailEl = document.querySelector<HTMLElement>('#model-detail')!;
+const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
+
+const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
 if (isPlayground) {
   document.title = 'Playground · tinymodel.stream';
-  heroEl.hidden = true;
-  whyEl.hidden = true;
+  landingSections.forEach((el) => {
+    el.hidden = true;
+  });
+  detailEl.hidden = true;
   playgroundEl.hidden = false;
+} else if (modelDetailId !== null) {
+  landingSections.forEach((el) => {
+    el.hidden = true;
+  });
+  playgroundEl.hidden = true;
+  detailEl.hidden = false;
+  renderModelDetail(modelDetailId);
 } else {
   playgroundEl.hidden = true;
+  detailEl.hidden = true;
 }
 
 let preferredDevice: Device = 'wasm';
@@ -48,6 +69,7 @@ let worker: Worker | null = null;
 let ready = false;
 let busy = false;
 let loadedModel: string | null = null;
+let loadedDevice: Device | null = null;
 let messages: ChatMessage[] = [];
 let assistantText = '';
 let assistantEl: HTMLElement | null = null;
@@ -78,7 +100,7 @@ if (modelGrid) {
   for (const model of MODELS) {
     const card = document.createElement('a');
     card.className = 'catalog-card';
-    card.href = `/playground?model=${encodeURIComponent(model.id)}`;
+    card.href = `/models/${model.id}`;
 
     const top = document.createElement('div');
     top.className = 'catalog-top';
@@ -134,6 +156,83 @@ function updateMeta(): void {
     ? `${model.params} params · ${model.approxSize} · ${model.license} · ${model.note}`
     : '';
   chatModel.textContent = model ? model.name : '-';
+  updateBench();
+}
+
+/* ---------- benchmarks (kept on this device only) ---------- */
+
+interface BenchmarkEntry {
+  model: string;
+  tokPerSec: number;
+  tokens: number;
+  device: Device;
+  at: number;
+}
+
+const BENCH_KEY = 'tinymodel.benchmarks';
+
+function readBenchmarks(): BenchmarkEntry[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(BENCH_KEY) ?? '[]');
+    return Array.isArray(parsed) ? (parsed as BenchmarkEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function recordBenchmark(modelId: string, tokPerSec: number, tokens: number, device: Device): void {
+  if (!Number.isFinite(tokPerSec) || tokPerSec <= 0) return;
+  const entries = readBenchmarks();
+  entries.push({ model: modelId, tokPerSec, tokens, device, at: Date.now() });
+  localStorage.setItem(BENCH_KEY, JSON.stringify(entries.slice(-20)));
+}
+
+function benchText(modelId: string): string {
+  const entries = readBenchmarks().filter((entry) => entry.model === modelId);
+  if (entries.length === 0) return 'not measured yet - run a prompt in the playground';
+  // Short replies are noisy; prefer samples long enough to mean something.
+  const solid = entries.filter((entry) => entry.tokens >= 8);
+  const pool = solid.length > 0 ? solid : entries;
+  const best = pool.reduce((a, b) => (b.tokPerSec > a.tokPerSec ? b : a));
+  const sample = solid.length > 0 ? '' : ' (short sample)';
+  return `${best.tokPerSec.toFixed(1)} tok/s best${sample} · ${best.device.toUpperCase()} · ${new Date(best.at).toLocaleDateString()}`;
+}
+
+function updateBench(): void {
+  benchEl.textContent = `Your device: ${benchText(currentModel)}.`;
+}
+
+/* ---------- model detail page ---------- */
+
+function renderModelDetail(id: string): void {
+  const detailName = document.querySelector<HTMLElement>('#detail-name')!;
+  const detailMeta = document.querySelector<HTMLElement>('#detail-meta')!;
+  const detailNote = document.querySelector<HTMLElement>('#detail-note')!;
+  const detailSpecs = document.querySelector<HTMLElement>('#detail-specs')!;
+  const detailRun = document.querySelector<HTMLAnchorElement>('#detail-run')!;
+  const model = MODELS.find((entry) => entry.id === id);
+
+  if (!model) {
+    detailName.textContent = 'Model not found';
+    detailMeta.textContent = '';
+    detailNote.textContent = 'That model is not in the catalog.';
+    detailSpecs.hidden = true;
+    detailRun.hidden = true;
+    document.title = 'Model not found · tinymodel.stream';
+    return;
+  }
+
+  detailName.textContent = model.name;
+  detailMeta.textContent = `${model.params} params · ${model.approxSize} · ${model.license}`;
+  detailNote.textContent = model.note;
+  document.querySelector<HTMLElement>('#detail-good')!.textContent = model.goodAt;
+  document.querySelector<HTMLElement>('#detail-bad')!.textContent = model.notFor;
+  document.querySelector<HTMLElement>('#detail-size')!.textContent = model.approxSize;
+  document.querySelector<HTMLElement>('#detail-params')!.textContent = model.params;
+  document.querySelector<HTMLElement>('#detail-license')!.textContent = model.license;
+  document.querySelector<HTMLElement>('#detail-bench')!.textContent = benchText(model.id);
+  detailRun.href = `/playground?model=${encodeURIComponent(model.id)}`;
+  document.title = `${model.name} · tinymodel.stream`;
 }
 
 async function pickDevice(): Promise<Device> {
@@ -183,6 +282,7 @@ function startWorker(): void {
   ready = false;
   busy = false;
   loadedModel = null;
+  loadedDevice = null;
   clearChat();
   setComposerEnabled(false);
   progressWrap.hidden = true;
@@ -214,6 +314,7 @@ function handleWorkerMessage(message: any): void {
     case 'loaded':
       ready = true;
       loadedModel = currentModel;
+      loadedDevice = message.device;
       progressWrap.hidden = true;
       deviceBadge.textContent = message.device === 'webgpu' ? 'WebGPU' : 'WASM (CPU)';
       statusEl.textContent = `Ready in ${(message.loadMs / 1000).toFixed(1)}s · runs entirely on your device.`;
@@ -237,6 +338,8 @@ function handleWorkerMessage(message: any): void {
       }
       if (assistantText) messages.push({ role: 'assistant', content: assistantText });
       clearBtn.disabled = messages.length === 0;
+      recordBenchmark(loadedModel ?? currentModel, message.tokensPerSec, message.tokens, loadedDevice ?? preferredDevice);
+      updateBench();
       statsEl.textContent = `${message.tokens} tokens · ${message.tokensPerSec.toFixed(1)} tok/s · ${(message.ms / 1000).toFixed(1)}s`;
       assistantEl = null;
       assistantText = '';
@@ -376,6 +479,7 @@ modelSelect.addEventListener('change', () => {
     ready = false;
     busy = false;
     loadedModel = null;
+    loadedDevice = null;
     showGate();
   }
 });

@@ -78,6 +78,7 @@
             <div class="progress-bar" id="progress-bar"></div>
           </div>
           <p class="muted small" id="status">Preparing…</p>
+          <p class="muted small" id="bench">Your device: not measured yet.</p>
           <div class="load-gate" id="load-gate" hidden>
             <button id="load" class="btn primary" type="button">Download &amp; run model</button>
             <p class="muted small" id="gate-note">
@@ -135,6 +136,25 @@
           <footer class="stats" id="stats">
             First answer is slower: the browser compiles the model on load.
           </footer>
+        </div>
+      </section>
+
+      <section class="model-detail" id="model-detail" hidden>
+        <a class="back-link" href="/#models">← All models</a>
+        <h1 class="detail-name" id="detail-name">Model</h1>
+        <p class="detail-meta" id="detail-meta"></p>
+        <p class="detail-note" id="detail-note"></p>
+        <dl class="detail-specs" id="detail-specs">
+          <div><dt>Good at</dt><dd id="detail-good"></dd></div>
+          <div><dt>Not for</dt><dd id="detail-bad"></dd></div>
+          <div><dt>Download</dt><dd id="detail-size"></dd></div>
+          <div><dt>Parameters</dt><dd id="detail-params"></dd></div>
+          <div><dt>License</dt><dd id="detail-license"></dd></div>
+          <div><dt>Your device</dt><dd id="detail-bench">not measured yet</dd></div>
+        </dl>
+        <div class="detail-actions">
+          <a class="btn primary" id="detail-run" href="/playground">Run this model</a>
+          <span class="detail-fine">Runs entirely in your browser. First load downloads the weights; after that it works offline.</span>
         </div>
       </section>
 

@@ -784,6 +784,91 @@ textarea::placeholder {
   min-height: 1.2em;
 }
 
+/* ---------- model detail ---------- */
+
+.model-detail {
+  padding: clamp(2.5rem, 7vw, 5rem) 0 1rem;
+  max-width: 52rem;
+}
+
+.back-link {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.back-link:hover {
+  color: var(--text);
+}
+
+.detail-name {
+  margin: 1.2rem 0 0.3rem;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.detail-meta {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  letter-spacing: 0.03em;
+}
+
+.detail-note {
+  margin: 1rem 0 1.6rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.5vw, 1.1rem);
+}
+
+.detail-specs {
+  margin: 0 0 1.8rem;
+  border-top: 1px solid var(--line);
+}
+
+.detail-specs > div {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-specs dt {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding-top: 0.15rem;
+}
+
+.detail-specs dd {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.detail-fine {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--faint);
+  max-width: 26rem;
+  line-height: 1.6;
+}
+
 /* ---------- model catalog ---------- */
 
 .models {
@@ -1042,6 +1127,11 @@ textarea::placeholder {
   .section-head {
     grid-template-columns: 1.8rem 1fr;
     gap: 0.5rem;
+  }
+
+  .detail-specs > div {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
   }
 
   .bubble {
