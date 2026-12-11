@@ -39,6 +39,11 @@ const shareStatus = document.querySelector<HTMLSpanElement>('#share-status')!;
 const updateToast = document.querySelector<HTMLDivElement>('#update-toast')!;
 const updateReload = document.querySelector<HTMLButtonElement>('#update-reload')!;
 const offlineBadge = document.querySelector<HTMLDivElement>('#offline-badge')!;
+const onboardingEl = document.querySelector<HTMLDivElement>('#onboarding')!;
+const dismissOnboardingBtn = document.querySelector<HTMLButtonElement>('#dismiss-onboarding')!;
+const detailBenchResult = document.querySelector<HTMLDivElement>('#detail-bench-result')!;
+const detailBenchText = document.querySelector<HTMLSpanElement>('#detail-bench-text')!;
+const detailBenchCopy = document.querySelector<HTMLButtonElement>('#detail-bench-copy')!;
 
 // The landing page, playground and model pages share one document; the URL
 // decides which one is shown. Unknown paths are served by the SPA fallback.
@@ -709,11 +714,14 @@ async function renderChangelog(): Promise<void> {
 }
 
 const WHATS_NEW_KEY = 'tinymodel.whatsNewDismissed';
+const ONBOARD_KEY = 'tinymodel.onboarded';
 
 /** Dismissible callout on the playground for the newest entry. */
 async function renderWhatsNew(): Promise<void> {
   const el = document.querySelector<HTMLDivElement>('#whats-new')!;
   const text = document.querySelector<HTMLSpanElement>('#whats-new-text')!;
+  // Newcomers get the onboarding hint first; the update callout comes later.
+  if (!localStorage.getItem(ONBOARD_KEY)) return;
   const commits = await loadChangelog();
   if (commits.length === 0) return;
   const latest = commits[0];
@@ -722,6 +730,16 @@ async function renderWhatsNew(): Promise<void> {
   text.textContent = `What's new: ${latest.subject}`;
   el.hidden = false;
 }
+
+/** One-time hint on the playground. */
+if (isPlayground && !localStorage.getItem(ONBOARD_KEY)) {
+  onboardingEl.hidden = false;
+}
+
+dismissOnboardingBtn.addEventListener('click', () => {
+  localStorage.setItem(ONBOARD_KEY, '1');
+  onboardingEl.hidden = true;
+});
 
 /* ---------- cookbook favorites ---------- */
 
@@ -955,6 +973,20 @@ document.querySelector<HTMLButtonElement>('#dismiss-whats-new')!.addEventListene
   el.hidden = true;
 });
 
+detailBenchCopy.addEventListener('click', () => {
+  void (async () => {
+    try {
+      await navigator.clipboard.writeText(lastBenchSummary);
+      detailBenchCopy.textContent = 'Copied';
+    } catch {
+      detailBenchCopy.textContent = 'Copy failed';
+    }
+    window.setTimeout(() => {
+      detailBenchCopy.textContent = 'Copy result';
+    }, 1500);
+  })();
+});
+
 /* ---------- benchmark run ---------- */
 
 function runBenchmarkStep(): void {
@@ -989,6 +1021,9 @@ function finishBenchmark(): void {
     renderHistory(modelDetailId);
     renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, modelDetailId);
     void updateDetailCache(modelDetailId);
+    detailBenchResult.hidden = false;
+    detailBenchText.textContent = lastBenchSummary;
+    detailBenchCopy.textContent = 'Copy result';
   }
 }
 

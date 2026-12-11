@@ -79,6 +79,14 @@
           <button id="dismiss-whats-new" class="text-btn" type="button" aria-label="Dismiss">✕</button>
         </div>
 
+        <div class="onboarding" id="onboarding" hidden>
+          <p>
+            <strong>First time here?</strong> Pick a model, press download, then type below.
+            Nothing leaves this tab.
+          </p>
+          <button id="dismiss-onboarding" class="text-btn" type="button">Got it</button>
+        </div>
+
         <div class="model-card reveal">
           <div class="model-head">
             <div class="model-picker">
@@ -316,6 +324,10 @@
           <a class="btn primary" id="detail-run" href="/playground">Run this model</a>
           <button id="detail-bench-inline" class="btn ghost" type="button">Run benchmark here</button>
           <span class="detail-fine">Runs entirely in your browser. First load downloads the weights; after that it works offline.</span>
+        </div>
+        <div class="detail-bench-result" id="detail-bench-result" hidden>
+          <span class="detail-bench-text" id="detail-bench-text"></span>
+          <button id="detail-bench-copy" class="text-btn" type="button">Copy result</button>
         </div>
         <div class="detail-history">
           <div class="detail-history-head">
