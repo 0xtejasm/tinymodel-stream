@@ -841,6 +841,20 @@ textarea::placeholder {
   color: var(--text);
 }
 
+.about {
+  padding: clamp(2.5rem, 7vw, 5rem) 0 1rem;
+  max-width: 52rem;
+}
+
+.about-specs dd {
+  line-height: 1.6;
+}
+
+.about-specs a {
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+
 .detail-name {
   margin: 1.2rem 0 0.3rem;
   font-size: clamp(2rem, 5vw, 3.4rem);

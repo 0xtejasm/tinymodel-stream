@@ -35,6 +35,7 @@ const gateNote = document.querySelector<HTMLParagraphElement>('#gate-note')!;
 // decides which one is shown. Unknown paths are served by the SPA fallback.
 const routePath = location.pathname.replace(/\/+$/, '');
 const isPlayground = routePath === '/playground';
+const isAbout = routePath === '/about';
 const modelDetailId = routePath.startsWith('/models/')
   ? decodeURIComponent(routePath.slice('/models/'.length))
   : null;
@@ -45,28 +46,26 @@ const playgroundEl = document.querySelector<HTMLElement>('#playground')!;
 const modelsEl = document.querySelector<HTMLElement>('#models')!;
 const limitsEl = document.querySelector<HTMLElement>('#limits')!;
 const detailEl = document.querySelector<HTMLElement>('#model-detail')!;
+const aboutEl = document.querySelector<HTMLElement>('#about-page')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 
 const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
 function applyRoute(): void {
+  const showLanding = !isPlayground && !isAbout && modelDetailId === null;
+  landingSections.forEach((el) => {
+    el.hidden = !showLanding;
+  });
+  playgroundEl.hidden = !isPlayground;
+  detailEl.hidden = modelDetailId === null;
+  aboutEl.hidden = !isAbout;
+
   if (isPlayground) {
     document.title = 'Playground · tinymodel.stream';
-    landingSections.forEach((el) => {
-      el.hidden = true;
-    });
-    detailEl.hidden = true;
-    playgroundEl.hidden = false;
+  } else if (isAbout) {
+    document.title = 'How it works · tinymodel.stream';
   } else if (modelDetailId !== null) {
-    landingSections.forEach((el) => {
-      el.hidden = true;
-    });
-    playgroundEl.hidden = true;
-    detailEl.hidden = false;
     renderModelDetail(modelDetailId);
-  } else {
-    playgroundEl.hidden = true;
-    detailEl.hidden = true;
   }
 }
 

@@ -8,4 +8,8 @@
     <loc>https://tinymodel.stream/playground</loc>
     <changefreq>weekly</changefreq>
   </url>
+  <url>
+    <loc>https://tinymodel.stream/about</loc>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>
