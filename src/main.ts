@@ -6,6 +6,7 @@ import { renderChangelogPage } from './changelog';
 import { renderModelDetailPage } from './model-detail';
 import { mountChat } from './chat';
 import { mountCacheRow } from './cache-row';
+import { mountModelCard, type ModelOption } from './model-card';
 import { loadChangelog } from './changelog-data';
 
 interface ChatMessage {
@@ -15,12 +16,6 @@ interface ChatMessage {
 
 import type { BenchmarkEntry, Device, EvalEntry } from './types';
 
-const modelSelect = document.querySelector<HTMLSelectElement>('#model')!;
-const modelMeta = document.querySelector<HTMLParagraphElement>('#model-meta')!;
-const deviceBadge = document.querySelector<HTMLSpanElement>('#device-badge')!;
-const statusEl = document.querySelector<HTMLParagraphElement>('#status')!;
-const progressWrap = document.querySelector<HTMLDivElement>('#progress-wrap')!;
-const progressBar = document.querySelector<HTMLDivElement>('#progress-bar')!;
 const chatModel = document.querySelector<HTMLSpanElement>('#chat-model')!;
 const clearBtn = document.querySelector<HTMLButtonElement>('#clear')!;
 const benchmarkBtn = document.querySelector<HTMLButtonElement>('#benchmark')!;
@@ -32,9 +27,6 @@ const form = document.querySelector<HTMLFormElement>('#composer')!;
 const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
 const sendBtn = document.querySelector<HTMLButtonElement>('#send')!;
 const statsEl = document.querySelector<HTMLDivElement>('#stats')!;
-const loadGate = document.querySelector<HTMLDivElement>('#load-gate')!;
-const loadBtn = document.querySelector<HTMLButtonElement>('#load')!;
-const gateNote = document.querySelector<HTMLParagraphElement>('#gate-note')!;
 const themeBtn = document.querySelector<HTMLButtonElement>('#theme')!;
 const shareBtn = document.querySelector<HTMLButtonElement>('#share')!;
 const shareStatus = document.querySelector<HTMLSpanElement>('#share-status')!;
@@ -70,8 +62,6 @@ const cookbookEl = document.querySelector<HTMLElement>('#cookbook-page')!;
 const changelogEl = document.querySelector<HTMLElement>('#changelog-page')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
-const retryRow = document.querySelector<HTMLDivElement>('#retry-row')!;
-const retryBtn = document.querySelector<HTMLButtonElement>('#retry')!;
 const noteInputEl = document.querySelector<HTMLInputElement>('#model-note')!;
 const saveNoteBtn = document.querySelector<HTMLButtonElement>('#save-note')!;
 const usageEl = document.querySelector<HTMLSpanElement>('#usage')!;
@@ -137,7 +127,7 @@ function applyRoute(): void {
       lastBenchSummary: () => lastBenchSummary,
       requestBenchmark: (modelId) => {
         currentModel = modelId;
-        modelSelect.value = currentModel;
+        modelCard.select(currentModel);
         benchmarkRequested = true;
         playgroundEl.hidden = false;
         updateMeta();
@@ -322,8 +312,7 @@ function choosePaletteModel(): void {
   if (!model) return;
   closePalette();
   if (isPlayground) {
-    modelSelect.value = model.id;
-    modelSelect.dispatchEvent(new Event('change'));
+    changeModel(model.id);
   } else {
     location.href = `/playground?model=${encodeURIComponent(model.id)}`;
   }
@@ -404,13 +393,6 @@ const requestedPrompt = new URLSearchParams(location.search).get('prompt');
 // (the download consent gate still comes first).
 let benchmarkRequested = new URLSearchParams(location.search).get('benchmark') === '1';
 
-for (const model of MODELS) {
-  const option = document.createElement('option');
-  option.value = model.id;
-  option.textContent = `${model.name} (${model.approxSize})`;
-  modelSelect.append(option);
-}
-modelSelect.value = currentModel;
 
 // Catalog cards on the landing page, generated from the same model list.
 type CatalogSort = 'size' | 'params';
@@ -531,9 +513,9 @@ function modelInfo() {
 
 function updateMeta(): void {
   const model = modelInfo();
-  modelMeta.textContent = model
-    ? `${model.params} params · ${model.approxSize} · ${model.license} · ${model.note}`
-    : '';
+  modelCard.setMeta(
+    model ? `${model.params} params · ${model.approxSize} · ${model.license} · ${model.note}` : '',
+  );
   chatModel.textContent = model ? model.name : '-';
   noteInputEl.value = noteFor(currentModel);
   updateRatingButtons();
@@ -822,13 +804,17 @@ async function cachedBreakdown(): Promise<CacheBreakdown> {
 
 /** Mark models already stored locally in the model dropdown. */
 async function updateModelOptions(): Promise<void> {
+  const options: ModelOption[] = [];
   for (const model of MODELS) {
     const { runtime, weights } = await cachedModelState(model.id);
-    const option = [...modelSelect.options].find((entry) => entry.value === model.id);
-    if (!option) continue;
     const base = `${model.name} (${model.approxSize})`;
-    option.textContent = weights ? `${base} · ${runtime ? 'cached' : 'weights cached'}` : base;
+    options.push({
+      id: model.id,
+      text: weights ? `${base} · ${runtime ? 'cached' : 'weights cached'}` : base,
+    });
   }
+  modelCard.setOptions(options);
+  modelCard.select(currentModel);
 }
 
 /** Everything a bug report needs, except anything the user typed. */
@@ -1010,18 +996,19 @@ async function pickDevice(): Promise<Device> {
 function showGate(): void {
   const model = modelInfo();
   const saveData = (navigator as any).connection?.saveData === true;
-  loadGate.hidden = false;
-  loadBtn.textContent = model ? `Download & run · ${model.approxSize}` : 'Download & run model';
-  gateNote.textContent = saveData
-    ? 'Your browser reports Save-Data mode. This is a large download - it only starts if you press the button.'
-    : 'Nothing downloads until you press this. Weights are cached by your browser after the first load.';
-  statusEl.textContent = 'Choose a model, then download it - nothing loads automatically.';
-  if (benchmarkRequested) {
-    statusEl.textContent = 'Benchmark requested - load a model and it starts automatically.';
-  }
-  deviceBadge.textContent = preferredDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)';
-  progressWrap.hidden = true;
-  progressBar.style.width = '0%';
+  modelCard.showGate(
+    model ? `Download & run · ${model.approxSize}` : 'Download & run model',
+    saveData
+      ? 'Your browser reports Save-Data mode. This is a large download - it only starts if you press the button.'
+      : 'Nothing downloads until you press this. Weights are cached by your browser after the first load.',
+  );
+  modelCard.setStatus(
+    benchmarkRequested
+      ? 'Benchmark requested - load a model and it starts automatically.'
+      : 'Choose a model, then download it - nothing loads automatically.',
+  );
+  modelCard.setBadge(preferredDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)');
+  modelCard.hideProgress();
   setComposerEnabled(false);
   benchmarkBtn.disabled = true;
   updateMeta();
@@ -1045,19 +1032,18 @@ function startWorker(): void {
   loadedModel = null;
   loadedDevice = null;
   benchmark = null;
-  retryRow.hidden = true;
-  loadGate.hidden = true;
+  modelCard.hideRetry();
+  modelCard.hideGate();
   clearChat();
   setComposerEnabled(false);
   benchmarkBtn.disabled = true;
-  progressWrap.hidden = true;
-  progressBar.style.width = '0%';
-  deviceBadge.textContent = preferredDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)';
-  statusEl.textContent = 'Loading model… the first download is cached by the browser.';
+  modelCard.hideProgress();
+  modelCard.setBadge(preferredDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)');
+  modelCard.setStatus('Loading model… the first download is cached by the browser.');
 
   worker.onmessage = (event: MessageEvent) => handleWorkerMessage(event.data);
   worker.onerror = (event) => {
-    statusEl.textContent = `Worker error: ${event.message}`;
+    modelCard.setStatus(`Worker error: ${event.message}`);
     setComposerEnabled(false);
   };
   worker.postMessage({ type: 'load', modelId: currentModel, device: preferredDevice });
@@ -1066,24 +1052,22 @@ function startWorker(): void {
 function handleWorkerMessage(message: any): void {
   switch (message.type) {
     case 'progress': {
-      progressWrap.hidden = false;
       const percent = Number(message.progress ?? 0);
-      progressBar.style.width = `${percent.toFixed(0)}%`;
-      progressWrap.setAttribute('aria-valuenow', percent.toFixed(0));
-      statusEl.textContent = `Downloading ${shortFile(message.file)} · ${percent.toFixed(0)}%`;
+      modelCard.setProgress(percent);
+      modelCard.setStatus(`Downloading ${shortFile(message.file)} · ${percent.toFixed(0)}%`);
       break;
     }
     case 'fallback':
-      statusEl.textContent = 'WebGPU failed, falling back to CPU (WASM)…';
-      deviceBadge.textContent = 'WASM (CPU)';
+      modelCard.setStatus('WebGPU failed, falling back to CPU (WASM)…');
+      modelCard.setBadge('WASM (CPU)');
       break;
     case 'loaded':
       ready = true;
       loadedModel = currentModel;
       loadedDevice = message.device;
-      progressWrap.hidden = true;
-      deviceBadge.textContent = message.device === 'webgpu' ? 'WebGPU' : 'WASM (CPU)';
-      statusEl.textContent = `Ready in ${(message.loadMs / 1000).toFixed(1)}s · runs entirely on your device.`;
+      modelCard.hideProgress();
+      modelCard.setBadge(message.device === 'webgpu' ? 'WebGPU' : 'WASM (CPU)');
+      modelCard.setStatus(`Ready in ${(message.loadMs / 1000).toFixed(1)}s · runs entirely on your device.`);
       setComposerEnabled(true);
       benchmarkBtn.disabled = false;
       cacheRow.refresh();
@@ -1134,9 +1118,9 @@ function handleWorkerMessage(message: any): void {
       }
       busy = false;
       if (ready) setComposerEnabled(true);
-      else retryRow.hidden = false;
+      else modelCard.showRetry();
       chat.fail(message.message);
-      statusEl.textContent = `Error: ${message.message}`;
+      modelCard.setStatus(`Error: ${message.message}`);
       assistantText = '';
       break;
   }
@@ -1187,6 +1171,16 @@ function autoGrow(): void {
   promptEl.style.height = 'auto';
   promptEl.style.height = `${Math.min(promptEl.scrollHeight, 160)}px`;
 }
+
+const modelCard = mountModelCard(document.querySelector<HTMLElement>('#model-card-root')!, {
+  onModelChange: (modelId) => changeModel(modelId),
+  onLoad: () => startWorker(),
+  onRetry: () => startWorker(),
+});
+modelCard.setOptions(
+  MODELS.map((model) => ({ id: model.id, text: `${model.name} (${model.approxSize})` })),
+);
+modelCard.select(currentModel);
 
 const cacheRow = mountCacheRow(
   document.querySelector<HTMLElement>('#cache-row-root')!,
@@ -1315,8 +1309,8 @@ copyBenchBtn.addEventListener('click', () => {
   })();
 });
 
-modelSelect.addEventListener('change', () => {
-  currentModel = modelSelect.value;
+function changeModel(modelId: string): void {
+  currentModel = modelId;
   localStorage.setItem('tinymodel.model', currentModel);
   updateMeta();
   if (loadedModel !== currentModel) {
@@ -1328,16 +1322,7 @@ modelSelect.addEventListener('change', () => {
     loadedDevice = null;
     showGate();
   }
-});
-
-loadBtn.addEventListener('click', () => {
-  loadGate.hidden = true;
-  startWorker();
-});
-
-retryBtn.addEventListener('click', () => {
-  startWorker();
-});
+}
 
 // Run the benchmark from a model page without leaving it: reveal the
 // playground below the details, then let the consent gate come first.

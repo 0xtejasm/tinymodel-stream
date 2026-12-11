@@ -88,34 +88,10 @@
         </div>
 
         <div class="model-card reveal">
-          <div class="model-head">
-            <div class="model-picker">
-              <label class="mono-label" for="model">Model</label>
-              <select id="model"></select>
-              <p id="model-meta" class="muted small"></p>
-            </div>
-            <span class="badge" id="device-badge">detecting…</span>
-          </div>
-          <div
-            class="progress"
-            id="progress-wrap"
-            role="progressbar"
-            aria-label="Model download"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-            hidden
-          >
-            <div class="progress-bar" id="progress-bar"></div>
-          </div>
-          <p class="muted small" id="status" role="status">Preparing…</p>
+          <div id="model-card-root"></div>
           <p class="muted small" id="bench">Your device: not measured yet.</p>
           <div class="sparkline" id="bench-spark" hidden></div>
           <div id="cache-row-root"></div>
-          </div>
-          <div class="retry-row" id="retry-row" hidden>
-            <button id="retry" class="btn ghost" type="button">Retry loading</button>
-          </div>
           <div class="note-row">
             <input
               id="model-note"
@@ -131,13 +107,6 @@
             <span class="mono-label">Rate</span>
             <button id="rate-up" class="text-btn rate-btn" type="button" aria-pressed="false" aria-label="Thumbs up">👍</button>
             <button id="rate-down" class="text-btn rate-btn" type="button" aria-pressed="false" aria-label="Thumbs down">👎</button>
-          </div>
-          <div class="load-gate" id="load-gate" hidden>
-            <button id="load" class="btn primary" type="button">Download &amp; run model</button>
-            <p class="muted small" id="gate-note">
-              Nothing downloads until you press this. Weights are cached by your browser after the
-              first load.
-            </p>
           </div>
         </div>
 
