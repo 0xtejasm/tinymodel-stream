@@ -8,6 +8,7 @@ import { mountChat } from './chat';
 import { mountCacheRow } from './cache-row';
 import { mountActivity, mountCatalog } from './landing';
 import { mountInstall, mountPalette } from './palette';
+import { mountChatTop, mountModelTools } from './chat-controls';
 import { mountModelCard, type ModelOption } from './model-card';
 import { loadChangelog } from './changelog-data';
 
@@ -18,9 +19,6 @@ interface ChatMessage {
 
 import type { BenchmarkEntry, Device, EvalEntry } from './types';
 
-const chatModel = document.querySelector<HTMLSpanElement>('#chat-model')!;
-const clearBtn = document.querySelector<HTMLButtonElement>('#clear')!;
-const benchmarkBtn = document.querySelector<HTMLButtonElement>('#benchmark')!;
 const benchResult = document.querySelector<HTMLDivElement>('#bench-result')!;
 const benchResultText = document.querySelector<HTMLSpanElement>('#bench-result-text')!;
 const copyBenchBtn = document.querySelector<HTMLButtonElement>('#copy-bench')!;
@@ -60,15 +58,10 @@ const cookbookEl = document.querySelector<HTMLElement>('#cookbook-page')!;
 const changelogEl = document.querySelector<HTMLElement>('#changelog-page')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
-const noteInputEl = document.querySelector<HTMLInputElement>('#model-note')!;
-const saveNoteBtn = document.querySelector<HTMLButtonElement>('#save-note')!;
-const usageEl = document.querySelector<HTMLSpanElement>('#usage')!;
 const exampleRow = document.querySelector<HTMLDivElement>('#example-row')!;
 const insertExampleBtn = document.querySelector<HTMLButtonElement>('#insert-example')!;
 const resetPromptBtn = document.querySelector<HTMLButtonElement>('#reset-prompt')!;
 const copyPromptLinkBtn = document.querySelector<HTMLButtonElement>('#copy-prompt-link')!;
-const rateUpBtn = document.querySelector<HTMLButtonElement>('#rate-up')!;
-const rateDownBtn = document.querySelector<HTMLButtonElement>('#rate-down')!;
 
 const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
@@ -283,9 +276,9 @@ function updateMeta(): void {
   modelCard.setMeta(
     model ? `${model.params} params · ${model.approxSize} · ${model.license} · ${model.note}` : '',
   );
-  chatModel.textContent = model ? model.name : '-';
-  noteInputEl.value = noteFor(currentModel);
-  updateRatingButtons();
+  chatTop.setModel(model ? model.name : '-');
+  modelTools.setNote(noteFor(currentModel));
+  modelTools.setRating(ratingFor(currentModel));
   updateBench();
 }
 
@@ -367,20 +360,10 @@ function persistNote(modelId: string, value: string): void {
   localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
 }
 
-function flashSaved(button: HTMLButtonElement): void {
-  button.textContent = 'Saved';
-  window.setTimeout(() => {
-    button.textContent = 'Save note';
-  }, 1500);
-}
 
-function saveNote(): void {
-  persistNote(currentModel, noteInputEl.value);
-  flashSaved(saveNoteBtn);
-}
 
 function updateUsage(): void {
-  usageEl.textContent = `session: ${sessionTurns} turns · ${sessionTokens} tok`;
+  chatTop.setUsage(`session: ${sessionTurns} turns · ${sessionTokens} tok`);
 }
 
 /* ---------- model ratings (kept on this device) ---------- */
@@ -400,18 +383,13 @@ function ratingFor(modelId: string): 'up' | 'down' | null {
   return readRatings()[modelId] ?? null;
 }
 
-function updateRatingButtons(): void {
-  const rating = ratingFor(currentModel);
-  rateUpBtn.setAttribute('aria-pressed', String(rating === 'up'));
-  rateDownBtn.setAttribute('aria-pressed', String(rating === 'down'));
-}
 
 function toggleRating(vote: 'up' | 'down'): void {
   const ratings = readRatings();
   if (ratings[currentModel] === vote) delete ratings[currentModel];
   else ratings[currentModel] = vote;
   localStorage.setItem(RATINGS_KEY, JSON.stringify(ratings));
-  updateRatingButtons();
+  modelTools.setRating(ratingFor(currentModel));
 }
 
 /** Human-friendly age of a timestamp. */
@@ -611,7 +589,7 @@ function finishBenchmark(): void {
   benchmark = null;
   busy = false;
   setComposerEnabled(true);
-  benchmarkBtn.disabled = false;
+  chatTop.setBenchmarkEnabled(true);
   statsEl.textContent = `Benchmark: ${tokPerSec.toFixed(1)} tok/s · ${seconds.toFixed(1)}s · saved on this device`;
   updateBench();
   window.dispatchEvent(new CustomEvent('tinymodel:benchmark-done'));
@@ -622,8 +600,8 @@ function startBenchmark(): void {
   benchmark = { index: 0, tokens: 0, ms: 0 };
   busy = true;
   setComposerEnabled(false);
-  benchmarkBtn.disabled = true;
-  clearBtn.disabled = true;
+  chatTop.setBenchmarkEnabled(false);
+  chatTop.setClearEnabled(false);
   statsEl.textContent = 'Benchmark: running a fixed prompt set…';
   runBenchmarkStep();
 }
@@ -708,7 +686,7 @@ function showGate(): void {
   modelCard.setBadge(preferredDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)');
   modelCard.hideProgress();
   setComposerEnabled(false);
-  benchmarkBtn.disabled = true;
+  chatTop.setBenchmarkEnabled(false);
   updateMeta();
 }
 
@@ -716,7 +694,7 @@ function clearChat(): void {
   messages = [];
   assistantText = '';
   chat.clear();
-  clearBtn.disabled = true;
+  chatTop.setClearEnabled(false);
   benchResult.hidden = true;
   lastBenchSummary = '';
   statsEl.textContent = 'First answer is slower: the browser compiles the model on load.';
@@ -734,7 +712,7 @@ function startWorker(): void {
   modelCard.hideGate();
   clearChat();
   setComposerEnabled(false);
-  benchmarkBtn.disabled = true;
+  chatTop.setBenchmarkEnabled(false);
   modelCard.hideProgress();
   modelCard.setBadge(preferredDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)');
   modelCard.setStatus('Loading model… the first download is cached by the browser.');
@@ -767,7 +745,7 @@ function handleWorkerMessage(message: any): void {
       modelCard.setBadge(message.device === 'webgpu' ? 'WebGPU' : 'WASM (CPU)');
       modelCard.setStatus(`Ready in ${(message.loadMs / 1000).toFixed(1)}s · runs entirely on your device.`);
       setComposerEnabled(true);
-      benchmarkBtn.disabled = false;
+      chatTop.setBenchmarkEnabled(true);
       cacheRow.refresh();
       void updateModelOptions();
       if (benchmarkRequested) {
@@ -798,7 +776,7 @@ function handleWorkerMessage(message: any): void {
       setComposerEnabled(true);
       chat.endAssistant();
       if (assistantText) messages.push({ role: 'assistant', content: assistantText });
-      clearBtn.disabled = messages.length === 0;
+      chatTop.setClearEnabled(messages.length > 0);
       recordBenchmark(loadedModel ?? currentModel, message.tokensPerSec, message.tokens, loadedDevice ?? preferredDevice);
       updateBench();
       cacheRow.refresh();
@@ -812,7 +790,7 @@ function handleWorkerMessage(message: any): void {
     case 'error':
       if (benchmark) {
         benchmark = null;
-        benchmarkBtn.disabled = false;
+        chatTop.setBenchmarkEnabled(true);
       }
       busy = false;
       if (ready) setComposerEnabled(true);
@@ -898,6 +876,17 @@ mountPalette(document.querySelector<HTMLElement>('#palette-root')!, (modelId) =>
   else location.href = `/playground?model=${encodeURIComponent(modelId)}`;
 });
 
+const chatTop = mountChatTop(document.querySelector<HTMLElement>('#chat-top-root')!, {
+  onBenchmark: () => startBenchmark(),
+  onClear: () => {
+    if (!busy) clearChat();
+  },
+});
+const modelTools = mountModelTools(document.querySelector<HTMLElement>('#model-tools-root')!, {
+  onSaveNote: (value) => persistNote(currentModel, value),
+  onRate: (vote) => toggleRating(vote),
+});
+
 const cacheRow = mountCacheRow(
   document.querySelector<HTMLElement>('#cache-row-root')!,
   diagnosticsText,
@@ -935,7 +924,7 @@ form.addEventListener('submit', (event) => {
   assistantText = '';
   busy = true;
   setComposerEnabled(false);
-  clearBtn.disabled = true;
+  chatTop.setClearEnabled(false);
 
   const context = messages.slice(-MAX_CONTEXT_MESSAGES);
   while (context.length > 0 && context[0].role !== 'user') context.shift();
@@ -987,11 +976,6 @@ copyPromptLinkBtn.addEventListener('click', () => {
   })();
 });
 
-clearBtn.addEventListener('click', () => {
-  if (!busy) clearChat();
-});
-
-benchmarkBtn.addEventListener('click', startBenchmark);
 
 
 
@@ -1043,19 +1027,10 @@ function changeModel(modelId: string): void {
 // Run the benchmark from a model page without leaving it: reveal the
 // playground below the details, then let the consent gate come first.
 
-saveNoteBtn.addEventListener('click', saveNote);
-
-rateUpBtn.addEventListener('click', () => toggleRating('up'));
-rateDownBtn.addEventListener('click', () => toggleRating('down'));
 
 
 
-noteInputEl.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    saveNote();
-  }
-});
+
 
 
 

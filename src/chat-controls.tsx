@@ -1,0 +1,135 @@
+import { createSignal } from 'solid-js';
+import { render } from 'solid-js/web';
+
+export interface ChatTopHandle {
+  setModel: (text: string) => void;
+  setUsage: (text: string) => void;
+  setBenchmarkEnabled: (enabled: boolean) => void;
+  setClearEnabled: (enabled: boolean) => void;
+}
+
+export function mountChatTop(
+  root: HTMLElement,
+  callbacks: { onBenchmark: () => void; onClear: () => void },
+): ChatTopHandle {
+  const [model, setModel] = createSignal('-');
+  const [usage, setUsage] = createSignal('session: 0 turns · 0 tok');
+  const [benchmarkEnabled, setBenchmarkEnabled] = createSignal(false);
+  const [clearEnabled, setClearEnabled] = createSignal(false);
+
+  const View = () => (
+    <>
+      <span class="mono-label" id="chat-model">
+        {model()}
+      </span>
+      <span class="mono-label" id="usage">
+        {usage()}
+      </span>
+      <button
+        id="benchmark"
+        class="text-btn"
+        type="button"
+        disabled={!benchmarkEnabled()}
+        onClick={callbacks.onBenchmark}
+      >
+        Benchmark
+      </button>
+      <button
+        id="clear"
+        class="text-btn"
+        type="button"
+        disabled={!clearEnabled()}
+        onClick={callbacks.onClear}
+      >
+        Clear
+      </button>
+    </>
+  );
+
+  root.replaceChildren();
+  render(() => <View />, root);
+
+  return {
+    setModel,
+    setUsage,
+    setBenchmarkEnabled,
+    setClearEnabled,
+  };
+}
+
+export interface ModelToolsHandle {
+  setNote: (value: string) => void;
+  setRating: (rating: 'up' | 'down' | null) => void;
+}
+
+export function mountModelTools(
+  root: HTMLElement,
+  callbacks: {
+    onSaveNote: (value: string) => void;
+    onRate: (vote: 'up' | 'down') => void;
+  },
+): ModelToolsHandle {
+  const [note, setNote] = createSignal('');
+  const [rating, setRating] = createSignal<'up' | 'down' | null>(null);
+  const [saved, setSaved] = createSignal('Save note');
+
+  const save = (): void => {
+    callbacks.onSaveNote(note());
+    setSaved('Saved');
+    window.setTimeout(() => setSaved('Save note'), 1500);
+  };
+
+  const View = () => (
+    <>
+      <div class="note-row">
+        <input
+          id="model-note"
+          class="note-input"
+          type="text"
+          maxlength="120"
+          placeholder="Note for this model's runs (kept on this device)"
+          aria-label="Benchmark note"
+          value={note()}
+          onInput={(event) => setNote(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              save();
+            }
+          }}
+        />
+        <button id="save-note" class="text-btn" type="button" onClick={save}>
+          {saved()}
+        </button>
+      </div>
+      <div class="rate-row">
+        <span class="mono-label">Rate</span>
+        <button
+          id="rate-up"
+          class="text-btn rate-btn"
+          type="button"
+          aria-pressed={rating() === 'up' ? 'true' : 'false'}
+          aria-label="Thumbs up"
+          onClick={() => callbacks.onRate('up')}
+        >
+          👍
+        </button>
+        <button
+          id="rate-down"
+          class="text-btn rate-btn"
+          type="button"
+          aria-pressed={rating() === 'down' ? 'true' : 'false'}
+          aria-label="Thumbs down"
+          onClick={() => callbacks.onRate('down')}
+        >
+          👎
+        </button>
+      </div>
+    </>
+  );
+
+  root.replaceChildren();
+  render(() => <View />, root);
+
+  return { setNote, setRating };
+}

@@ -92,33 +92,13 @@
           <p class="muted small" id="bench">Your device: not measured yet.</p>
           <div class="sparkline" id="bench-spark" hidden></div>
           <div id="cache-row-root"></div>
-          <div class="note-row">
-            <input
-              id="model-note"
-              class="note-input"
-              type="text"
-              maxlength="120"
-              placeholder="Note for this model's runs (kept on this device)"
-              aria-label="Benchmark note"
-            />
-            <button id="save-note" class="text-btn" type="button">Save note</button>
-          </div>
-          <div class="rate-row">
-            <span class="mono-label">Rate</span>
-            <button id="rate-up" class="text-btn rate-btn" type="button" aria-pressed="false" aria-label="Thumbs up">👍</button>
-            <button id="rate-down" class="text-btn rate-btn" type="button" aria-pressed="false" aria-label="Thumbs down">👎</button>
-          </div>
+          <div id="model-tools-root"></div>
         </div>
 
         <div class="chat-wrap reveal">
           <div class="chat-top">
             <span class="mono-label">Chat</span>
-            <div class="chat-top-actions">
-              <span class="mono-label" id="chat-model">-</span>
-              <span class="mono-label" id="usage">session: 0 turns · 0 tok</span>
-              <button id="benchmark" class="text-btn" type="button" disabled>Benchmark</button>
-              <button id="clear" class="text-btn" type="button" disabled>Clear</button>
-            </div>
+            <div class="chat-top-actions" id="chat-top-root"></div>
           </div>
 
           <section class="chat" id="chat" role="log" aria-label="Chat messages" aria-live="polite" aria-busy="false"></section>
