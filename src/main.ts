@@ -1308,13 +1308,14 @@ function renderEvals(modelId: string): void {
   list.replaceChildren();
   for (const entry of entries) {
     const item = document.createElement('li');
-    const vote = document.createElement('span');
-    vote.className = 'history-speed';
-    vote.textContent = entry.vote === 'up' ? '👍' : '👎';
-    const meta = document.createElement('span');
-    meta.className = 'history-meta';
-    meta.textContent = `${entry.prompt.replace(/\s+/g, ' ').slice(0, 60)} · ${relativeTime(entry.at)}`;
-    item.append(vote, meta);
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = `${entry.vote === 'up' ? '👍' : '👎'} ${entry.prompt.replace(/\s+/g, ' ').slice(0, 60)} · ${relativeTime(entry.at)}`;
+    const reply = document.createElement('p');
+    reply.className = 'eval-reply';
+    reply.textContent = entry.reply;
+    details.append(summary, reply);
+    item.append(details);
     list.append(item);
   }
 }

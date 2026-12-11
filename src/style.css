@@ -1362,6 +1362,25 @@ textarea::placeholder {
   color: var(--faint);
 }
 
+#eval-list summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+#eval-list summary::marker {
+  color: var(--faint);
+}
+
+.eval-reply {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .sparkline {
   display: flex;
   align-items: center;

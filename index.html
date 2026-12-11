@@ -280,10 +280,19 @@
             </dd>
           </div>
           <div>
+            <dt>Speed</dt>
+            <dd>
+              Measured on a CPU-only test machine (no GPU): the 135M benchmark runs at about
+              3.9 tokens/s (76 tokens in ~20s), a first model load takes ~8s, and an offline
+              reload starts answering in ~1.4s. A WebGPU-capable device is much faster - the
+              playground reports your own numbers.
+            </dd>
+          </div>
+          <div>
             <dt>Stack</dt>
             <dd>
-              Vite + TypeScript, Transformers.js v4 for inference in a Web Worker, deployed as a
-              Workers static site. The source is
+              Vite + TypeScript, Transformers.js v4 for inference in a Web Worker, a service
+              worker for offline use, deployed as a Workers static site. The source is
               <a href="https://github.com/0xtejasm/tinymodel-stream" target="_blank" rel="noreferrer">on GitHub</a>.
             </dd>
           </div>
