@@ -100,16 +100,27 @@ function applyRoute(): void {
   changelogEl.hidden = !isChangelog;
 
   if (isPlayground) {
-    document.title = 'Playground · tinymodel.stream';
+    setPageMeta(
+      'Playground · tinymodel.stream',
+      'Chat with tiny language models that run entirely in your browser - no server, no API key.',
+    );
   } else if (isAbout) {
-    document.title = 'How it works · tinymodel.stream';
+    setPageMeta(
+      'How it works · tinymodel.stream',
+      'Tokens, quantization, the R2-hosted runtime, privacy and limits - how tinymodel.stream works.',
+    );
   } else if (isCookbook) {
-    document.title = 'Prompt cookbook · tinymodel.stream';
+    setPageMeta(
+      'Prompt cookbook · tinymodel.stream',
+      'What tiny models are good for: six tasks with a recommended model and a starter prompt.',
+    );
   } else if (isChangelog) {
-    document.title = 'Changelog · tinymodel.stream';
+    setPageMeta('Changelog · tinymodel.stream', 'What shipped on tinymodel.stream, from the repository history.');
     void renderChangelog();
   } else if (modelDetailId !== null) {
     renderModelDetail(modelDetailId);
+  } else {
+    setPageMeta('tinymodel.stream', DEFAULT_DESCRIPTION);
   }
 }
 
@@ -121,6 +132,21 @@ function updateCanonical(): void {
   if (link) link.href = canonical;
   const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
   if (ogUrl) ogUrl.content = canonical;
+}
+
+const DEFAULT_DESCRIPTION =
+  'Tiny AI models running entirely in your browser. Nothing leaves your device.';
+
+/** Title and description for the current view (shared links included). */
+function setPageMeta(title: string, description: string): void {
+  document.title = title;
+  const meta = (selector: string) => document.querySelector<HTMLMetaElement>(selector);
+  const desc = meta('meta[name="description"]');
+  if (desc) desc.content = description;
+  const ogTitle = meta('meta[property="og:title"]');
+  if (ogTitle) ogTitle.content = title;
+  const ogDesc = meta('meta[property="og:description"]');
+  if (ogDesc) ogDesc.content = description;
 }
 
 /* ---------- theme ---------- */
@@ -1052,7 +1078,7 @@ function renderModelDetail(id: string): void {
     detailNote.textContent = 'That model is not in the catalog.';
     detailSpecs.hidden = true;
     detailRun.hidden = true;
-    document.title = 'Model not found · tinymodel.stream';
+    setPageMeta('Model not found · tinymodel.stream', 'That model is not in the catalog.');
     return;
   }
 
@@ -1095,7 +1121,10 @@ function renderModelDetail(id: string): void {
     detailPrompts.append(link);
   }
 
-  document.title = `${model.name} · tinymodel.stream`;
+  setPageMeta(
+    `${model.name} · tinymodel.stream`,
+    `${model.name}: ${model.params} parameters, ${model.approxSize} download. ${model.note} Runs entirely in your browser.`,
+  );
 }
 
 async function pickDevice(): Promise<Device> {
