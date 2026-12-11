@@ -2,7 +2,7 @@
 
 Tiny AI models, running entirely in your browser. Nothing you type leaves your device.
 
-Live at [tinymodel.stream](https://tinymodel.stream) (once the domain is connected).
+Live at [tinymodel.stream](https://tinymodel.stream).
 
 ## What it is
 
@@ -10,6 +10,24 @@ A small playground where open, tiny language models are downloaded once, cached 
 browser, and then run locally with [Transformers.js](https://huggingface.co/docs/transformers.js)
 on WebGPU (with a CPU/WASM fallback). There is no backend and no API key: the model runs
 in a Web Worker inside your tab.
+
+## Routes
+
+| Route | What it does |
+| --- | --- |
+| `/` | Landing: what the site is, the model catalog with a comparison table, honest limits |
+| `/playground` | Chat with a model; consent gate before any download; benchmark, notes, ratings |
+| `/models/<id>` | Per-model page: size, license, strengths/limits, prompts, local cache hints, inline benchmark |
+| `/cookbook` | Tasks a tiny model can handle, with the best-fitting model and a starter prompt |
+| `/about` | How tokens, quantization, the R2 runtime and privacy work |
+| `/changelog` | What shipped, generated from git history at build time |
+
+## What's local
+
+Everything you type stays in the tab. The site stores only on your device: the selected
+model, theme, benchmark samples, notes, ratings, recipe favorites and dismissal flags -
+all clearable with "Clear all local data" in the playground. Offline support comes from a
+service worker (app shell) plus the browser caches for the runtime and weights.
 
 ## Models
 
@@ -24,9 +42,10 @@ Only ONNX-converted weights from the Hugging Face Hub are used. Add a model in
 
 ## How it works
 
-- `src/main.ts` - UI, device probing (`navigator.gpu` + adapter check), and the chat loop.
+- `src/main.ts` - UI, routing, theme, device probing (`navigator.gpu` + adapter check), chat and benchmarks.
 - `src/worker.ts` - loads the pipeline and streams tokens back with `TextStreamer`.
-- `src/models.ts` - the model catalog.
+- `src/models.ts` - the model catalog; `src/recipes.ts` - cookbook entries.
+- `public/sw.js` - offline app shell; hashed assets are injected at build time.
 - `?device=wasm` or `?device=webgpu` in the URL forces a backend, useful for debugging.
 
 The ONNX Runtime WASM binary exceeds Cloudflare's 25 MiB per-asset limit, so it
@@ -88,9 +107,8 @@ The token is a credential: don't commit it, and revoke it when you're done.
 
 ## Roadmap
 
-- A catalog page per model (sizes, speed, licenses).
-- An honest in-browser benchmark: tokens/s on real devices.
 - More tiny models, including vision and speech.
+- A streaming prompt-evaluation suite with fixed, comparable scores.
 
 ## License
 
