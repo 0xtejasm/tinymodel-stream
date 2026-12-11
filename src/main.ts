@@ -507,10 +507,24 @@ function renderActivity(): void {  const activityEl = document.querySelector<HTM
 }
 
 /** Cookbook: task -> recommended model + starter prompt. */
-function renderRecipes(): void {
+async function renderRecipes(): Promise<void> {
   const grid = document.querySelector<HTMLDivElement>('#recipe-grid')!;
+  const empty = document.querySelector<HTMLParagraphElement>('#cookbook-empty')!;
+  const cachedIds = new Set<string>();
+  if (cookbookFilter === 'cached') {
+    for (const model of MODELS) {
+      if ((await cachedModelState(model.id)).weights) cachedIds.add(model.id);
+    }
+  }
+  const visible = RECIPES.filter(
+    (recipe) => cookbookFilter === 'all' || cachedIds.has(recipe.modelId),
+  );
+  const sorted = [...visible].sort(
+    (a, b) => Number(recipeFavorites.has(b.task)) - Number(recipeFavorites.has(a.task)),
+  );
   grid.replaceChildren();
-  for (const recipe of RECIPES) {
+  empty.hidden = sorted.length > 0;
+  for (const recipe of sorted) {
     const model = MODELS.find((entry) => entry.id === recipe.modelId);
     const card = document.createElement('article');
     card.className = 'recipe';
@@ -519,11 +533,27 @@ function renderRecipes(): void {
     head.className = 'recipe-head';
     const task = document.createElement('h3');
     task.textContent = recipe.task;
+    const right = document.createElement('span');
+    right.className = 'recipe-head-right';
     const modelLink = document.createElement('a');
     modelLink.className = 'recipe-model';
     modelLink.href = `/models/${recipe.modelId}`;
     modelLink.textContent = model?.name ?? recipe.modelId;
-    head.append(task, modelLink);
+    const fav = document.createElement('button');
+    fav.type = 'button';
+    fav.className = 'fav-btn';
+    const isFav = recipeFavorites.has(recipe.task);
+    fav.setAttribute('aria-pressed', String(isFav));
+    fav.setAttribute('aria-label', `Favorite: ${recipe.task}`);
+    fav.textContent = isFav ? '★' : '☆';
+    fav.addEventListener('click', () => {
+      if (recipeFavorites.has(recipe.task)) recipeFavorites.delete(recipe.task);
+      else recipeFavorites.add(recipe.task);
+      localStorage.setItem(RECIPE_FAV_KEY, JSON.stringify([...recipeFavorites]));
+      void renderRecipes();
+    });
+    right.append(modelLink, fav);
+    head.append(task, right);
 
     const prompt = document.createElement('pre');
     prompt.className = 'recipe-prompt';
@@ -560,6 +590,22 @@ async function renderCatalogStats(): Promise<void> {
   el.hidden = parts.length === 1;
   el.textContent = parts.join(' · ');
 }
+
+/* ---------- cookbook favorites ---------- */
+
+const RECIPE_FAV_KEY = 'tinymodel.recipeFavorites';
+let cookbookFilter: 'all' | 'cached' = 'all';
+
+function readRecipeFavorites(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(RECIPE_FAV_KEY) ?? '[]');
+    return Array.isArray(parsed) ? (parsed as string[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+const recipeFavorites = new Set<string>(readRecipeFavorites());
 
 /* ---------- local cache readout ---------- */
 
@@ -1254,6 +1300,14 @@ filterRatedBtn.addEventListener('click', () => {
   void updateCatalogCache();
 });
 
+document.querySelector<HTMLButtonElement>('#filter-cached')!.addEventListener('click', (event) => {
+  const button = event.currentTarget as HTMLButtonElement;
+  cookbookFilter = cookbookFilter === 'all' ? 'cached' : 'all';
+  button.textContent = cookbookFilter === 'all' ? 'All recipes' : 'Cached models only';
+  button.setAttribute('aria-pressed', String(cookbookFilter === 'cached'));
+  void renderRecipes();
+});
+
 noteInputEl.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
     event.preventDefault();
@@ -1383,7 +1437,7 @@ applyRoute();
 renderCatalog();
 void updateCatalogCache();
 renderActivity();
-renderRecipes();
+void renderRecipes();
 void renderCatalogStats();
 
 if (isPlayground) {

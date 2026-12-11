@@ -258,7 +258,13 @@
           What tiny models are actually good for, with the model that fits best of our three and a
           starter prompt. Replace anything in angle brackets with your own text.
         </p>
+        <div class="cookbook-controls">
+          <button id="filter-cached" class="text-btn" type="button" aria-pressed="false">All recipes</button>
+        </div>
         <div class="recipe-grid" id="recipe-grid"></div>
+        <p class="muted small" id="cookbook-empty" hidden>
+          No recipes for cached models yet - run one in the playground first.
+        </p>
       </section>
 
       <section class="model-detail" id="model-detail" hidden>

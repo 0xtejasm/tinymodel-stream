@@ -1484,6 +1484,35 @@ textarea::placeholder {
   gap: 0.9rem;
 }
 
+.cookbook-controls {
+  margin-top: 1rem;
+}
+
+.fav-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--faint);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.fav-btn:hover {
+  color: var(--text);
+}
+
+.fav-btn[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.recipe-head-right {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
 .recipe {
   display: flex;
   flex-direction: column;
