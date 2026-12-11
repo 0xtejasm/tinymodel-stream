@@ -25,9 +25,10 @@ in a Web Worker inside your tab.
 ## What's local
 
 Everything you type stays in the tab. The site stores only on your device: the selected
-model, theme, benchmark samples, notes, ratings, recipe favorites and dismissal flags -
-all clearable with "Clear all local data" in the playground. Offline support comes from a
-service worker (app shell) plus the browser caches for the runtime and weights.
+model, theme, benchmark samples, reply evaluations, notes, ratings, recipe favorites and
+dismissal flags - all clearable with "Clear all local data" in the playground. Offline
+support comes from a service worker (app shell) plus the browser caches for the runtime
+and weights.
 
 ## Models
 

@@ -48,19 +48,18 @@
         <p class="eyebrow reveal"><span class="dot"></span>100% on-device · no server · no API key</p>
         <h1 class="reveal">
           Tiny models.<br />
-          <span class="accent-word">Big ideas.</span><span class="caret" aria-hidden="true">_</span>
+          <span class="accent-word">Zero servers.</span><span class="caret" aria-hidden="true">_</span>
         </h1>
         <p class="hero-sub reveal">
-          Open-weight language models that run entirely in your browser - private by
-          design, free by nature. Your words stay
-          <span class="rotator-wrap"><span id="rotator">private</span><span class="rotator-caret" aria-hidden="true"></span></span>
+          Open-weight language models that run entirely in your browser - on WebGPU when you
+          have it, on CPU when you don't. Nothing you type is sent anywhere.
         </p>
         <div class="hero-actions reveal">
           <a class="btn primary" href="/playground">Try it now</a>
           <a class="btn ghost" href="#why">Why on-device?</a>
         </div>
         <p class="hero-meta reveal">
-          135M–483M params · Apache-2.0 · 0 servers · 0 API keys · offline after first load
+          135M–0.5B params · Apache-2.0 · 0 servers · 0 API keys · offline after first load
         </p>
         <p class="latest-update reveal" id="latest-update" hidden></p>
       </section>
@@ -359,6 +358,8 @@
           <ul class="history-list" id="history-list"></ul>
           <p class="history-note" id="history-note" hidden></p>
           <div class="sparkline" id="history-spark" hidden></div>
+          <p class="mono-label">Evaluated replies</p>
+          <ul class="history-list" id="eval-list"></ul>
         </div>
       </section>
 

@@ -540,7 +540,25 @@ interface BenchmarkEntry {
   at: number;
 }
 
+interface EvalEntry {
+  model: string;
+  prompt: string;
+  reply: string;
+  vote: 'up' | 'down';
+  at: number;
+}
+
 const BENCH_KEY = 'tinymodel.benchmarks';
+const EVALS_KEY = 'tinymodel.evals';
+
+function readEvals(): EvalEntry[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(EVALS_KEY) ?? '[]');
+    return Array.isArray(parsed) ? (parsed as EvalEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
 
 function readBenchmarks(): BenchmarkEntry[] {
   try {
@@ -1007,6 +1025,7 @@ async function diagnosticsText(): Promise<string> {
     .filter((entry) => entry.model === currentModel)
     .sort((a, b) => b.at - a.at);
   const last = samples[0];
+  const evals = readEvals().filter((entry) => entry.model === currentModel);
   return [
     'tinymodel.stream diagnostics',
     `url: ${location.href}`,
@@ -1019,6 +1038,7 @@ async function diagnosticsText(): Promise<string> {
     last
       ? `last sample: ${last.tokPerSec.toFixed(1)} tok/s · ${last.tokens ?? '?'} tok · ${last.device.toUpperCase()} · ${last.kind ?? 'chat'} · ${new Date(last.at).toISOString()}`
       : 'last sample: none',
+    `evals: ${evals.filter((entry) => entry.vote === 'up').length} up, ${evals.filter((entry) => entry.vote === 'down').length} down`,
     `user agent: ${navigator.userAgent}`,
   ].join('\n');
 }
@@ -1234,8 +1254,7 @@ function renderHistory(modelId: string): void {
   }
 }
 
-function renderSparkline(target: HTMLElement, modelId: string): void {
-  const entries = readBenchmarks()
+function renderSparkline(target: HTMLElement, modelId: string): void {  const entries = readBenchmarks()
     .filter((entry) => entry.model === modelId)
     .sort((a, b) => a.at - b.at)
     .slice(-10);
@@ -1274,6 +1293,27 @@ function renderSparkline(target: HTMLElement, modelId: string): void {
   target.append(svg, label);
 }
 
+/** Recent thumbs up/down for a model, with the prompt that produced them. */
+function renderEvals(modelId: string): void {
+  const list = document.querySelector<HTMLUListElement>('#eval-list')!;
+  const entries = readEvals()
+    .filter((entry) => entry.model === modelId)
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 5);
+  list.replaceChildren();
+  for (const entry of entries) {
+    const item = document.createElement('li');
+    const vote = document.createElement('span');
+    vote.className = 'history-speed';
+    vote.textContent = entry.vote === 'up' ? '👍' : '👎';
+    const meta = document.createElement('span');
+    meta.className = 'history-meta';
+    meta.textContent = `${entry.prompt.replace(/\s+/g, ' ').slice(0, 60)} · ${relativeTime(entry.at)}`;
+    item.append(vote, meta);
+    list.append(item);
+  }
+}
+
 /* ---------- model detail page ---------- */
 
 function renderModelDetail(id: string): void {
@@ -1306,6 +1346,7 @@ function renderModelDetail(id: string): void {
   document.querySelector<HTMLElement>('#detail-bench')!.textContent = benchText(model.id);
   detailRun.href = withTheme(`/playground?model=${encodeURIComponent(model.id)}`);
   renderHistory(model.id);
+  renderEvals(model.id);
   renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, model.id);
   const historyNote = document.querySelector<HTMLElement>('#history-note')!;
   const note = noteFor(model.id);
@@ -1468,7 +1509,14 @@ function handleWorkerMessage(message: any): void {
       if (assistantEl) {
         assistantEl.classList.remove('streaming');
         const row = assistantEl.parentElement;
-        if (row && assistantText) addCopyButton(row, assistantText);
+        if (row && assistantText) {
+          addCopyButton(row, assistantText);
+          addEvaluation(
+            row,
+            [...messages].reverse().find((entry) => entry.role === 'user')?.content ?? '',
+            assistantText,
+          );
+        }
       }
       if (assistantText) messages.push({ role: 'assistant', content: assistantText });
       clearBtn.disabled = messages.length === 0;
@@ -1541,6 +1589,40 @@ function addCopyButton(row: Element, text: string): void {
     })();
   });
   row.append(button);
+}
+
+/** Thumbs up/down for one specific answer, stored with its prompt. */
+function addEvaluation(row: Element, prompt: string, reply: string): void {
+  const wrap = document.createElement('div');
+  wrap.className = 'eval-row';
+  const label = document.createElement('span');
+  label.className = 'mono-label';
+  label.textContent = 'Evaluate';
+
+  const makeVote = (vote: 'up' | 'down', glyph: string, name: string) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'text-btn';
+    button.textContent = glyph;
+    button.setAttribute('aria-label', name);
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => {
+      const entries = readEvals();
+      entries.push({ model: loadedModel ?? currentModel, prompt, reply, vote, at: Date.now() });
+      localStorage.setItem(EVALS_KEY, JSON.stringify(entries.slice(-20)));
+      up.setAttribute('aria-pressed', String(vote === 'up'));
+      down.setAttribute('aria-pressed', String(vote === 'down'));
+      status.textContent = 'Saved on this device';
+    });
+    return button;
+  };
+
+  const status = document.createElement('span');
+  status.className = 'eval-status';
+  const up = makeVote('up', '👍', 'Good reply');
+  const down = makeVote('down', '👎', 'Bad reply');
+  wrap.append(label, up, down, status);
+  row.append(wrap);
 }
 
 function nearBottom(): boolean {
@@ -1848,34 +1930,6 @@ if (reducedMotion || !('IntersectionObserver' in window)) {
       observer.observe(el);
     }
   });
-}
-
-const rotator = document.querySelector<HTMLSpanElement>('#rotator');
-if (rotator) {
-  const words = ['private', 'offline', 'tiny', 'yours'];
-  let word = 0;
-  let chars = words[0].length;
-  let deleting = false;
-  const tick = (): void => {
-    if (reducedMotion) {
-      rotator.textContent = words[word];
-      return;
-    }
-    const current = words[word];
-    rotator.textContent = current.slice(0, chars);
-    let delay = deleting ? 45 : 90;
-    if (!deleting && chars === current.length) {
-      deleting = true;
-      delay = 1600;
-    } else if (deleting && chars === 0) {
-      deleting = false;
-      word = (word + 1) % words.length;
-      delay = 350;
-    }
-    chars += deleting ? -1 : 1;
-    window.setTimeout(tick, delay);
-  };
-  tick();
 }
 
 /* ---------- init ---------- */
