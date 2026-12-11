@@ -58,6 +58,7 @@ const aboutEl = document.querySelector<HTMLElement>('#about-page')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
 const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
+const cacheBreakdownEl = document.querySelector<HTMLSpanElement>('#cache-breakdown')!;
 const clearCacheBtn = document.querySelector<HTMLButtonElement>('#clear-cache')!;
 
 const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
@@ -329,9 +330,17 @@ function updateBench(): void {
 const CACHED_HOSTS = ['huggingface.co', 'assets.tinymodel.stream'];
 const CACHE_NAMES = ['tinymodel-v2', 'transformers-cache'];
 
-async function cachedBytes(): Promise<number> {
-  if (!('caches' in window)) return 0;
-  let total = 0;
+interface CacheBreakdown {
+  shell: number;
+  runtime: number;
+  weights: number;
+}
+
+const megabytes = (bytes: number): string => `${(bytes / 1048576).toFixed(1)} MB`;
+
+async function cachedBreakdown(): Promise<CacheBreakdown> {
+  const breakdown: CacheBreakdown = { shell: 0, runtime: 0, weights: 0 };
+  if (!('caches' in window)) return breakdown;
   for (const name of CACHE_NAMES) {
     if (!(await caches.has(name))) continue;
     const cache = await caches.open(name);
@@ -339,10 +348,14 @@ async function cachedBytes(): Promise<number> {
       const response = await cache.match(key);
       if (!response) continue;
       const length = response.headers.get('content-length');
-      total += length ? Number(length) : (await response.blob()).size;
+      const bytes = length ? Number(length) : (await response.blob()).size;
+      const host = new URL(key.url).hostname;
+      if (host === location.hostname) breakdown.shell += bytes;
+      else if (host === 'assets.tinymodel.stream') breakdown.runtime += bytes;
+      else if (host.endsWith('huggingface.co')) breakdown.weights += bytes;
     }
   }
-  return total;
+  return breakdown;
 }
 
 async function updateCacheInfo(): Promise<void> {
@@ -351,12 +364,15 @@ async function updateCacheInfo(): Promise<void> {
     clearCacheBtn.hidden = true;
     return;
   }
-  const bytes = await cachedBytes();
+  const { shell, runtime, weights } = await cachedBreakdown();
+  const total = shell + runtime + weights;
   cacheInfoEl.textContent =
-    bytes > 0
-      ? `Local cache: ${(bytes / 1048576).toFixed(1)} MB stored on this device`
-      : 'Local cache: empty';
-  clearCacheBtn.disabled = bytes === 0;
+    total > 0 ? `Local cache: ${megabytes(total)} stored on this device` : 'Local cache: empty';
+  cacheBreakdownEl.textContent =
+    total > 0
+      ? `shell ${megabytes(shell)} · runtime ${megabytes(runtime)} · weights ${megabytes(weights)}`
+      : '';
+  clearCacheBtn.disabled = total === 0;
 }
 
 clearCacheBtn.addEventListener('click', () => {

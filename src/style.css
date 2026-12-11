@@ -635,6 +635,18 @@ select:focus-visible {
   border-top: 1px solid var(--line);
 }
 
+.cache-info-wrap {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.cache-breakdown {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: var(--faint);
+  letter-spacing: 0.02em;
+}
+
 .load-gate p {
   flex: 1;
   min-width: 14rem;
