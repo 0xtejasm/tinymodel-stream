@@ -36,6 +36,7 @@ const gateNote = document.querySelector<HTMLParagraphElement>('#gate-note')!;
 const themeBtn = document.querySelector<HTMLButtonElement>('#theme')!;
 const shareBtn = document.querySelector<HTMLButtonElement>('#share')!;
 const shareStatus = document.querySelector<HTMLSpanElement>('#share-status')!;
+const installBtn = document.querySelector<HTMLButtonElement>('#install')!;
 const updateToast = document.querySelector<HTMLDivElement>('#update-toast')!;
 const updateReload = document.querySelector<HTMLButtonElement>('#update-reload')!;
 const offlineBadge = document.querySelector<HTMLDivElement>('#offline-badge')!;
@@ -219,6 +220,37 @@ shareBtn.addEventListener('click', () => {
       shareBtn.textContent = '⧉';
     }, 1500);
   })();
+});
+
+/* ---------- install prompt ---------- */
+
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+let installPrompt: InstallPromptEvent | null = null;
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installPrompt = event as InstallPromptEvent;
+  installBtn.hidden = false;
+});
+
+installBtn.addEventListener('click', () => {
+  void (async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice.catch(() => null);
+    installBtn.dataset.outcome = choice?.outcome ?? 'dismissed';
+    installPrompt = null;
+    installBtn.hidden = true;
+  })();
+});
+
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  installBtn.hidden = true;
 });
 
 let preferredDevice: Device = 'wasm';
