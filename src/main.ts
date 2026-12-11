@@ -588,7 +588,7 @@ async function renderRecipes(): Promise<void> {
 
     const head = document.createElement('div');
     head.className = 'recipe-head';
-    const task = document.createElement('h3');
+    const task = document.createElement('h2');
     task.textContent = recipe.task;
     const right = document.createElement('span');
     right.className = 'recipe-head-right';

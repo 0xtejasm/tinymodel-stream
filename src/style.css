@@ -1584,7 +1584,7 @@ textarea::placeholder {
   flex-wrap: wrap;
 }
 
-.recipe-head h3 {
+.recipe-head h2 {
   margin: 0;
   font-size: 0.98rem;
   font-weight: 550;
