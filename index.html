@@ -93,6 +93,7 @@
             <span class="mono-label">Chat</span>
             <div class="chat-top-actions">
               <span class="mono-label" id="chat-model">-</span>
+              <button id="benchmark" class="text-btn" type="button" disabled>Benchmark</button>
               <button id="clear" class="text-btn" type="button" disabled>Clear</button>
             </div>
           </div>
@@ -152,6 +153,10 @@
           <div><dt>License</dt><dd id="detail-license"></dd></div>
           <div><dt>Your device</dt><dd id="detail-bench">not measured yet</dd></div>
         </dl>
+        <div class="detail-examples">
+          <p class="mono-label">Try these prompts</p>
+          <div class="suggestions" id="detail-prompts"></div>
+        </div>
         <div class="detail-actions">
           <a class="btn primary" id="detail-run" href="/playground">Run this model</a>
           <span class="detail-fine">Runs entirely in your browser. First load downloads the weights; after that it works offline.</span>

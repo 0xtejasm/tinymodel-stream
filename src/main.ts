@@ -18,6 +18,7 @@ const chatEl = document.querySelector<HTMLElement>('#chat')!;
 const chatEmpty = document.querySelector<HTMLDivElement>('#chat-empty')!;
 const chatModel = document.querySelector<HTMLSpanElement>('#chat-model')!;
 const clearBtn = document.querySelector<HTMLButtonElement>('#clear')!;
+const benchmarkBtn = document.querySelector<HTMLButtonElement>('#benchmark')!;
 const jumpBtn = document.querySelector<HTMLButtonElement>('#jump')!;
 const form = document.querySelector<HTMLFormElement>('#composer')!;
 const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
@@ -78,6 +79,17 @@ let currentModel = localStorage.getItem('tinymodel.model') ?? DEFAULT_MODEL;
 // Tiny models have small context windows; send only the last few turns.
 const MAX_CONTEXT_MESSAGES = 10;
 
+// Fixed prompt set for the benchmark: same prompts on every device keeps
+// tok/s numbers comparable. Greedy decoding, fixed output length.
+const BENCH_PROMPTS = [
+  'Explain what a language model is in two sentences.',
+  'List three uses for a small on-device AI model.',
+  'Rewrite shorter: The model runs entirely inside your browser, so nothing you type is sent to a server.',
+];
+const BENCH_MAX_NEW_TOKENS = 32;
+
+let benchmark: { index: number; tokens: number; ms: number } | null = null;
+
 if (!MODELS.some((model) => model.id === currentModel)) currentModel = DEFAULT_MODEL;
 
 // /playground?model=<id> preselects a model from the catalog.
@@ -85,6 +97,9 @@ const requestedModel = new URLSearchParams(location.search).get('model');
 if (requestedModel && MODELS.some((model) => model.id === requestedModel)) {
   currentModel = requestedModel;
 }
+
+// /playground?prompt=<text> pre-fills the composer (never auto-sends).
+const requestedPrompt = new URLSearchParams(location.search).get('prompt');
 
 for (const model of MODELS) {
   const option = document.createElement('option');
@@ -166,6 +181,7 @@ interface BenchmarkEntry {
   tokPerSec: number;
   tokens: number;
   device: Device;
+  kind: 'chat' | 'benchmark';
   at: number;
 }
 
@@ -180,10 +196,16 @@ function readBenchmarks(): BenchmarkEntry[] {
   }
 }
 
-function recordBenchmark(modelId: string, tokPerSec: number, tokens: number, device: Device): void {
+function recordBenchmark(
+  modelId: string,
+  tokPerSec: number,
+  tokens: number,
+  device: Device,
+  kind: 'chat' | 'benchmark' = 'chat',
+): void {
   if (!Number.isFinite(tokPerSec) || tokPerSec <= 0) return;
   const entries = readBenchmarks();
-  entries.push({ model: modelId, tokPerSec, tokens, device, at: Date.now() });
+  entries.push({ model: modelId, tokPerSec, tokens, device, kind, at: Date.now() });
   localStorage.setItem(BENCH_KEY, JSON.stringify(entries.slice(-20)));
 }
 
@@ -195,11 +217,43 @@ function benchText(modelId: string): string {
   const pool = solid.length > 0 ? solid : entries;
   const best = pool.reduce((a, b) => (b.tokPerSec > a.tokPerSec ? b : a));
   const sample = solid.length > 0 ? '' : ' (short sample)';
-  return `${best.tokPerSec.toFixed(1)} tok/s best${sample} · ${best.device.toUpperCase()} · ${new Date(best.at).toLocaleDateString()}`;
+  const label = best.kind === 'benchmark' ? ' (benchmark)' : '';
+  return `${best.tokPerSec.toFixed(1)} tok/s best${label}${sample} · ${best.device.toUpperCase()} · ${new Date(best.at).toLocaleDateString()}`;
 }
 
 function updateBench(): void {
   benchEl.textContent = `Your device: ${benchText(currentModel)}.`;
+}
+
+/* ---------- benchmark run ---------- */
+
+function runBenchmarkStep(): void {
+  if (!benchmark || !worker) return;
+  worker.postMessage({
+    type: 'generate',
+    messages: [{ role: 'user', content: BENCH_PROMPTS[benchmark.index] }],
+    maxNewTokens: BENCH_MAX_NEW_TOKENS,
+    deterministic: true,
+  });
+}
+
+function finishBenchmark(): void {
+  if (!benchmark) return;
+  const tokPerSec = benchmark.tokens / (benchmark.ms / 1000);
+  const seconds = benchmark.ms / 1000;
+  recordBenchmark(
+    loadedModel ?? currentModel,
+    tokPerSec,
+    benchmark.tokens,
+    loadedDevice ?? preferredDevice,
+    'benchmark',
+  );
+  benchmark = null;
+  busy = false;
+  setComposerEnabled(true);
+  benchmarkBtn.disabled = false;
+  statsEl.textContent = `Benchmark: ${tokPerSec.toFixed(1)} tok/s · ${seconds.toFixed(1)}s · saved on this device`;
+  updateBench();
 }
 
 /* ---------- model detail page ---------- */
@@ -232,6 +286,17 @@ function renderModelDetail(id: string): void {
   document.querySelector<HTMLElement>('#detail-license')!.textContent = model.license;
   document.querySelector<HTMLElement>('#detail-bench')!.textContent = benchText(model.id);
   detailRun.href = `/playground?model=${encodeURIComponent(model.id)}`;
+
+  const detailPrompts = document.querySelector<HTMLElement>('#detail-prompts')!;
+  detailPrompts.replaceChildren();
+  for (const example of model.examples) {
+    const link = document.createElement('a');
+    link.className = 'suggestion';
+    link.href = `/playground?model=${encodeURIComponent(model.id)}&prompt=${encodeURIComponent(example)}`;
+    link.textContent = example;
+    detailPrompts.append(link);
+  }
+
   document.title = `${model.name} · tinymodel.stream`;
 }
 
@@ -262,6 +327,7 @@ function showGate(): void {
   progressWrap.hidden = true;
   progressBar.style.width = '0%';
   setComposerEnabled(false);
+  benchmarkBtn.disabled = true;
   updateMeta();
 }
 
@@ -283,8 +349,10 @@ function startWorker(): void {
   busy = false;
   loadedModel = null;
   loadedDevice = null;
+  benchmark = null;
   clearChat();
   setComposerEnabled(false);
+  benchmarkBtn.disabled = true;
   progressWrap.hidden = true;
   progressBar.style.width = '0%';
   deviceBadge.textContent = preferredDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)';
@@ -319,6 +387,7 @@ function handleWorkerMessage(message: any): void {
       deviceBadge.textContent = message.device === 'webgpu' ? 'WebGPU' : 'WASM (CPU)';
       statusEl.textContent = `Ready in ${(message.loadMs / 1000).toFixed(1)}s · runs entirely on your device.`;
       setComposerEnabled(true);
+      benchmarkBtn.disabled = false;
       addMessage('system', `Model ready on ${message.device === 'webgpu' ? 'WebGPU' : 'CPU'}. Nothing you type leaves this tab.`);
       break;
     case 'token':
@@ -329,6 +398,19 @@ function handleWorkerMessage(message: any): void {
       }
       break;
     case 'done':
+      if (benchmark) {
+        benchmark.tokens += message.tokens;
+        benchmark.ms += message.ms;
+        benchmark.index += 1;
+        if (benchmark.index < BENCH_PROMPTS.length) {
+          const sofar = benchmark.tokens / (benchmark.ms / 1000);
+          statsEl.textContent = `Benchmark ${benchmark.index}/${BENCH_PROMPTS.length} · ${sofar.toFixed(1)} tok/s so far`;
+          runBenchmarkStep();
+        } else {
+          finishBenchmark();
+        }
+        break;
+      }
       busy = false;
       setComposerEnabled(true);
       if (assistantEl) {
@@ -346,6 +428,10 @@ function handleWorkerMessage(message: any): void {
       promptEl.focus();
       break;
     case 'error':
+      if (benchmark) {
+        benchmark = null;
+        benchmarkBtn.disabled = false;
+      }
       busy = false;
       setComposerEnabled(true);
       if (assistantEl) {
@@ -469,6 +555,17 @@ clearBtn.addEventListener('click', () => {
   if (!busy) clearChat();
 });
 
+benchmarkBtn.addEventListener('click', () => {
+  if (!ready || busy) return;
+  benchmark = { index: 0, tokens: 0, ms: 0 };
+  busy = true;
+  setComposerEnabled(false);
+  benchmarkBtn.disabled = true;
+  clearBtn.disabled = true;
+  statsEl.textContent = 'Benchmark: running a fixed prompt set…';
+  runBenchmarkStep();
+});
+
 modelSelect.addEventListener('change', () => {
   currentModel = modelSelect.value;
   localStorage.setItem('tinymodel.model', currentModel);
@@ -558,6 +655,10 @@ if (rotator) {
 /* ---------- init ---------- */
 
 if (isPlayground) {
+  if (requestedPrompt) {
+    promptEl.value = requestedPrompt;
+    autoGrow();
+  }
   void pickDevice().then((device) => {
     preferredDevice = device;
     showGate();

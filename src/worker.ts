@@ -18,7 +18,13 @@ interface ChatMessage {
 }
 
 type LoadMessage = { type: 'load'; modelId: string; device: 'webgpu' | 'wasm' };
-type GenerateMessage = { type: 'generate'; messages: ChatMessage[]; maxNewTokens: number };
+type GenerateMessage = {
+  type: 'generate';
+  messages: ChatMessage[];
+  maxNewTokens: number;
+  /** Benchmark runs use greedy decoding so numbers are comparable. */
+  deterministic?: boolean;
+};
 type IncomingMessage = LoadMessage | GenerateMessage;
 
 const ctx = self as unknown as {
@@ -98,13 +104,18 @@ async function generate(message: GenerateMessage): Promise<void> {
 
   const started = performance.now();
   try {
-    const output = await generator(message.messages, {
+    const options: Record<string, unknown> = {
       max_new_tokens: message.maxNewTokens,
-      do_sample: true,
-      temperature: 0.7,
-      top_p: 0.95,
       streamer,
-    });
+    };
+    if (message.deterministic) {
+      options.do_sample = false;
+    } else {
+      options.do_sample = true;
+      options.temperature = 0.7;
+      options.top_p = 0.95;
+    }
+    const output = await generator(message.messages, options);
     const elapsed = performance.now() - started;
     const text = extractText(output);
     let tokens = 0;
