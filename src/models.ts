@@ -64,6 +64,21 @@ export const MODELS: ModelInfo[] = [
       'Answer briefly: why cache model weights?',
     ],
   },
+  {
+    id: 'onnx-community/Qwen3-0.6B-ONNX',
+    name: 'Qwen3 0.6B',
+    params: '0.6B',
+    license: 'Apache-2.0',
+    approxSize: '~570 MB',
+    note: 'Newest architecture, a bit heavier.',
+    goodAt: 'Multilingual snippets, structured extraction, chat.',
+    notFor: 'Precise facts, arithmetic, long context.',
+    examples: [
+      'Translate to German: The model runs in your browser.',
+      'Extract the amount and date: Invoice 7, due 2026-02-01, total $42.',
+      'Answer briefly: what is quantization?',
+    ],
+  },
 ];
 
 export const DEFAULT_MODEL = MODELS[1].id;
