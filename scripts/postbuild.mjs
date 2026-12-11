@@ -1,7 +1,7 @@
 // Cloudflare limits each deployed asset to 25 MiB. The ONNX Runtime WASM
 // binary is larger than that and is served from R2 at runtime (see
 // src/worker.ts), so drop any oversized WASM from the build output.
-import { readdir, rm, stat } from 'node:fs/promises';
+import { readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const LIMIT = 25 * 1024 * 1024;
@@ -22,3 +22,17 @@ for (const entry of await readdir(assetsDir)) {
 }
 
 if (removed === 0) console.log('postbuild: no oversized assets.');
+
+// Precache the hashed entry assets in the service worker so the first
+// offline visit does not depend on a warm runtime cache.
+const html = await readFile('dist/index.html', 'utf8');
+const hashed = [
+  ...new Set(
+    [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map((match) => match[1]),
+  ),
+];
+const swPath = join(assetsDir, '..', 'sw.js');
+let sw = await readFile(swPath, 'utf8');
+sw = sw.replace('const BUILD_ASSETS = [];', `const BUILD_ASSETS = ${JSON.stringify(hashed)};`);
+await writeFile(swPath, sw);
+console.log(`postbuild: precached ${hashed.length} hashed assets in sw.js.`);

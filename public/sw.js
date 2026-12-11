@@ -5,7 +5,15 @@
 // HTTP-cached, so both keep working offline without this worker
 // cloning their (large) response streams.
 const CACHE = 'tinymodel-v2';
-const SHELL = ['/', '/manifest.webmanifest', '/tinymodels-logo.svg', '/icon-192.png'];
+// Hashed entry assets are injected by scripts/postbuild.mjs.
+const BUILD_ASSETS = [];
+const SHELL = [
+  '/',
+  '/manifest.webmanifest',
+  '/tinymodels-logo.svg',
+  '/icon-192.png',
+  ...BUILD_ASSETS,
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -23,6 +31,10 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 async function cacheFirst(request) {

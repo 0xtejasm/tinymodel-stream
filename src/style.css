@@ -200,6 +200,26 @@ body::before {
   border: 0;
 }
 
+.update-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.6);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  animation: msg-in 0.3s var(--ease) both;
+}
+
 /* ---------- hero ---------- */
 
 .hero {

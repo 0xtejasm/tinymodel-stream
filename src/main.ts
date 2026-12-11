@@ -35,6 +35,8 @@ const gateNote = document.querySelector<HTMLParagraphElement>('#gate-note')!;
 const themeBtn = document.querySelector<HTMLButtonElement>('#theme')!;
 const shareBtn = document.querySelector<HTMLButtonElement>('#share')!;
 const shareStatus = document.querySelector<HTMLSpanElement>('#share-status')!;
+const updateToast = document.querySelector<HTMLDivElement>('#update-toast')!;
+const updateReload = document.querySelector<HTMLButtonElement>('#update-reload')!;
 
 // The landing page, playground and model pages share one document; the URL
 // decides which one is shown. Unknown paths are served by the SPA fallback.
@@ -875,7 +877,25 @@ if (rotator) {
 // Offline support: cache the shell and model files after first use.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js');
+    void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((registration) => {
+      const offerUpdate = (worker: ServiceWorker | null): void => {
+        if (!worker) return;
+        updateToast.hidden = false;
+        updateReload.onclick = () => {
+          worker.postMessage({ type: 'SKIP_WAITING' });
+          window.location.reload();
+        };
+      };
+      if (registration.waiting) offerUpdate(registration.waiting);
+      registration.addEventListener('updatefound', () => {
+        const installing = registration.installing;
+        installing?.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+            offerUpdate(installing);
+          }
+        });
+      });
+    });
   });
 }
 
