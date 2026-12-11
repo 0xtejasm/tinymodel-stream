@@ -553,6 +553,13 @@ async function renderRecipes(): Promise<void> {
       void renderRecipes();
     });
     right.append(modelLink, fav);
+    const lastUsed = localStorage.getItem(LAST_RECIPE_KEY);
+    if (lastUsed === recipe.task) {
+      const tag = document.createElement('span');
+      tag.className = 'recipe-last';
+      tag.textContent = 'last used';
+      right.append(tag);
+    }
     head.append(task, right);
 
     const prompt = document.createElement('pre');
@@ -563,12 +570,36 @@ async function renderRecipes(): Promise<void> {
     why.className = 'recipe-why';
     why.textContent = recipe.why;
 
+    const actions = document.createElement('div');
+    actions.className = 'recipe-actions';
     const run = document.createElement('a');
     run.className = 'text-btn';
     run.href = `/playground?model=${encodeURIComponent(recipe.modelId)}&prompt=${encodeURIComponent(recipe.prompt)}`;
     run.textContent = 'Try it ↗';
+    run.addEventListener('click', () => {
+      localStorage.setItem(LAST_RECIPE_KEY, recipe.task);
+    });
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'text-btn';
+    copy.textContent = 'Copy prompt';
+    copy.addEventListener('click', () => {
+      void (async () => {
+        try {
+          await navigator.clipboard.writeText(recipe.prompt);
+          copy.textContent = 'Copied';
+        } catch {
+          copy.textContent = 'Copy failed';
+        }
+        window.setTimeout(() => {
+          copy.textContent = 'Copy prompt';
+        }, 1500);
+      })();
+    });
+    actions.append(run, copy);
 
-    card.append(head, prompt, why, run);
+    card.dataset.task = recipe.task;
+    card.append(head, prompt, why, actions);
     grid.append(card);
   }
 }
@@ -594,6 +625,7 @@ async function renderCatalogStats(): Promise<void> {
 /* ---------- cookbook favorites ---------- */
 
 const RECIPE_FAV_KEY = 'tinymodel.recipeFavorites';
+const LAST_RECIPE_KEY = 'tinymodel.lastRecipe';
 let cookbookFilter: 'all' | 'cached' = 'all';
 
 function readRecipeFavorites(): string[] {
