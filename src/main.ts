@@ -71,6 +71,8 @@ const cacheBreakdownEl = document.querySelector<HTMLSpanElement>('#cache-breakdo
 const clearCacheBtn = document.querySelector<HTMLButtonElement>('#clear-cache')!;
 const copyDiagBtn = document.querySelector<HTMLButtonElement>('#copy-diag')!;
 const sortModelsBtn = document.querySelector<HTMLButtonElement>('#sort-models')!;
+const filterRatedBtn = document.querySelector<HTMLButtonElement>('#filter-rated')!;
+const catalogEmpty = document.querySelector<HTMLParagraphElement>('#catalog-empty')!;
 
 const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
@@ -224,6 +226,7 @@ modelSelect.value = currentModel;
 // Catalog cards on the landing page, generated from the same model list.
 type CatalogSort = 'size' | 'params';
 let catalogSort: CatalogSort = 'size';
+let catalogFilter: 'all' | 'rated' = 'all';
 
 function modelSizeMb(model: ModelInfo): number {
   return parseFloat(model.approxSize.replace(/[^\d.]/g, ''));
@@ -237,11 +240,15 @@ function paramCount(params: string): number {
 function renderCatalog(): void {
   const modelGrid = document.querySelector<HTMLDivElement>('#model-grid');
   if (!modelGrid) return;
-  const sorted = [...MODELS].sort((a, b) =>
+  const visible = MODELS.filter(
+    (model) => catalogFilter === 'all' || ratingFor(model.id) !== null,
+  );
+  const sorted = [...visible].sort((a, b) =>
     catalogSort === 'size'
       ? modelSizeMb(a) - modelSizeMb(b)
       : paramCount(a.params) - paramCount(b.params),
   );
+  catalogEmpty.hidden = sorted.length > 0;
   modelGrid.replaceChildren();
   modelGrid.dataset.sort = catalogSort;
   for (const model of sorted) {
@@ -803,8 +810,12 @@ function renderModelDetail(id: string): void {
   renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, model.id);
   const historyNote = document.querySelector<HTMLElement>('#history-note')!;
   const note = noteFor(model.id);
-  historyNote.hidden = note === '';
-  historyNote.textContent = note ? `Note: ${note}` : '';
+  const rating = ratingFor(model.id);
+  const noteParts: string[] = [];
+  if (note) noteParts.push(`Note: ${note}`);
+  if (rating) noteParts.push(`Rating: ${rating === 'up' ? '👍' : '👎'}`);
+  historyNote.hidden = noteParts.length === 0;
+  historyNote.textContent = noteParts.join(' · ');
   detailNoteInput.value = note;
   void updateDetailCache(model.id);
 
@@ -1171,6 +1182,14 @@ rateDownBtn.addEventListener('click', () => toggleRating('down'));
 sortModelsBtn.addEventListener('click', () => {
   catalogSort = catalogSort === 'size' ? 'params' : 'size';
   sortModelsBtn.textContent = `Sort: ${catalogSort}`;
+  renderCatalog();
+  void updateCatalogCache();
+});
+
+filterRatedBtn.addEventListener('click', () => {
+  catalogFilter = catalogFilter === 'all' ? 'rated' : 'all';
+  filterRatedBtn.textContent = catalogFilter === 'all' ? 'All models' : 'Rated only';
+  filterRatedBtn.setAttribute('aria-pressed', String(catalogFilter === 'rated'));
   renderCatalog();
   void updateCatalogCache();
 });

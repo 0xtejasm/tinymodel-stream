@@ -312,10 +312,14 @@
               <h2>Models</h2>
               <p>Open weights, ONNX-ready, cached by your browser. Pick one to run it.</p>
             </div>
-            <button id="sort-models" class="text-btn" type="button">Sort: size</button>
+            <div class="catalog-controls">
+              <button id="filter-rated" class="text-btn" type="button" aria-pressed="false">All models</button>
+              <button id="sort-models" class="text-btn" type="button">Sort: size</button>
+            </div>
           </div>
         </div>
         <div class="catalog-grid" id="model-grid"></div>
+        <p class="muted small" id="catalog-empty" hidden>No rated models yet - rate one in the playground.</p>
       </section>
 
       <section class="why" id="why">

@@ -528,6 +528,11 @@ body::before {
   flex-wrap: wrap;
 }
 
+.catalog-controls {
+  display: flex;
+  gap: 0.9rem;
+}
+
 .mono-label {
   font-family: var(--mono);
   font-size: 0.7rem;
