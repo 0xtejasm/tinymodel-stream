@@ -276,6 +276,17 @@
             <p class="mono-label">Your measurements</p>
             <button id="clear-history" class="text-btn" type="button" disabled>Clear</button>
           </div>
+          <div class="note-row">
+            <input
+              id="detail-note-input"
+              class="note-input"
+              type="text"
+              maxlength="120"
+              placeholder="Add a note for this model"
+              aria-label="Benchmark note"
+            />
+            <button id="detail-save-note" class="text-btn" type="button">Save note</button>
+          </div>
           <p class="muted small" id="history-empty">No measurements yet on this device.</p>
           <ul class="history-list" id="history-list"></ul>
           <p class="history-note" id="history-note" hidden></p>

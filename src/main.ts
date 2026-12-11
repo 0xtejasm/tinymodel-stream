@@ -62,6 +62,8 @@ const retryBtn = document.querySelector<HTMLButtonElement>('#retry')!;
 const noteInputEl = document.querySelector<HTMLInputElement>('#model-note')!;
 const saveNoteBtn = document.querySelector<HTMLButtonElement>('#save-note')!;
 const usageEl = document.querySelector<HTMLSpanElement>('#usage')!;
+const detailNoteInput = document.querySelector<HTMLInputElement>('#detail-note-input')!;
+const detailSaveNoteBtn = document.querySelector<HTMLButtonElement>('#detail-save-note')!;
 const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
 const cacheBreakdownEl = document.querySelector<HTMLSpanElement>('#cache-breakdown')!;
 const clearCacheBtn = document.querySelector<HTMLButtonElement>('#clear-cache')!;
@@ -358,16 +360,24 @@ function noteFor(modelId: string): string {
   return readNotes()[modelId] ?? '';
 }
 
-function saveNote(): void {
+function persistNote(modelId: string, value: string): void {
   const notes = readNotes();
-  const value = noteInputEl.value.trim();
-  if (value) notes[currentModel] = value;
-  else delete notes[currentModel];
+  const trimmed = value.trim();
+  if (trimmed) notes[modelId] = trimmed;
+  else delete notes[modelId];
   localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
-  saveNoteBtn.textContent = 'Saved';
+}
+
+function flashSaved(button: HTMLButtonElement): void {
+  button.textContent = 'Saved';
   window.setTimeout(() => {
-    saveNoteBtn.textContent = 'Save note';
+    button.textContent = 'Save note';
   }, 1500);
+}
+
+function saveNote(): void {
+  persistNote(currentModel, noteInputEl.value);
+  flashSaved(saveNoteBtn);
 }
 
 function updateUsage(): void {
@@ -439,6 +449,10 @@ async function updateModelOptions(): Promise<void> {
 async function diagnosticsText(): Promise<string> {
   const model = MODELS.find((entry) => entry.id === currentModel);
   const { shell, runtime, weights } = await cachedBreakdown();
+  const samples = readBenchmarks()
+    .filter((entry) => entry.model === currentModel)
+    .sort((a, b) => b.at - a.at);
+  const last = samples[0];
   return [
     'tinymodel.stream diagnostics',
     `url: ${location.href}`,
@@ -446,6 +460,10 @@ async function diagnosticsText(): Promise<string> {
     `backend: preferred ${preferredDevice}, loaded ${loadedDevice ?? 'none'}`,
     `webgpu available: ${'gpu' in navigator}`,
     `cache: shell ${megabytes(shell)} · runtime ${megabytes(runtime)} · weights ${megabytes(weights)}`,
+    `note: ${noteFor(currentModel) || 'none'}`,
+    last
+      ? `last sample: ${last.tokPerSec.toFixed(1)} tok/s · ${last.tokens ?? '?'} tok · ${last.device.toUpperCase()} · ${last.kind ?? 'chat'} · ${new Date(last.at).toISOString()}`
+      : 'last sample: none',
     `user agent: ${navigator.userAgent}`,
   ].join('\n');
 }
@@ -676,6 +694,7 @@ function renderModelDetail(id: string): void {
   const note = noteFor(model.id);
   historyNote.hidden = note === '';
   historyNote.textContent = note ? `Note: ${note}` : '';
+  detailNoteInput.value = note;
   void updateDetailCache(model.id);
 
   const detailPrompts = document.querySelector<HTMLElement>('#detail-prompts')!;
@@ -1039,6 +1058,20 @@ noteInputEl.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
     event.preventDefault();
     saveNote();
+  }
+});
+
+detailSaveNoteBtn.addEventListener('click', () => {
+  if (modelDetailId === null) return;
+  persistNote(modelDetailId, detailNoteInput.value);
+  flashSaved(detailSaveNoteBtn);
+  renderModelDetail(modelDetailId);
+});
+
+detailNoteInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    detailSaveNoteBtn.click();
   }
 });
 

@@ -695,6 +695,10 @@ select:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.detail-history .note-row {
+  margin: 0.1rem 0 0.3rem;
+}
+
 .load-gate p {
   flex: 1;
   min-width: 14rem;
