@@ -994,6 +994,32 @@ textarea::placeholder {
   color: var(--faint);
 }
 
+.sparkline {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding-top: 0.2rem;
+}
+
+.sparkline svg {
+  width: 10rem;
+  height: 2.4rem;
+  overflow: visible;
+}
+
+.sparkline polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.sparkline-label {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--faint);
+}
+
 .detail-fine {
   font-family: var(--mono);
   font-size: 0.68rem;

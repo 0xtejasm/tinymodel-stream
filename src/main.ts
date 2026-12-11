@@ -330,6 +330,48 @@ function renderHistory(modelId: string): void {
     item.append(speed, meta);
     list.append(item);
   }
+  renderSparkline(modelId);
+}
+
+function renderSparkline(modelId: string): void {
+  const wrap = document.querySelector<HTMLDivElement>('#history-spark')!;
+  const entries = readBenchmarks()
+    .filter((entry) => entry.model === modelId)
+    .sort((a, b) => a.at - b.at)
+    .slice(-10);
+  wrap.replaceChildren();
+  wrap.hidden = entries.length < 2;
+  if (entries.length < 2) return;
+
+  const width = 100;
+  const height = 30;
+  const speeds = entries.map((entry) => entry.tokPerSec);
+  const min = Math.min(...speeds);
+  const max = Math.max(...speeds);
+  const span = max - min || 1;
+  const points = entries
+    .map((entry, index) => {
+      const x = (index / (entries.length - 1)) * width;
+      const y = height - ((entry.tokPerSec - min) / span) * (height - 4) - 2;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `Tokens per second across your last ${entries.length} runs: ${speeds.map((s) => s.toFixed(1)).join(', ')}`);
+  const line = document.createElementNS(ns, 'polyline');
+  line.setAttribute('points', points);
+  svg.append(line);
+
+  const label = document.createElement('span');
+  label.className = 'sparkline-label';
+  label.textContent = `${min.toFixed(1)}–${max.toFixed(1)} tok/s · last ${entries.length} runs`;
+
+  wrap.append(svg, label);
 }
 
 /* ---------- model detail page ---------- */
