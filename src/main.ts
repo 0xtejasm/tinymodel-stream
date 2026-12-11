@@ -242,7 +242,13 @@ const BENCH_PROMPTS = [
 ];
 const BENCH_MAX_NEW_TOKENS = 32;
 
-let benchmark: { index: number; tokens: number; ms: number; text: string; scores: number[] } | null = null;
+let benchmark: {
+  index: number;
+  tokens: number;
+  ms: number;
+  text: string;
+  details: { prompt: string; score: number }[];
+} | null = null;
 let lastBenchSummary = '';
 let currentExamples: string[] = [];
 let sessionTurns = 0;
@@ -312,6 +318,7 @@ interface ScoreEntry {
   score: number;
   tokPerSec: number;
   at: number;
+  prompts: { prompt: string; score: number }[];
 }
 
 function readScores(): Record<string, ScoreEntry> {
@@ -323,9 +330,14 @@ function readScores(): Record<string, ScoreEntry> {
   }
 }
 
-function recordScore(modelId: string, score: number, tokPerSec: number): void {
+function recordScore(
+  modelId: string,
+  score: number,
+  tokPerSec: number,
+  prompts: { prompt: string; score: number }[],
+): void {
   const scores = readScores();
-  scores[modelId] = { score, tokPerSec, at: Date.now() };
+  scores[modelId] = { score, tokPerSec, at: Date.now(), prompts };
   localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
 }
 
@@ -631,11 +643,11 @@ function finishBenchmark(): void {
   const modelId = loadedModel ?? currentModel;
   const device = loadedDevice ?? preferredDevice;
   recordBenchmark(modelId, tokPerSec, benchmark.tokens, device, 'benchmark');
+  const details = benchmark.details;
   const score = Math.round(
-    benchmark.scores.reduce((total, value) => total + value, 0) /
-      Math.max(1, benchmark.scores.length),
+    details.reduce((total, entry) => total + entry.score, 0) / Math.max(1, details.length),
   );
-  recordScore(modelId, score, tokPerSec);
+  recordScore(modelId, score, tokPerSec, details);
   const modelName = MODELS.find((entry) => entry.id === modelId)?.name ?? modelId;
   lastBenchSummary = `tinymodel.stream benchmark · ${modelName} · ${device.toUpperCase()} · ${tokPerSec.toFixed(1)} tok/s · score ${score}/100 · ${benchmark.tokens} tokens · https://tinymodel.stream/models/${modelId}`;
   benchResult.hidden = false;
@@ -652,7 +664,7 @@ function finishBenchmark(): void {
 
 function startBenchmark(): void {
   if (!ready || busy || benchmark) return;
-  benchmark = { index: 0, tokens: 0, ms: 0, text: '', scores: [] };
+  benchmark = { index: 0, tokens: 0, ms: 0, text: '', details: [] };
   busy = true;
   setComposerEnabled(false);
   chatTop.setBenchmarkEnabled(false);
@@ -821,7 +833,10 @@ function handleWorkerMessage(message: any): void {
       if (benchmark) {
         benchmark.tokens += message.tokens;
         benchmark.ms += message.ms;
-        benchmark.scores.push(scoreAnswer(benchmark.text, message.tokens));
+        benchmark.details.push({
+          prompt: BENCH_PROMPTS[benchmark.index],
+          score: scoreAnswer(benchmark.text, message.tokens),
+        });
         benchmark.text = '';
         benchmark.index += 1;
         if (benchmark.index < BENCH_PROMPTS.length) {

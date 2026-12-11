@@ -9,7 +9,12 @@ export interface ModelDetailApi {
   noteFor: (modelId: string) => string;
   persistNote: (modelId: string, value: string) => void;
   ratingFor: (modelId: string) => 'up' | 'down' | null;
-  scoreFor: (modelId: string) => { score: number; tokPerSec: number; at: number } | null;
+  scoreFor: (modelId: string) => {
+    score: number;
+    tokPerSec: number;
+    at: number;
+    prompts?: { prompt: string; score: number }[];
+  } | null;
   cachedModelState: (modelId: string) => Promise<{ runtime: boolean; weights: boolean }>;
   relativeTime: (at: number) => string;
   requestBenchmark: (modelId: string) => void;
@@ -184,6 +189,18 @@ const samples = createMemo(() =>
             {scoreEntry()
               ? `${scoreEntry()!.score}/100 · ${scoreEntry()!.tokPerSec.toFixed(1)} tok/s · ${props.api.relativeTime(scoreEntry()!.at)}`
               : 'not scored yet'}
+            <Show when={(scoreEntry()?.prompts ?? []).length > 0}>
+              <ul class="score-breakdown">
+                <For each={scoreEntry()!.prompts}>
+                  {(entry) => (
+                    <li>
+                      <span>{entry.prompt.replace(/\s+/g, ' ').slice(0, 48)}</span>
+                      <span class="history-speed">{entry.score}</span>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </Show>
           </dd>
         </div>
       </dl>

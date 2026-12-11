@@ -1951,6 +1951,23 @@ textarea::placeholder {
   color: var(--faint);
 }
 
+.score-breakdown {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.score-breakdown li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: var(--faint);
+}
+
 /* ---------- footer ---------- */
 
 .foot {
