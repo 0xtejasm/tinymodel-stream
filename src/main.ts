@@ -1,6 +1,8 @@
 import './style.css';
 import { DEFAULT_MODEL, MODELS, type ModelInfo } from './models';
 import { renderCookbook } from './cookbook';
+import { renderChangelogPage } from './changelog';
+import { loadChangelog } from './changelog-data';
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -132,7 +134,7 @@ function applyRoute(): void {
     );
   } else if (isChangelog) {
     setPageMeta('Changelog · tinymodel.stream', 'What shipped on tinymodel.stream, from the repository history.');
-    void renderChangelog();
+    renderChangelogPage(document.querySelector<HTMLElement>('#changelog-page')!);
   } else if (modelDetailId !== null) {
     renderModelDetail(modelDetailId);
   } else {
@@ -755,35 +757,6 @@ async function renderCatalogStats(): Promise<void> {
   el.textContent = parts.join(' · ');
 }
 
-/** Changelog generated from git history at build time, grouped by day. */
-async function renderChangelog(): Promise<void> {
-  const list = document.querySelector<HTMLOListElement>('#changelog-list')!;
-  const empty = document.querySelector<HTMLParagraphElement>('#changelog-empty')!;
-  const commits = await loadChangelog();
-  list.replaceChildren();
-  let lastDate = '';
-  for (const commit of commits) {
-    if (commit.date !== lastDate) {
-      lastDate = commit.date;
-      const day = document.createElement('li');
-      day.className = 'changelog-day';
-      day.textContent = commit.date;
-      list.append(day);
-    }
-    const item = document.createElement('li');
-    const hash = document.createElement('span');
-    hash.className = 'changelog-hash';
-    hash.textContent = commit.hash;
-    const date = document.createElement('span');
-    date.className = 'changelog-date';
-    date.textContent = commit.date;
-    const subject = document.createElement('span');
-    subject.textContent = commit.subject;
-    item.append(hash, date, subject);
-    list.append(item);
-  }
-  empty.hidden = commits.length > 0;
-}
 
 const WHATS_NEW_KEY = 'tinymodel.whatsNewDismissed';
 const ONBOARD_KEY = 'tinymodel.onboarded';
@@ -815,24 +788,6 @@ dismissOnboardingBtn.addEventListener('click', () => {
 
 
 
-interface ChangelogCommit {
-  hash: string;
-  date: string;
-  subject: string;
-}
-
-let changelogPromise: Promise<ChangelogCommit[]> | null = null;
-
-/** The build-time changelog, fetched once per page. */
-function loadChangelog(): Promise<ChangelogCommit[]> {
-  changelogPromise ??= fetch('/changelog.json')
-    .then((response) => {
-      if (!response.ok) throw new Error(String(response.status));
-      return response.json() as Promise<ChangelogCommit[]>;
-    })
-    .catch(() => []);
-  return changelogPromise;
-}
 
 /** Latest commit subject on the landing page, from the build-time changelog. */
 async function renderLatestUpdate(): Promise<void> {
