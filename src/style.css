@@ -1002,6 +1002,14 @@ textarea::placeholder {
   font-size: clamp(1rem, 1.5vw, 1.1rem);
 }
 
+.detail-cache {
+  margin: 0.7rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--faint);
+  letter-spacing: 0.02em;
+}
+
 .detail-specs {
   margin: 0 0 1.8rem;
   border-top: 1px solid var(--line);

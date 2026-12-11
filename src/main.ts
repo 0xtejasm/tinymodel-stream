@@ -375,6 +375,36 @@ async function updateCacheInfo(): Promise<void> {
   clearCacheBtn.disabled = total === 0;
 }
 
+/** What is already stored for a given model: runtime, weights, both or none. */
+async function updateDetailCache(modelId: string): Promise<void> {
+  const hint = document.querySelector<HTMLElement>('#detail-cache')!;
+  const model = MODELS.find((entry) => entry.id === modelId);
+  if (!model) {
+    hint.textContent = '';
+    return;
+  }
+  let runtime = false;
+  let weights = false;
+  if ('caches' in window) {
+    for (const name of CACHE_NAMES) {
+      if (!(await caches.has(name))) continue;
+      const cache = await caches.open(name);
+      for (const key of await cache.keys()) {
+        const host = new URL(key.url).hostname;
+        if (host === 'assets.tinymodel.stream') runtime = true;
+        if (host.endsWith('huggingface.co') && key.url.includes(modelId)) weights = true;
+      }
+    }
+  }
+  const state = runtime && weights ? 'both' : weights ? 'weights' : runtime ? 'runtime' : 'none';
+  hint.textContent = {
+    both: 'Cached locally: runtime and weights - starts instantly.',
+    weights: 'Weights cached · the runtime (~26 MB) downloads once.',
+    runtime: `Runtime cached · first run downloads ${model.approxSize}.`,
+    none: `Nothing cached yet · first run downloads the runtime (~26 MB) + ${model.approxSize}.`,
+  }[state];
+}
+
 clearCacheBtn.addEventListener('click', () => {
   void (async () => {
     for (const name of CACHE_NAMES) {
@@ -534,6 +564,7 @@ function renderModelDetail(id: string): void {
   );
   renderHistory(model.id);
   renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, model.id);
+  void updateDetailCache(model.id);
 
   const detailPrompts = document.querySelector<HTMLElement>('#detail-prompts')!;
   detailPrompts.replaceChildren();
