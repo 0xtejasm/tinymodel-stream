@@ -1,11 +1,12 @@
 import './style.css';
-import { DEFAULT_MODEL, MODELS, type ModelInfo } from './models';
+import { DEFAULT_MODEL, MODELS } from './models';
 import { renderCookbook } from './cookbook';
 import { renderAboutPage } from './about';
 import { renderChangelogPage } from './changelog';
 import { renderModelDetailPage } from './model-detail';
 import { mountChat } from './chat';
 import { mountCacheRow } from './cache-row';
+import { mountActivity, mountCatalog } from './landing';
 import { mountInstall, mountPalette } from './palette';
 import { mountModelCard, type ModelOption } from './model-card';
 import { loadChangelog } from './changelog-data';
@@ -68,9 +69,6 @@ const resetPromptBtn = document.querySelector<HTMLButtonElement>('#reset-prompt'
 const copyPromptLinkBtn = document.querySelector<HTMLButtonElement>('#copy-prompt-link')!;
 const rateUpBtn = document.querySelector<HTMLButtonElement>('#rate-up')!;
 const rateDownBtn = document.querySelector<HTMLButtonElement>('#rate-down')!;
-const sortModelsBtn = document.querySelector<HTMLButtonElement>('#sort-models')!;
-const filterRatedBtn = document.querySelector<HTMLButtonElement>('#filter-rated')!;
-const catalogEmpty = document.querySelector<HTMLParagraphElement>('#catalog-empty')!;
 
 const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
@@ -272,118 +270,9 @@ const requestedPrompt = new URLSearchParams(location.search).get('prompt');
 let benchmarkRequested = new URLSearchParams(location.search).get('benchmark') === '1';
 
 
-// Catalog cards on the landing page, generated from the same model list.
-type CatalogSort = 'size' | 'params';
-let catalogSort: CatalogSort = 'size';
-let catalogFilter: 'all' | 'rated' = 'all';
 
-function modelSizeMb(model: ModelInfo): number {
-  return parseFloat(model.approxSize.replace(/[^\d.]/g, ''));
-}
 
-function paramCount(params: string): number {
-  const value = parseFloat(params);
-  return params.toUpperCase().endsWith('B') ? value * 1e9 : value * 1e6;
-}
 
-function renderCatalog(): void {
-  const modelGrid = document.querySelector<HTMLDivElement>('#model-grid');
-  if (!modelGrid) return;
-  const visible = MODELS.filter(
-    (model) => catalogFilter === 'all' || ratingFor(model.id) !== null,
-  );
-  const sorted = [...visible].sort((a, b) =>
-    catalogSort === 'size'
-      ? modelSizeMb(a) - modelSizeMb(b)
-      : paramCount(a.params) - paramCount(b.params),
-  );
-  catalogEmpty.hidden = sorted.length > 0;
-  modelGrid.replaceChildren();
-  modelGrid.dataset.sort = catalogSort;
-  const latestUse = new Map<string, BenchmarkEntry>();
-  for (const entry of readBenchmarks()) {
-    const previous = latestUse.get(entry.model);
-    if (!previous || entry.at > previous.at) latestUse.set(entry.model, entry);
-  }
-  for (const model of sorted) {
-    const card = document.createElement('a');
-    card.className = 'catalog-card';
-    card.href = `/models/${model.id}`;
-
-    const top = document.createElement('div');
-    top.className = 'catalog-top';
-    const name = document.createElement('h3');
-    name.textContent = model.name;
-    const right = document.createElement('span');
-    right.className = 'catalog-top-right';
-    const badge = document.createElement('span');
-    badge.className = 'catalog-cache';
-    badge.dataset.model = model.id;
-    badge.hidden = true;
-    const size = document.createElement('span');
-    size.className = 'catalog-size';
-    size.textContent = model.approxSize;
-    right.append(badge, size);
-    top.append(name, right);
-
-    const desc = document.createElement('p');
-    desc.className = 'catalog-desc';
-    desc.textContent = model.note;
-
-    const specs = document.createElement('div');
-    specs.className = 'catalog-specs';
-    for (const [label, value] of [
-      ['Good at', model.goodAt],
-      ['Not for', model.notFor],
-    ]) {
-      const row = document.createElement('p');
-      row.className = 'catalog-spec';
-      const tag = document.createElement('span');
-      tag.className = 'spec-label';
-      tag.textContent = label;
-      const text = document.createElement('span');
-      text.textContent = value;
-      row.append(tag, text);
-      specs.append(row);
-    }
-
-    const foot = document.createElement('div');
-    foot.className = 'catalog-foot';
-    const meta = document.createElement('span');
-    meta.textContent = `${model.params} · ${model.license}`;
-    const arrow = document.createElement('span');
-    arrow.className = 'catalog-arrow';
-    arrow.textContent = '→';
-    foot.append(meta, arrow);
-
-    const lastUse = latestUse.get(model.id);
-    const used = document.createElement('p');
-    used.className = 'catalog-used';
-    used.textContent = lastUse ? `Last used: ${relativeTime(lastUse.at)}` : 'Last used: never';
-
-    card.append(top, desc, specs, used, foot);
-    modelGrid.append(card);
-  }
-
-  const compareBody = document.querySelector<HTMLTableSectionElement>('#compare-body')!;
-  compareBody.replaceChildren();
-  for (const model of sorted) {
-    const row = document.createElement('tr');
-    const nameCell = document.createElement('th');
-    nameCell.scope = 'row';
-    const link = document.createElement('a');
-    link.href = `/models/${model.id}`;
-    link.textContent = model.name;
-    nameCell.append(link);
-    row.append(nameCell);
-    for (const value of [model.params, model.approxSize, model.license, model.goodAt, model.notFor]) {
-      const cell = document.createElement('td');
-      cell.textContent = value;
-      row.append(cell);
-    }
-    compareBody.append(row);
-  }
-}
 
 function modelInfo() {
   return MODELS.find((entry) => entry.id === currentModel);
@@ -539,68 +428,9 @@ function relativeTime(at: number): string {
 }
 
 /** Latest saved sample per model, surfaced on the landing page. */
-function renderActivity(): void {  const activityEl = document.querySelector<HTMLElement>('#activity')!;
-  const list = document.querySelector<HTMLUListElement>('#activity-list')!;
-  const latest = new Map<string, BenchmarkEntry>();
-  for (const entry of readBenchmarks()) {
-    const previous = latest.get(entry.model);
-    if (!previous || entry.at > previous.at) latest.set(entry.model, entry);
-  }
-  const entries = [...latest.entries()].sort((a, b) => b[1].at - a[1].at);
-  const max = 3;
-  list.replaceChildren();
-  activityEl.querySelector('#activity-more')?.remove();
-  activityEl.hidden = entries.length === 0;
-  entries.forEach(([modelId, entry], index) => {
-    const model = MODELS.find((item) => item.id === modelId);
-    const item = document.createElement('li');
-    const link = document.createElement('a');
-    link.href = `/playground?model=${encodeURIComponent(modelId)}`;
-    link.textContent = model?.name ?? modelId;
-    const meta = document.createElement('span');
-    meta.textContent = `${entry.tokPerSec.toFixed(1)} tok/s · ${entry.kind ?? 'chat'} · ${entry.device.toUpperCase()} · ${relativeTime(entry.at)}`;
-    item.append(link, meta);
-    if (index >= max) item.hidden = true;
-    list.append(item);
-  });
-  if (entries.length > max) {
-    const more = document.createElement('button');
-    more.type = 'button';
-    more.id = 'activity-more';
-    more.className = 'text-btn';
-    more.textContent = `+${entries.length - max} more`;
-    more.addEventListener('click', () => {
-      list.querySelectorAll<HTMLElement>('li[hidden]').forEach((item) => {
-        item.hidden = false;
-      });
-      more.remove();
-    });
-    activityEl.append(more);
-  }
-}
 
 
 /** Compact summary of what this device already knows. */
-async function renderCatalogStats(): Promise<void> {
-  const el = document.querySelector<HTMLParagraphElement>('#catalog-stats')!;
-  let cached = 0;
-  for (const model of MODELS) {
-    if ((await cachedModelState(model.id)).weights) cached += 1;
-  }
-  const rated = MODELS.filter((model) => ratingFor(model.id) !== null).length;
-  const evals = readEvals();
-  const upEvals = evals.filter((entry) => entry.vote === 'up').length;
-  const downEvals = evals.length - upEvals;
-  const speeds = readBenchmarks().map((entry) => entry.tokPerSec);
-  const best = speeds.length > 0 ? Math.max(...speeds) : null;
-  const parts = [`${MODELS.length} models`];
-  if (cached > 0) parts.push(`${cached} cached`);
-  if (rated > 0) parts.push(`${rated} rated`);
-  if (evals.length > 0) parts.push(`evals ${upEvals} up/${downEvals} down`);
-  if (best !== null) parts.push(`best ${best.toFixed(1)} tok/s`);
-  el.hidden = parts.length === 1;
-  el.textContent = parts.join(' · ');
-}
 
 
 const WHATS_NEW_KEY = 'tinymodel.whatsNewDismissed';
@@ -740,16 +570,6 @@ async function cachedModelState(modelId: string): Promise<{ runtime: boolean; we
 }
 
 /** Small "cached" badge on catalog cards for models already stored locally. */
-async function updateCatalogCache(): Promise<void> {
-  for (const badge of document.querySelectorAll<HTMLElement>('.catalog-cache')) {
-    const modelId = badge.dataset.model;
-    if (!modelId) continue;
-    const { runtime, weights } = await cachedModelState(modelId);
-    if (!weights) continue;
-    badge.hidden = false;
-    badge.textContent = runtime ? 'cached' : 'weights cached';
-  }
-}
 
 /** What is already stored for a given model: runtime, weights, both or none. */
 
@@ -1050,6 +870,18 @@ function autoGrow(): void {
   promptEl.style.height = `${Math.min(promptEl.scrollHeight, 160)}px`;
 }
 
+mountCatalog(document.querySelector<HTMLElement>('#models')!, {
+  readBenchmarks,
+  readEvals,
+  ratingFor,
+  cachedModelState,
+  relativeTime,
+});
+mountActivity(document.querySelector<HTMLElement>('#activity')!, {
+  readBenchmarks,
+  relativeTime,
+});
+
 const modelCard = mountModelCard(document.querySelector<HTMLElement>('#model-card-root')!, {
   onModelChange: (modelId) => changeModel(modelId),
   onLoad: () => startWorker(),
@@ -1216,20 +1048,6 @@ saveNoteBtn.addEventListener('click', saveNote);
 rateUpBtn.addEventListener('click', () => toggleRating('up'));
 rateDownBtn.addEventListener('click', () => toggleRating('down'));
 
-sortModelsBtn.addEventListener('click', () => {
-  catalogSort = catalogSort === 'size' ? 'params' : 'size';
-  sortModelsBtn.textContent = `Sort: ${catalogSort}`;
-  renderCatalog();
-  void updateCatalogCache();
-});
-
-filterRatedBtn.addEventListener('click', () => {
-  catalogFilter = catalogFilter === 'all' ? 'rated' : 'all';
-  filterRatedBtn.textContent = catalogFilter === 'all' ? 'All models' : 'Rated only';
-  filterRatedBtn.setAttribute('aria-pressed', String(catalogFilter === 'rated'));
-  renderCatalog();
-  void updateCatalogCache();
-});
 
 
 noteInputEl.addEventListener('keydown', (event) => {
@@ -1319,11 +1137,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 // Routing runs last: everything above (storage keys, helpers) must be
 // initialised before the first render.
 applyRoute();
-renderCatalog();
-void updateCatalogCache();
-renderActivity();
 renderCookbook(document.querySelector<HTMLElement>('#cookbook-page')!);
-void renderCatalogStats();
 void renderLatestUpdate();
 void renderWhatsNew();
 
