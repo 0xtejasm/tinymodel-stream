@@ -79,6 +79,21 @@ export const MODELS: ModelInfo[] = [
       'Answer briefly: what is quantization?',
     ],
   },
+  {
+    id: 'onnx-community/Qwen2.5-1.5B-Instruct',
+    name: 'Qwen2.5 1.5B',
+    params: '1.5B',
+    license: 'Apache-2.0',
+    approxSize: '~1 GB',
+    note: 'Largest option; noticeably slower on CPU.',
+    goodAt: 'Longer summaries, reasoning, multilingual drafts.',
+    notFor: 'Instant answers on weak hardware.',
+    examples: [
+      'Summarize this in three bullets: <text>',
+      'Explain the difference between a token and a word.',
+      'Draft a short polite email asking for a status update.',
+    ],
+  },
 ];
 
 export const DEFAULT_MODEL = MODELS[1].id;
