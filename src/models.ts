@@ -81,6 +81,21 @@ export const MODELS: ModelInfo[] = [
       'Answer briefly: what is quantization?',
     ],
   },
+  {
+    id: 'onnx-community/Qwen2.5-Coder-0.5B-Instruct',
+    name: 'Qwen2.5 Coder 0.5B',
+    params: '0.5B',
+    license: 'Apache-2.0',
+    approxSize: '~555 MB',
+    note: 'Code-tuned sibling of the 0.5B.',
+    goodAt: 'Short code completions, explaining snippets, regex drafts.',
+    notFor: 'Large refactors, debugging without the source.',
+    examples: [
+      'Write a Python one-liner to reverse a list.',
+      'Explain this SQL: SELECT count(*) FROM users GROUP BY country;',
+      'Turn this into a regex: dates like 2026-12-11.',
+    ],
+  },
 ];
 
 /** Measured grounded scores (CPU-only test machine, one run each). */
