@@ -217,7 +217,9 @@ const samples = createMemo(() =>
             <For each={REFERENCE_SCORES}>
               {([name, score]) => (
                 <tr classList={{ current: name === current.name }}>
-                  <th scope="row">{name}</th>
+                  <th scope="row">
+                    <a href={`/models/${MODELS.find((entry) => entry.name === name)?.id ?? ''}`}>{name}</a>
+                  </th>
                   <td>{score}</td>
                 </tr>
               )}
