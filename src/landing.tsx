@@ -135,9 +135,6 @@ function Catalog(props: { api: LandingApi }) {
               <Show when={props.api.scoreFor(model.id)}>
                 {(entry) => <p class="catalog-used catalog-score">Score: {entry().score}/100</p>}
               </Show>
-              <Show when={model.memory}>
-                <p class="catalog-used catalog-warn">⚠ Needs {model.memory}</p>
-              </Show>
               <div class="catalog-foot">
                 <span>
                   {model.params} · {model.license}

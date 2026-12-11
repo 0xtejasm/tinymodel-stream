@@ -2098,9 +2098,6 @@ textarea::placeholder {
   color: var(--accent);
 }
 
-.catalog-warn {
-  color: var(--warn);
-}
 
 .score-table {
   min-width: 0;

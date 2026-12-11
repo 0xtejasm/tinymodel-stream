@@ -12,8 +12,6 @@ export interface ModelInfo {
   notFor: string;
   /** Prompts this model can plausibly handle, offered on its page. */
   examples: string[];
-  /** Optional hardware caveat shown in the catalog. */
-  memory?: string;
 }
 
 /**
