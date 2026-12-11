@@ -266,7 +266,8 @@ function overlapCheck(text: string, tokens: number, keywords: string[]): number 
 
 const BENCH_PROMPTS: BenchTask[] = [
   {
-    prompt: 'Extract the name and year as JSON from: "Ada Lovelace worked with Charles Babbage in 1833." Respond with JSON only.',
+    prompt:
+      'Extract the name and year as JSON. Example: "Grace Hopper led the project in 1952." -> {"name":"Grace Hopper","year":1952}. Now: "Ada Lovelace worked with Charles Babbage in 1833." Respond with JSON only.',
     check: jsonCheck,
   },
   {
