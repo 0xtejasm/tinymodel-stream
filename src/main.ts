@@ -58,6 +58,12 @@ const MAX_CONTEXT_MESSAGES = 10;
 
 if (!MODELS.some((model) => model.id === currentModel)) currentModel = DEFAULT_MODEL;
 
+// /playground?model=<id> preselects a model from the catalog.
+const requestedModel = new URLSearchParams(location.search).get('model');
+if (requestedModel && MODELS.some((model) => model.id === requestedModel)) {
+  currentModel = requestedModel;
+}
+
 for (const model of MODELS) {
   const option = document.createElement('option');
   option.value = model.id;
@@ -65,6 +71,41 @@ for (const model of MODELS) {
   modelSelect.append(option);
 }
 modelSelect.value = currentModel;
+
+// Catalog cards on the landing page, generated from the same model list.
+const modelGrid = document.querySelector<HTMLDivElement>('#model-grid');
+if (modelGrid) {
+  for (const model of MODELS) {
+    const card = document.createElement('a');
+    card.className = 'catalog-card';
+    card.href = `/playground?model=${encodeURIComponent(model.id)}`;
+
+    const top = document.createElement('div');
+    top.className = 'catalog-top';
+    const name = document.createElement('h3');
+    name.textContent = model.name;
+    const size = document.createElement('span');
+    size.className = 'catalog-size';
+    size.textContent = model.approxSize;
+    top.append(name, size);
+
+    const desc = document.createElement('p');
+    desc.className = 'catalog-desc';
+    desc.textContent = model.note;
+
+    const foot = document.createElement('div');
+    foot.className = 'catalog-foot';
+    const meta = document.createElement('span');
+    meta.textContent = `${model.params} · ${model.license}`;
+    const arrow = document.createElement('span');
+    arrow.className = 'catalog-arrow';
+    arrow.textContent = '→';
+    foot.append(meta, arrow);
+
+    card.append(top, desc, foot);
+    modelGrid.append(card);
+  }
+}
 
 function modelInfo() {
   return MODELS.find((entry) => entry.id === currentModel);

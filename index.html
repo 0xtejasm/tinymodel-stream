@@ -9,6 +9,15 @@
       content="Tiny AI models running entirely in your browser. Nothing leaves your device."
     />
     <meta name="theme-color" content="#08090a" />
+    <meta property="og:title" content="tinymodel.stream" />
+    <meta
+      property="og:description"
+      content="Tiny AI models running entirely in your browser. Nothing leaves your device."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tinymodel.stream/" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="canonical" href="https://tinymodel.stream/" />
     <title>tinymodel.stream</title>
   </head>
   <body>
@@ -20,6 +29,7 @@
         </a>
         <nav class="nav">
           <a href="/playground">Playground</a>
+          <a href="/#models">Models</a>
           <a href="/#why">Why</a>
           <a class="nav-gh" href="https://github.com/0xtejasm/tinymodel-stream" target="_blank" rel="noreferrer">GitHub ↗</a>
         </nav>
@@ -126,6 +136,17 @@
             First answer is slower: the browser compiles the model on load.
           </footer>
         </div>
+      </section>
+
+      <section class="models" id="models">
+        <div class="section-head reveal">
+          <span class="section-index">01</span>
+          <div>
+            <h2>Models</h2>
+            <p>Open weights, ONNX-ready, cached by your browser. Pick one to run it.</p>
+          </div>
+        </div>
+        <div class="catalog-grid" id="model-grid"></div>
       </section>
 
       <section class="why" id="why">

@@ -784,6 +784,89 @@ textarea::placeholder {
   min-height: 1.2em;
 }
 
+/* ---------- model catalog ---------- */
+
+.models {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  scroll-margin-top: 4.5rem;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem;
+}
+
+.catalog-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s var(--ease),
+    background 0.25s ease;
+}
+
+.catalog-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+  background: #0f1213;
+}
+
+.catalog-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.catalog-top h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+
+.catalog-size {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.catalog-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.55;
+  flex: 1;
+}
+
+.catalog-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--faint);
+  letter-spacing: 0.03em;
+}
+
+.catalog-arrow {
+  color: var(--text);
+  transition: transform 0.25s var(--ease);
+}
+
+.catalog-card:hover .catalog-arrow {
+  transform: translateX(3px);
+}
+
 /* ---------- features ---------- */
 
 .features {
