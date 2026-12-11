@@ -11,6 +11,9 @@
   --brand-blue: #3b82f6;
   --brand-green: #10b981;
   --brand-teal: #5eead4;
+  --wash: rgba(255, 255, 255, 0.035);
+  --track: rgba(255, 255, 255, 0.07);
+  --hover-surface: #0f1213;
   --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
   --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --serif: Georgia, 'Times New Roman', serif;
@@ -23,6 +26,31 @@
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Light theme: same editorial system, paper instead of obsidian. */
+[data-theme='light'] {
+  --bg: #f5f4f0;
+  --text: #181b1d;
+  --muted: #565e5e;
+  --faint: #626a6a;
+  --line: rgba(24, 30, 34, 0.12);
+  --line-strong: rgba(24, 30, 34, 0.26);
+  --panel: #fffefb;
+  --accent: #0f766e;
+  --brand-red: #dc2626;
+  --brand-blue: #2563eb;
+  --brand-green: #059669;
+  --brand-teal: #0d9488;
+  --wash: rgba(15, 23, 42, 0.045);
+  --track: rgba(15, 23, 42, 0.1);
+  --hover-surface: #ffffff;
+
+  color-scheme: light;
+}
+
+[data-theme='light'] body::before {
+  opacity: 0.45;
 }
 
 * {
@@ -144,6 +172,22 @@ body::before {
   border-radius: 999px;
 }
 
+.theme-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.theme-btn:hover {
+  color: var(--text);
+}
+
 /* ---------- hero ---------- */
 
 .hero {
@@ -164,7 +208,7 @@ body::before {
   top: -3rem;
   z-index: 100;
   background: var(--text);
-  color: #0a0b0c;
+  color: var(--bg);
   padding: 0.5rem 1rem;
   border-radius: 6px;
   font-size: 0.85rem;
@@ -339,12 +383,11 @@ body::before {
 
 .btn.primary {
   background: var(--text);
-  color: #0a0b0c;
+  color: var(--bg);
   border: 1px solid var(--text);
 }
 
 .btn.primary:hover:not(:disabled) {
-  background: #fff;
   transform: translateY(-1px);
 }
 
@@ -360,7 +403,7 @@ body::before {
 
 .btn.ghost:hover {
   border-color: var(--text);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--wash);
 }
 
 .btn:disabled {
@@ -501,7 +544,7 @@ select:focus-visible {
 .progress {
   height: 3px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--track);
   overflow: hidden;
 }
 
@@ -626,7 +669,7 @@ select:focus-visible {
 .suggestion:hover {
   color: var(--text);
   border-color: var(--line-strong);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--wash);
 }
 
 .msg {
@@ -675,7 +718,7 @@ select:focus-visible {
   padding: 0.55rem 0.8rem;
   border: 1px solid var(--line-strong);
   border-radius: 8px 8px 2px 8px;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--wash);
 }
 
 .bubble.assistant {
@@ -738,7 +781,7 @@ select:focus-visible {
   font-size: 0.68rem;
   letter-spacing: 0.06em;
   color: var(--text);
-  background: #16191a;
+  background: var(--panel);
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   padding: 0.3rem 0.7rem;
@@ -784,7 +827,7 @@ textarea::placeholder {
   font: inherit;
   font-size: 0.85rem;
   font-weight: 550;
-  color: #0a0b0c;
+  color: var(--bg);
   background: var(--text);
   border: 1px solid var(--text);
   border-radius: 6px;
@@ -797,7 +840,6 @@ textarea::placeholder {
 }
 
 .composer button:hover:not(:disabled) {
-  background: #fff;
   transform: translateY(-1px);
 }
 
@@ -992,7 +1034,7 @@ textarea::placeholder {
 .catalog-card:hover {
   border-color: var(--line-strong);
   transform: translateY(-2px);
-  background: #0f1213;
+  background: var(--hover-surface);
 }
 
 .catalog-top {

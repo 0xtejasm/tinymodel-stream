@@ -30,6 +30,7 @@ const statsEl = document.querySelector<HTMLDivElement>('#stats')!;
 const loadGate = document.querySelector<HTMLDivElement>('#load-gate')!;
 const loadBtn = document.querySelector<HTMLButtonElement>('#load')!;
 const gateNote = document.querySelector<HTMLParagraphElement>('#gate-note')!;
+const themeBtn = document.querySelector<HTMLButtonElement>('#theme')!;
 
 // The landing page, playground and model pages share one document; the URL
 // decides which one is shown. Unknown paths are served by the SPA fallback.
@@ -68,6 +69,38 @@ function applyRoute(): void {
     renderModelDetail(modelDetailId);
   }
 }
+
+/* ---------- theme ---------- */
+
+const THEME_KEY = 'tinymodel.theme';
+const lightMedia = window.matchMedia('(prefers-color-scheme: light)');
+const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+function applyTheme(theme: 'light' | 'dark' | null): void {
+  const resolved = theme ?? (lightMedia.matches ? 'light' : 'dark');
+  document.documentElement.dataset.theme = resolved;
+  themeBtn.textContent = resolved === 'dark' ? '☀' : '☾';
+  themeBtn.setAttribute(
+    'aria-label',
+    resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+  );
+  if (themeColor) themeColor.content = resolved === 'dark' ? '#08090a' : '#f5f4f0';
+}
+
+const savedTheme = localStorage.getItem(THEME_KEY);
+const initialTheme: 'light' | 'dark' | null =
+  savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : null;
+applyTheme(initialTheme);
+
+themeBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme(next);
+});
+
+lightMedia.addEventListener('change', () => {
+  if (!localStorage.getItem(THEME_KEY)) applyTheme(null);
+});
 
 let preferredDevice: Device = 'wasm';
 let worker: Worker | null = null;
