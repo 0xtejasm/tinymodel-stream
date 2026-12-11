@@ -70,6 +70,7 @@ const usageEl = document.querySelector<HTMLSpanElement>('#usage')!;
 const exampleRow = document.querySelector<HTMLDivElement>('#example-row')!;
 const insertExampleBtn = document.querySelector<HTMLButtonElement>('#insert-example')!;
 const resetPromptBtn = document.querySelector<HTMLButtonElement>('#reset-prompt')!;
+const copyPromptLinkBtn = document.querySelector<HTMLButtonElement>('#copy-prompt-link')!;
 const detailNoteInput = document.querySelector<HTMLInputElement>('#detail-note-input')!;
 const detailSaveNoteBtn = document.querySelector<HTMLButtonElement>('#detail-save-note')!;
 const detailResetNoteBtn = document.querySelector<HTMLButtonElement>('#detail-reset-note')!;
@@ -268,6 +269,11 @@ function renderCatalog(): void {
   catalogEmpty.hidden = sorted.length > 0;
   modelGrid.replaceChildren();
   modelGrid.dataset.sort = catalogSort;
+  const latestUse = new Map<string, BenchmarkEntry>();
+  for (const entry of readBenchmarks()) {
+    const previous = latestUse.get(entry.model);
+    if (!previous || entry.at > previous.at) latestUse.set(entry.model, entry);
+  }
   for (const model of sorted) {
     const card = document.createElement('a');
     card.className = 'catalog-card';
@@ -319,7 +325,12 @@ function renderCatalog(): void {
     arrow.textContent = '→';
     foot.append(meta, arrow);
 
-    card.append(top, desc, specs, foot);
+    const lastUse = latestUse.get(model.id);
+    const used = document.createElement('p');
+    used.className = 'catalog-used';
+    used.textContent = lastUse ? `Last used: ${relativeTime(lastUse.at)}` : 'Last used: never';
+
+    card.append(top, desc, specs, used, foot);
     modelGrid.append(card);
   }
 }
@@ -1330,6 +1341,7 @@ function updateExampleHelper(): void {
   exampleRow.hidden = !hasText;
   insertExampleBtn.hidden = list.length === 0;
   resetPromptBtn.hidden = !hasText;
+  copyPromptLinkBtn.hidden = !hasText;
   if (list.length > 0) {
     insertExampleBtn.textContent = `Insert example: ${list[0]}${list.length > 1 ? ` (1 of ${list.length})` : ''}`;
   }
@@ -1390,6 +1402,23 @@ resetPromptBtn.addEventListener('click', () => {
   autoGrow();
   updateExampleHelper();
   promptEl.focus();
+});
+
+copyPromptLinkBtn.addEventListener('click', () => {
+  void (async () => {
+    const url = new URL('/playground', location.origin);
+    url.searchParams.set('prompt', promptEl.value);
+    if (currentModel !== DEFAULT_MODEL) url.searchParams.set('model', currentModel);
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      copyPromptLinkBtn.textContent = 'Copied';
+    } catch {
+      copyPromptLinkBtn.textContent = 'Copy failed';
+    }
+    window.setTimeout(() => {
+      copyPromptLinkBtn.textContent = 'Copy link';
+    }, 1500);
+  })();
 });
 
 chatEl.addEventListener('scroll', () => {

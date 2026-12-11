@@ -1372,6 +1372,14 @@ textarea::placeholder {
   line-height: 1.55;
 }
 
+.catalog-used {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: var(--faint);
+  letter-spacing: 0.02em;
+}
+
 .catalog-specs {
   display: grid;
   gap: 0.3rem;
