@@ -16,9 +16,11 @@
     "playwright-core": "^1.66.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
+    "vite-plugin-solid": "^2.11.17",
     "wrangler": "^4.172.1"
   },
   "dependencies": {
-    "@huggingface/transformers": "^4.3.2"
+    "@huggingface/transformers": "^4.3.2",
+    "solid-js": "^1.9.20"
   }
 }

@@ -1,6 +1,6 @@
 import './style.css';
 import { DEFAULT_MODEL, MODELS, type ModelInfo } from './models';
-import { RECIPES } from './recipes';
+import { renderCookbook } from './cookbook';
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -732,111 +732,6 @@ function renderActivity(): void {  const activityEl = document.querySelector<HTM
   }
 }
 
-/** Cookbook: task -> recommended model + starter prompt. */
-async function renderRecipes(): Promise<void> {
-  const grid = document.querySelector<HTMLDivElement>('#recipe-grid')!;
-  const empty = document.querySelector<HTMLParagraphElement>('#cookbook-empty')!;
-  const cachedIds = new Set<string>();
-  if (cookbookFilter === 'cached') {
-    for (const model of MODELS) {
-      if ((await cachedModelState(model.id)).weights) cachedIds.add(model.id);
-    }
-  }
-  const visible = RECIPES.filter(
-    (recipe) => cookbookFilter === 'all' || cachedIds.has(recipe.modelId),
-  );
-  const sorted = [...visible].sort(
-    (a, b) => Number(recipeFavorites.has(b.task)) - Number(recipeFavorites.has(a.task)),
-  );
-  const summary = document.querySelector<HTMLParagraphElement>('#cookbook-summary')!;
-  const lastUsed = localStorage.getItem(LAST_RECIPE_KEY);
-  const bits: string[] = [];
-  if (recipeFavorites.size > 0) {
-    bits.push(`${recipeFavorites.size} favorite${recipeFavorites.size === 1 ? '' : 's'}`);
-  }
-  if (lastUsed) bits.push(`last used: ${lastUsed}`);
-  summary.hidden = bits.length === 0;
-  summary.textContent = bits.join(' · ');
-  grid.replaceChildren();
-  empty.hidden = sorted.length > 0;
-  for (const recipe of sorted) {
-    const model = MODELS.find((entry) => entry.id === recipe.modelId);
-    const card = document.createElement('article');
-    card.className = 'recipe';
-
-    const head = document.createElement('div');
-    head.className = 'recipe-head';
-    const task = document.createElement('h2');
-    task.textContent = recipe.task;
-    const right = document.createElement('span');
-    right.className = 'recipe-head-right';
-    const modelLink = document.createElement('a');
-    modelLink.className = 'recipe-model';
-    modelLink.href = `/models/${recipe.modelId}`;
-    modelLink.textContent = model?.name ?? recipe.modelId;
-    const fav = document.createElement('button');
-    fav.type = 'button';
-    fav.className = 'fav-btn';
-    const isFav = recipeFavorites.has(recipe.task);
-    fav.setAttribute('aria-pressed', String(isFav));
-    fav.setAttribute('aria-label', `Favorite: ${recipe.task}`);
-    fav.textContent = isFav ? '★' : '☆';
-    fav.addEventListener('click', () => {
-      if (recipeFavorites.has(recipe.task)) recipeFavorites.delete(recipe.task);
-      else recipeFavorites.add(recipe.task);
-      localStorage.setItem(RECIPE_FAV_KEY, JSON.stringify([...recipeFavorites]));
-      void renderRecipes();
-    });
-    right.append(modelLink, fav);
-    if (lastUsed === recipe.task) {
-      const tag = document.createElement('span');
-      tag.className = 'recipe-last';
-      tag.textContent = 'last used';
-      right.append(tag);
-    }
-    head.append(task, right);
-
-    const prompt = document.createElement('pre');
-    prompt.className = 'recipe-prompt';
-    prompt.textContent = recipe.prompt;
-
-    const why = document.createElement('p');
-    why.className = 'recipe-why';
-    why.textContent = recipe.why;
-
-    const actions = document.createElement('div');
-    actions.className = 'recipe-actions';
-    const run = document.createElement('a');
-    run.className = 'text-btn';
-    run.href = `/playground?model=${encodeURIComponent(recipe.modelId)}&prompt=${encodeURIComponent(recipe.prompt)}`;
-    run.textContent = 'Try it ↗';
-    run.addEventListener('click', () => {
-      localStorage.setItem(LAST_RECIPE_KEY, recipe.task);
-    });
-    const copy = document.createElement('button');
-    copy.type = 'button';
-    copy.className = 'text-btn';
-    copy.textContent = 'Copy prompt';
-    copy.addEventListener('click', () => {
-      void (async () => {
-        try {
-          await navigator.clipboard.writeText(recipe.prompt);
-          copy.textContent = 'Copied';
-        } catch {
-          copy.textContent = 'Copy failed';
-        }
-        window.setTimeout(() => {
-          copy.textContent = 'Copy prompt';
-        }, 1500);
-      })();
-    });
-    actions.append(run, copy);
-
-    card.dataset.task = recipe.task;
-    card.append(head, prompt, why, actions);
-    grid.append(card);
-  }
-}
 
 /** Compact summary of what this device already knows. */
 async function renderCatalogStats(): Promise<void> {
@@ -918,22 +813,7 @@ dismissOnboardingBtn.addEventListener('click', () => {
   onboardingEl.hidden = true;
 });
 
-/* ---------- cookbook favorites ---------- */
 
-const RECIPE_FAV_KEY = 'tinymodel.recipeFavorites';
-const LAST_RECIPE_KEY = 'tinymodel.lastRecipe';
-let cookbookFilter: 'all' | 'cached' = 'all';
-
-function readRecipeFavorites(): string[] {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(RECIPE_FAV_KEY) ?? '[]');
-    return Array.isArray(parsed) ? (parsed as string[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-const recipeFavorites = new Set<string>(readRecipeFavorites());
 
 interface ChangelogCommit {
   hash: string;
@@ -1958,13 +1838,6 @@ filterRatedBtn.addEventListener('click', () => {
   void updateCatalogCache();
 });
 
-document.querySelector<HTMLButtonElement>('#filter-cached')!.addEventListener('click', (event) => {
-  const button = event.currentTarget as HTMLButtonElement;
-  cookbookFilter = cookbookFilter === 'all' ? 'cached' : 'all';
-  button.textContent = cookbookFilter === 'all' ? 'All recipes' : 'Cached models only';
-  button.setAttribute('aria-pressed', String(cookbookFilter === 'cached'));
-  void renderRecipes();
-});
 
 noteInputEl.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
@@ -2077,7 +1950,7 @@ applyRoute();
 renderCatalog();
 void updateCatalogCache();
 renderActivity();
-void renderRecipes();
+renderCookbook(document.querySelector<HTMLElement>('#cookbook-page')!);
 void renderCatalogStats();
 void renderLatestUpdate();
 void renderWhatsNew();
