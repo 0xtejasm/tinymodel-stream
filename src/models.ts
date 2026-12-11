@@ -120,6 +120,7 @@ export const REFERENCE_SCORES: [string, string][] = [
   ['Qwen2.5 0.5B', '100'],
   ['Qwen3 0.6B', '45'],
   ['Qwen2.5 Coder 0.5B', '90'],
+  ['Qwen1.5 0.5B Chat', '90'],
 ];
 
 export const DEFAULT_MODEL = MODELS[1].id;

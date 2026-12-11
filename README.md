@@ -80,6 +80,7 @@ CPU-only test machine, one run each:
 | Qwen2.5 0.5B | 100 | 0.9 tok/s |
 | Qwen3 0.6B | 45 | 0.9 tok/s |
 | Qwen2.5 Coder 0.5B | 90 | 1.2 tok/s |
+| Qwen1.5 0.5B Chat | 90 | 1.2 tok/s |
 
 Bigger is not better here: the 0.5B Qwen beats both SmolLM2 sizes. Qwen2.5 1.5B was
 tried and removed after repeated out-of-memory failures. These are single runs on
