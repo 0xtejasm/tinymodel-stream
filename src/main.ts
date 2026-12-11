@@ -37,6 +37,7 @@ const shareBtn = document.querySelector<HTMLButtonElement>('#share')!;
 const shareStatus = document.querySelector<HTMLSpanElement>('#share-status')!;
 const updateToast = document.querySelector<HTMLDivElement>('#update-toast')!;
 const updateReload = document.querySelector<HTMLButtonElement>('#update-reload')!;
+const offlineBadge = document.querySelector<HTMLDivElement>('#offline-badge')!;
 
 // The landing page, playground and model pages share one document; the URL
 // decides which one is shown. Unknown paths are served by the SPA fallback.
@@ -873,6 +874,15 @@ if (rotator) {
 }
 
 /* ---------- init ---------- */
+
+// Online/offline indicator.
+function updateOnlineState(): void {
+  offlineBadge.hidden = navigator.onLine;
+}
+
+window.addEventListener('online', updateOnlineState);
+window.addEventListener('offline', updateOnlineState);
+updateOnlineState();
 
 // Offline support: cache the shell and model files after first use.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

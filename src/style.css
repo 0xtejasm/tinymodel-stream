@@ -220,6 +220,35 @@ body::before {
   animation: msg-in 0.3s var(--ease) both;
 }
 
+.offline-toast {
+  position: fixed;
+  left: 50%;
+  top: 0.9rem;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.6);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  white-space: nowrap;
+  animation: msg-in 0.3s var(--ease) both;
+}
+
+.offline-toast::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
 /* ---------- hero ---------- */
 
 .hero {

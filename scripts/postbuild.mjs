@@ -24,15 +24,17 @@ for (const entry of await readdir(assetsDir)) {
 if (removed === 0) console.log('postbuild: no oversized assets.');
 
 // Precache the hashed entry assets in the service worker so the first
-// offline visit does not depend on a warm runtime cache.
+// offline visit does not depend on a warm runtime cache. The model worker
+// is dynamically imported, so it is not in the HTML - add it explicitly.
 const html = await readFile('dist/index.html', 'utf8');
-const hashed = [
-  ...new Set(
-    [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map((match) => match[1]),
-  ),
-];
+const hashed = new Set(
+  [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map((match) => match[1]),
+);
+for (const entry of await readdir(assetsDir)) {
+  if (/^worker-.*\.js$/.test(entry)) hashed.add(`/assets/${entry}`);
+}
 const swPath = join(assetsDir, '..', 'sw.js');
 let sw = await readFile(swPath, 'utf8');
-sw = sw.replace('const BUILD_ASSETS = [];', `const BUILD_ASSETS = ${JSON.stringify(hashed)};`);
+sw = sw.replace('const BUILD_ASSETS = [];', `const BUILD_ASSETS = ${JSON.stringify([...hashed])};`);
 await writeFile(swPath, sw);
-console.log(`postbuild: precached ${hashed.length} hashed assets in sw.js.`);
+console.log(`postbuild: precached ${hashed.size} hashed assets in sw.js.`);
