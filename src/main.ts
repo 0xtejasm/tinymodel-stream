@@ -394,18 +394,35 @@ function renderActivity(): void {
     if (!previous || entry.at > previous.at) latest.set(entry.model, entry);
   }
   const entries = [...latest.entries()].sort((a, b) => b[1].at - a[1].at);
+  const max = 3;
   list.replaceChildren();
+  activityEl.querySelector('#activity-more')?.remove();
   activityEl.hidden = entries.length === 0;
-  for (const [modelId, entry] of entries) {
+  entries.forEach(([modelId, entry], index) => {
     const model = MODELS.find((item) => item.id === modelId);
     const item = document.createElement('li');
     const link = document.createElement('a');
-    link.href = `/models/${modelId}`;
+    link.href = `/playground?model=${encodeURIComponent(modelId)}`;
     link.textContent = model?.name ?? modelId;
     const meta = document.createElement('span');
     meta.textContent = `${entry.tokPerSec.toFixed(1)} tok/s · ${entry.kind ?? 'chat'} · ${entry.device.toUpperCase()} · ${new Date(entry.at).toLocaleDateString()}`;
     item.append(link, meta);
+    if (index >= max) item.hidden = true;
     list.append(item);
+  });
+  if (entries.length > max) {
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.id = 'activity-more';
+    more.className = 'text-btn';
+    more.textContent = `+${entries.length - max} more`;
+    more.addEventListener('click', () => {
+      list.querySelectorAll<HTMLElement>('li[hidden]').forEach((item) => {
+        item.hidden = false;
+      });
+      more.remove();
+    });
+    activityEl.append(more);
   }
 }
 
