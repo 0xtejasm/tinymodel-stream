@@ -46,23 +46,25 @@ const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 
 const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
-if (isPlayground) {
-  document.title = 'Playground · tinymodel.stream';
-  landingSections.forEach((el) => {
-    el.hidden = true;
-  });
-  detailEl.hidden = true;
-  playgroundEl.hidden = false;
-} else if (modelDetailId !== null) {
-  landingSections.forEach((el) => {
-    el.hidden = true;
-  });
-  playgroundEl.hidden = true;
-  detailEl.hidden = false;
-  renderModelDetail(modelDetailId);
-} else {
-  playgroundEl.hidden = true;
-  detailEl.hidden = true;
+function applyRoute(): void {
+  if (isPlayground) {
+    document.title = 'Playground · tinymodel.stream';
+    landingSections.forEach((el) => {
+      el.hidden = true;
+    });
+    detailEl.hidden = true;
+    playgroundEl.hidden = false;
+  } else if (modelDetailId !== null) {
+    landingSections.forEach((el) => {
+      el.hidden = true;
+    });
+    playgroundEl.hidden = true;
+    detailEl.hidden = false;
+    renderModelDetail(modelDetailId);
+  } else {
+    playgroundEl.hidden = true;
+    detailEl.hidden = true;
+  }
 }
 
 let preferredDevice: Device = 'wasm';
@@ -100,6 +102,10 @@ if (requestedModel && MODELS.some((model) => model.id === requestedModel)) {
 
 // /playground?prompt=<text> pre-fills the composer (never auto-sends).
 const requestedPrompt = new URLSearchParams(location.search).get('prompt');
+
+// /playground?benchmark=1 starts the benchmark once the model is loaded
+// (the download consent gate still comes first).
+let benchmarkRequested = new URLSearchParams(location.search).get('benchmark') === '1';
 
 for (const model of MODELS) {
   const option = document.createElement('option');
@@ -256,6 +262,39 @@ function finishBenchmark(): void {
   updateBench();
 }
 
+function startBenchmark(): void {
+  if (!ready || busy || benchmark) return;
+  benchmark = { index: 0, tokens: 0, ms: 0 };
+  busy = true;
+  setComposerEnabled(false);
+  benchmarkBtn.disabled = true;
+  clearBtn.disabled = true;
+  statsEl.textContent = 'Benchmark: running a fixed prompt set…';
+  runBenchmarkStep();
+}
+
+function renderHistory(modelId: string): void {
+  const list = document.querySelector<HTMLUListElement>('#history-list')!;
+  const empty = document.querySelector<HTMLParagraphElement>('#history-empty')!;
+  const entries = readBenchmarks()
+    .filter((entry) => entry.model === modelId)
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 10);
+  list.replaceChildren();
+  empty.hidden = entries.length > 0;
+  for (const entry of entries) {
+    const item = document.createElement('li');
+    const speed = document.createElement('span');
+    speed.className = 'history-speed';
+    speed.textContent = `${entry.tokPerSec.toFixed(1)} tok/s`;
+    const meta = document.createElement('span');
+    meta.className = 'history-meta';
+    meta.textContent = `${entry.kind ?? 'chat'} · ${entry.device.toUpperCase()} · ${entry.tokens ?? '?'} tok · ${new Date(entry.at).toLocaleDateString()}`;
+    item.append(speed, meta);
+    list.append(item);
+  }
+}
+
 /* ---------- model detail page ---------- */
 
 function renderModelDetail(id: string): void {
@@ -286,6 +325,9 @@ function renderModelDetail(id: string): void {
   document.querySelector<HTMLElement>('#detail-license')!.textContent = model.license;
   document.querySelector<HTMLElement>('#detail-bench')!.textContent = benchText(model.id);
   detailRun.href = `/playground?model=${encodeURIComponent(model.id)}`;
+  document.querySelector<HTMLAnchorElement>('#detail-bench-btn')!.href =
+    `/playground?model=${encodeURIComponent(model.id)}&benchmark=1`;
+  renderHistory(model.id);
 
   const detailPrompts = document.querySelector<HTMLElement>('#detail-prompts')!;
   detailPrompts.replaceChildren();
@@ -323,6 +365,9 @@ function showGate(): void {
     ? 'Your browser reports Save-Data mode. This is a large download - it only starts if you press the button.'
     : 'Nothing downloads until you press this. Weights are cached by your browser after the first load.';
   statusEl.textContent = 'Choose a model, then download it - nothing loads automatically.';
+  if (benchmarkRequested) {
+    statusEl.textContent = 'Benchmark requested - load a model and it starts automatically.';
+  }
   deviceBadge.textContent = preferredDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)';
   progressWrap.hidden = true;
   progressBar.style.width = '0%';
@@ -388,6 +433,10 @@ function handleWorkerMessage(message: any): void {
       statusEl.textContent = `Ready in ${(message.loadMs / 1000).toFixed(1)}s · runs entirely on your device.`;
       setComposerEnabled(true);
       benchmarkBtn.disabled = false;
+      if (benchmarkRequested) {
+        benchmarkRequested = false;
+        startBenchmark();
+      }
       addMessage('system', `Model ready on ${message.device === 'webgpu' ? 'WebGPU' : 'CPU'}. Nothing you type leaves this tab.`);
       break;
     case 'token':
@@ -555,16 +604,7 @@ clearBtn.addEventListener('click', () => {
   if (!busy) clearChat();
 });
 
-benchmarkBtn.addEventListener('click', () => {
-  if (!ready || busy) return;
-  benchmark = { index: 0, tokens: 0, ms: 0 };
-  busy = true;
-  setComposerEnabled(false);
-  benchmarkBtn.disabled = true;
-  clearBtn.disabled = true;
-  statsEl.textContent = 'Benchmark: running a fixed prompt set…';
-  runBenchmarkStep();
-});
+benchmarkBtn.addEventListener('click', startBenchmark);
 
 modelSelect.addEventListener('change', () => {
   currentModel = modelSelect.value;
@@ -653,6 +693,10 @@ if (rotator) {
 }
 
 /* ---------- init ---------- */
+
+// Routing runs last: everything above (storage keys, helpers) must be
+// initialised before the first render.
+applyRoute();
 
 if (isPlayground) {
   if (requestedPrompt) {

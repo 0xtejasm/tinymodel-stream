@@ -159,7 +159,13 @@
         </div>
         <div class="detail-actions">
           <a class="btn primary" id="detail-run" href="/playground">Run this model</a>
+          <a class="btn ghost" id="detail-bench-btn" href="/playground">Run benchmark</a>
           <span class="detail-fine">Runs entirely in your browser. First load downloads the weights; after that it works offline.</span>
+        </div>
+        <div class="detail-history">
+          <p class="mono-label">Your measurements</p>
+          <p class="muted small" id="history-empty">No measurements yet on this device.</p>
+          <ul class="history-list" id="history-list"></ul>
         </div>
       </section>
 
