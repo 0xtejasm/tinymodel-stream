@@ -42,6 +42,14 @@ function About() {
           </dd>
         </div>
         <div>
+          <dt>Offline</dt>
+          <dd>
+            A service worker caches the app shell, and the runtime and weights stay in browser
+            caches after the first load. Reopen the site offline and it still works - even
+            inference was verified with the network cut on a warmed device.
+          </dd>
+        </div>
+        <div>
           <dt>Limits</dt>
           <dd>
             These are 135M-0.6B parameter models, not frontier systems. They invent facts, are
