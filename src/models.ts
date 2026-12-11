@@ -12,6 +12,8 @@ export interface ModelInfo {
   notFor: string;
   /** Prompts this model can plausibly handle, offered on its page. */
   examples: string[];
+  /** Optional hardware caveat shown in the catalog. */
+  memory?: string;
 }
 
 /**
@@ -85,6 +87,7 @@ export const MODELS: ModelInfo[] = [
     params: '1.5B',
     license: 'Apache-2.0',
     approxSize: '~1 GB',
+    memory: '~2 GB free memory',
     note: 'Largest option; needs ~2 GB free memory and is slow on CPU.',
     goodAt: 'Longer summaries, reasoning, multilingual drafts.',
     notFor: 'Instant answers on weak hardware, low-memory devices.',
