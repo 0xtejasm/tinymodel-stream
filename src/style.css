@@ -2105,3 +2105,25 @@ textarea::placeholder {
 .score-table {
   min-width: 0;
 }
+
+.about-faq-head {
+  margin: 2rem 0 0.6rem;
+}
+
+.about-faq {
+  border-bottom: 1px solid var(--line);
+  padding: 0.6rem 0;
+}
+
+.about-faq summary {
+  cursor: pointer;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.about-faq p {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}

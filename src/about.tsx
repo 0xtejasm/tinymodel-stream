@@ -79,6 +79,35 @@ function About() {
           </dd>
         </div>
       </dl>
+      <h2 class="mono-label about-faq-head">FAQ</h2>
+      <details class="about-faq">
+        <summary>Does it work offline?</summary>
+        <p>
+          After the first load, yes: a service worker caches the app shell and the browser caches
+          the runtime and weights. Inference with the network cut has been verified.
+        </p>
+      </details>
+      <details class="about-faq">
+        <summary>Where do the models come from?</summary>
+        <p>
+          Hugging Face ONNX conversions of openly licensed models (Apache-2.0 among them). Every
+          model in the catalog was load-tested in a browser before it was listed.
+        </p>
+      </details>
+      <details class="about-faq">
+        <summary>Is my text sent anywhere?</summary>
+        <p>
+          No. There is no backend and no account; the only network requests are for model and
+          runtime files.
+        </p>
+      </details>
+      <details class="about-faq">
+        <summary>Why are some models slower or worse?</summary>
+        <p>
+          Size and architecture matter more than parameter count. The measured scores on the
+          model pages show a 0.5B model beating a 0.6B one - check numbers, not names.
+        </p>
+      </details>
     </>
   );
 }
