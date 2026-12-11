@@ -46,6 +46,8 @@ const isChangelog = routePath === '/changelog';
 const modelDetailId = routePath.startsWith('/models/')
   ? decodeURIComponent(routePath.slice('/models/'.length))
   : null;
+const isNotFound =
+  !isPlayground && !isAbout && !isCookbook && !isChangelog && modelDetailId === null && routePath !== '' && routePath !== '/';
 
 const heroEl = document.querySelector<HTMLElement>('.hero')!;
 const whyEl = document.querySelector<HTMLElement>('.why')!;
@@ -56,6 +58,7 @@ const detailEl = document.querySelector<HTMLElement>('#model-detail')!;
 const aboutEl = document.querySelector<HTMLElement>('#about-page')!;
 const cookbookEl = document.querySelector<HTMLElement>('#cookbook-page')!;
 const changelogEl = document.querySelector<HTMLElement>('#changelog-page')!;
+const notFoundEl = document.querySelector<HTMLElement>('#not-found')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
 const exampleRow = document.querySelector<HTMLDivElement>('#example-row')!;
@@ -67,7 +70,8 @@ const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
 function applyRoute(): void {
   updateCanonical();
-  const showLanding = !isPlayground && !isAbout && !isCookbook && !isChangelog && modelDetailId === null;
+  const showLanding =
+    !isPlayground && !isAbout && !isCookbook && !isChangelog && !isNotFound && modelDetailId === null;
   landingSections.forEach((el) => {
     el.hidden = !showLanding;
   });
@@ -76,6 +80,7 @@ function applyRoute(): void {
   aboutEl.hidden = !isAbout;
   cookbookEl.hidden = !isCookbook;
   changelogEl.hidden = !isChangelog;
+  notFoundEl.hidden = !isNotFound;
 
   if (isPlayground) {
     setPageMeta(
@@ -96,6 +101,8 @@ function applyRoute(): void {
   } else if (isChangelog) {
     setPageMeta('Changelog · tinymodel.stream', 'What shipped on tinymodel.stream, from the repository history.');
     renderChangelogPage(document.querySelector<HTMLElement>('#changelog-page')!);
+  } else if (isNotFound) {
+    setPageMeta('Page not found · tinymodel.stream', 'That page does not exist.');
   } else if (modelDetailId !== null) {
     const model = MODELS.find((entry) => entry.id === modelDetailId);
     setPageMeta(
