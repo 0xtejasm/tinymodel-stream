@@ -376,6 +376,26 @@
             </div>
           </div>
           <ul class="history-list" id="eval-list"></ul>
+          <div class="compare-runs">
+            <div class="compare-head">
+              <button id="compare-toggle" class="text-btn" type="button" aria-expanded="false">
+                Compare runs
+              </button>
+              <select id="compare-model" aria-label="Compare with model" hidden></select>
+            </div>
+            <div class="table-wrap" id="compare-runs-wrap" hidden>
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col" id="compare-name-a"></th>
+                    <th scope="col" id="compare-name-b"></th>
+                  </tr>
+                </thead>
+                <tbody id="compare-runs-body"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 

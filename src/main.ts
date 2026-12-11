@@ -48,6 +48,12 @@ const dismissOnboardingBtn = document.querySelector<HTMLButtonElement>('#dismiss
 const detailBenchResult = document.querySelector<HTMLDivElement>('#detail-bench-result')!;
 const detailBenchText = document.querySelector<HTMLSpanElement>('#detail-bench-text')!;
 const detailBenchCopy = document.querySelector<HTMLButtonElement>('#detail-bench-copy')!;
+const compareToggleBtn = document.querySelector<HTMLButtonElement>('#compare-toggle')!;
+const compareModelSelect = document.querySelector<HTMLSelectElement>('#compare-model')!;
+const compareRunsWrap = document.querySelector<HTMLDivElement>('#compare-runs-wrap')!;
+const compareNameA = document.querySelector<HTMLTableCellElement>('#compare-name-a')!;
+const compareNameB = document.querySelector<HTMLTableCellElement>('#compare-name-b')!;
+const compareRunsBody = document.querySelector<HTMLTableSectionElement>('#compare-runs-body')!;
 
 // The landing page, playground and model pages share one document; the URL
 // decides which one is shown. Unknown paths are served by the SPA fallback.
@@ -1299,8 +1305,7 @@ function renderSparkline(target: HTMLElement, modelId: string): void {  const en
 }
 
 /** Recent thumbs up/down for a model, with the prompt that produced them. */
-function renderEvals(modelId: string): void {
-  const list = document.querySelector<HTMLUListElement>('#eval-list')!;
+function renderEvals(modelId: string): void {  const list = document.querySelector<HTMLUListElement>('#eval-list')!;
   const entries = readEvals()
     .filter((entry) => entry.model === modelId && (evalFilter === 'all' || entry.vote === evalFilter))
     .sort((a, b) => b.at - a.at)
@@ -1317,6 +1322,54 @@ function renderEvals(modelId: string): void {
     details.append(summary, reply);
     item.append(details);
     list.append(item);
+  }
+}
+
+function samplesFor(modelId: string): BenchmarkEntry[] {
+  return readBenchmarks()
+    .filter((entry) => entry.model === modelId)
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 5);
+}
+
+function sampleLabel(entry: BenchmarkEntry | undefined): string {
+  if (!entry) return 'no samples';
+  return `${entry.tokPerSec.toFixed(1)} tok/s · ${entry.kind ?? 'chat'} · ${entry.device.toUpperCase()} · ${relativeTime(entry.at)}`;
+}
+
+/** Side-by-side benchmark samples for this model and another one. */
+function renderCompareRuns(): void {
+  if (modelDetailId === null) return;
+  if (compareModelSelect.options.length === 0) {
+    for (const model of MODELS) {
+      if (model.id === modelDetailId) continue;
+      const option = document.createElement('option');
+      option.value = model.id;
+      option.textContent = model.name;
+      compareModelSelect.append(option);
+    }
+  }
+  const other = compareModelSelect.value || compareModelSelect.options[0]?.value;
+  const expanded = compareToggleBtn.getAttribute('aria-expanded') === 'true';
+  compareModelSelect.hidden = !expanded;
+  compareRunsWrap.hidden = !expanded;
+  if (!expanded || !other) return;
+
+  compareNameA.textContent = MODELS.find((model) => model.id === modelDetailId)?.name ?? modelDetailId;
+  compareNameB.textContent = MODELS.find((model) => model.id === other)?.name ?? other;
+  const a = samplesFor(modelDetailId);
+  const b = samplesFor(other);
+  compareRunsBody.replaceChildren();
+  for (let index = 0; index < Math.max(a.length, b.length, 1); index += 1) {
+    const row = document.createElement('tr');
+    const number = document.createElement('td');
+    number.textContent = String(index + 1);
+    const cellA = document.createElement('td');
+    cellA.textContent = sampleLabel(a[index]);
+    const cellB = document.createElement('td');
+    cellB.textContent = sampleLabel(b[index]);
+    row.append(number, cellA, cellB);
+    compareRunsBody.append(row);
   }
 }
 
@@ -1353,6 +1406,7 @@ function renderModelDetail(id: string): void {
   detailRun.href = withTheme(`/playground?model=${encodeURIComponent(model.id)}`);
   renderHistory(model.id);
   renderEvals(model.id);
+  renderCompareRuns();
   renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, model.id);
   const historyNote = document.querySelector<HTMLElement>('#history-note')!;
   const note = noteFor(model.id);
@@ -1786,6 +1840,14 @@ for (const filter of ['all', 'up', 'down'] as const) {
       if (modelDetailId !== null) renderEvals(modelDetailId);
     });
 }
+
+compareToggleBtn.addEventListener('click', () => {
+  const expanded = compareToggleBtn.getAttribute('aria-expanded') === 'true';
+  compareToggleBtn.setAttribute('aria-expanded', String(!expanded));
+  renderCompareRuns();
+});
+
+compareModelSelect.addEventListener('change', renderCompareRuns);
 
 copyPromptsBtn.addEventListener('click', () => {
   void (async () => {

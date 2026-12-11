@@ -1333,6 +1333,25 @@ textarea::placeholder {
   gap: 1rem;
 }
 
+.compare-runs {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.compare-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+#compare-model {
+  max-width: 16rem;
+  padding: 0.35rem 2rem 0.35rem 0.6rem;
+  font-size: 0.82rem;
+}
+
 .history-list {
   list-style: none;
   margin: 0;
