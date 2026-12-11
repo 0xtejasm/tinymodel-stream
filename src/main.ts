@@ -19,6 +19,9 @@ const chatEmpty = document.querySelector<HTMLDivElement>('#chat-empty')!;
 const chatModel = document.querySelector<HTMLSpanElement>('#chat-model')!;
 const clearBtn = document.querySelector<HTMLButtonElement>('#clear')!;
 const benchmarkBtn = document.querySelector<HTMLButtonElement>('#benchmark')!;
+const benchResult = document.querySelector<HTMLDivElement>('#bench-result')!;
+const benchResultText = document.querySelector<HTMLSpanElement>('#bench-result-text')!;
+const copyBenchBtn = document.querySelector<HTMLButtonElement>('#copy-bench')!;
 const jumpBtn = document.querySelector<HTMLButtonElement>('#jump')!;
 const form = document.querySelector<HTMLFormElement>('#composer')!;
 const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
@@ -91,6 +94,7 @@ const BENCH_PROMPTS = [
 const BENCH_MAX_NEW_TOKENS = 32;
 
 let benchmark: { index: number; tokens: number; ms: number } | null = null;
+let lastBenchSummary = '';
 
 if (!MODELS.some((model) => model.id === currentModel)) currentModel = DEFAULT_MODEL;
 
@@ -247,13 +251,14 @@ function finishBenchmark(): void {
   if (!benchmark) return;
   const tokPerSec = benchmark.tokens / (benchmark.ms / 1000);
   const seconds = benchmark.ms / 1000;
-  recordBenchmark(
-    loadedModel ?? currentModel,
-    tokPerSec,
-    benchmark.tokens,
-    loadedDevice ?? preferredDevice,
-    'benchmark',
-  );
+  const modelId = loadedModel ?? currentModel;
+  const device = loadedDevice ?? preferredDevice;
+  recordBenchmark(modelId, tokPerSec, benchmark.tokens, device, 'benchmark');
+  const modelName = MODELS.find((entry) => entry.id === modelId)?.name ?? modelId;
+  lastBenchSummary = `tinymodel.stream benchmark · ${modelName} · ${device.toUpperCase()} · ${tokPerSec.toFixed(1)} tok/s · ${benchmark.tokens} tokens · https://tinymodel.stream/models/${modelId}`;
+  benchResult.hidden = false;
+  benchResultText.textContent = lastBenchSummary;
+  copyBenchBtn.textContent = 'Copy result';
   benchmark = null;
   busy = false;
   setComposerEnabled(true);
@@ -384,6 +389,8 @@ function clearChat(): void {
   chatEmpty.hidden = false;
   clearBtn.disabled = true;
   jumpBtn.hidden = true;
+  benchResult.hidden = true;
+  lastBenchSummary = '';
   statsEl.textContent = 'First answer is slower: the browser compiles the model on load.';
 }
 
@@ -417,6 +424,7 @@ function handleWorkerMessage(message: any): void {
       progressWrap.hidden = false;
       const percent = Number(message.progress ?? 0);
       progressBar.style.width = `${percent.toFixed(0)}%`;
+      progressWrap.setAttribute('aria-valuenow', percent.toFixed(0));
       statusEl.textContent = `Downloading ${shortFile(message.file)} · ${percent.toFixed(0)}%`;
       break;
     }
@@ -461,6 +469,7 @@ function handleWorkerMessage(message: any): void {
         break;
       }
       busy = false;
+      chatEl.setAttribute('aria-busy', 'false');
       setComposerEnabled(true);
       if (assistantEl) {
         assistantEl.classList.remove('streaming');
@@ -482,6 +491,7 @@ function handleWorkerMessage(message: any): void {
         benchmarkBtn.disabled = false;
       }
       busy = false;
+      chatEl.setAttribute('aria-busy', 'false');
       setComposerEnabled(true);
       if (assistantEl) {
         assistantEl.classList.remove('streaming');
@@ -573,6 +583,7 @@ form.addEventListener('submit', (event) => {
   assistantEl.classList.add('streaming');
   assistantText = '';
   busy = true;
+  chatEl.setAttribute('aria-busy', 'true');
   setComposerEnabled(false);
   clearBtn.disabled = true;
 
@@ -605,6 +616,20 @@ clearBtn.addEventListener('click', () => {
 });
 
 benchmarkBtn.addEventListener('click', startBenchmark);
+
+copyBenchBtn.addEventListener('click', () => {
+  void (async () => {
+    try {
+      await navigator.clipboard.writeText(lastBenchSummary);
+      copyBenchBtn.textContent = 'Copied';
+    } catch {
+      copyBenchBtn.textContent = 'Copy failed';
+    }
+    window.setTimeout(() => {
+      copyBenchBtn.textContent = 'Copy result';
+    }, 1500);
+  })();
+});
 
 modelSelect.addEventListener('change', () => {
   currentModel = modelSelect.value;

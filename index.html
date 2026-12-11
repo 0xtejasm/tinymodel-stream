@@ -21,7 +21,8 @@
     <title>tinymodel.stream</title>
   </head>
   <body>
-    <main id="app">
+    <a class="skip-link" href="#app">Skip to content</a>
+    <main id="app" tabindex="-1">
       <header class="topbar">
         <a class="brand" href="#top">
           <img class="brand-mark" src="/tinymodels-logo.svg" alt="" width="30" height="30" />
@@ -60,7 +61,7 @@
         <div class="section-head reveal">
           <span class="section-index">01</span>
           <div>
-            <h2>Playground</h2>
+            <h1>Playground</h1>
             <p>The first load downloads and caches the weights. After that, it runs locally.</p>
           </div>
         </div>
@@ -74,10 +75,19 @@
             </div>
             <span class="badge" id="device-badge">detecting…</span>
           </div>
-          <div class="progress" id="progress-wrap" hidden>
+          <div
+            class="progress"
+            id="progress-wrap"
+            role="progressbar"
+            aria-label="Model download"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            hidden
+          >
             <div class="progress-bar" id="progress-bar"></div>
           </div>
-          <p class="muted small" id="status">Preparing…</p>
+          <p class="muted small" id="status" role="status">Preparing…</p>
           <p class="muted small" id="bench">Your device: not measured yet.</p>
           <div class="load-gate" id="load-gate" hidden>
             <button id="load" class="btn primary" type="button">Download &amp; run model</button>
@@ -98,7 +108,7 @@
             </div>
           </div>
 
-          <section class="chat" id="chat" aria-live="polite">
+          <section class="chat" id="chat" role="log" aria-label="Chat messages" aria-live="polite" aria-busy="false">
             <div class="chat-empty" id="chat-empty">
               <p class="chat-empty-title">Nothing leaves this tab.</p>
               <p class="muted small">Load a model, then try one of these:</p>
@@ -122,6 +132,7 @@
             <textarea
               id="prompt"
               rows="1"
+              aria-label="Message"
               placeholder="Ask something small… (Enter to send, Shift+Enter for a new line)"
               autocomplete="off"
               disabled
@@ -137,6 +148,11 @@
           <footer class="stats" id="stats">
             First answer is slower: the browser compiles the model on load.
           </footer>
+
+          <div class="bench-result" id="bench-result" hidden>
+            <span class="bench-result-text" id="bench-result-text"></span>
+            <button id="copy-bench" class="text-btn" type="button">Copy result</button>
+          </div>
         </div>
       </section>
 
