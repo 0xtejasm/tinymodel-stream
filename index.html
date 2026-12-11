@@ -111,24 +111,7 @@
           <p class="muted small" id="status" role="status">Preparing…</p>
           <p class="muted small" id="bench">Your device: not measured yet.</p>
           <div class="sparkline" id="bench-spark" hidden></div>
-          <div class="cache-row">
-            <div class="cache-info-wrap">
-              <span class="muted small" id="cache-info">Local cache: checking…</span>
-              <span class="cache-breakdown" id="cache-breakdown"></span>
-            </div>
-            <div class="cache-actions">
-              <button id="copy-diag" class="text-btn" type="button">Copy diagnostics</button>
-              <button id="download-diag" class="text-btn" type="button">Download diagnostics</button>
-              <button id="clear-cache" class="text-btn" type="button" disabled>Clear cached models</button>
-              <button
-                id="clear-all"
-                class="text-btn"
-                type="button"
-                title="Removes models, benchmarks, notes, ratings, favorites and the theme. The browser's HTTP cache is cleared separately via site data."
-              >
-                Clear all local data
-              </button>
-            </div>
+          <div id="cache-row-root"></div>
           </div>
           <div class="retry-row" id="retry-row" hidden>
             <button id="retry" class="btn ghost" type="button">Retry loading</button>

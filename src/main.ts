@@ -5,6 +5,7 @@ import { renderAboutPage } from './about';
 import { renderChangelogPage } from './changelog';
 import { renderModelDetailPage } from './model-detail';
 import { mountChat } from './chat';
+import { mountCacheRow } from './cache-row';
 import { loadChangelog } from './changelog-data';
 
 interface ChatMessage {
@@ -80,12 +81,6 @@ const resetPromptBtn = document.querySelector<HTMLButtonElement>('#reset-prompt'
 const copyPromptLinkBtn = document.querySelector<HTMLButtonElement>('#copy-prompt-link')!;
 const rateUpBtn = document.querySelector<HTMLButtonElement>('#rate-up')!;
 const rateDownBtn = document.querySelector<HTMLButtonElement>('#rate-down')!;
-const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
-const cacheBreakdownEl = document.querySelector<HTMLSpanElement>('#cache-breakdown')!;
-const clearCacheBtn = document.querySelector<HTMLButtonElement>('#clear-cache')!;
-const clearAllBtn = document.querySelector<HTMLButtonElement>('#clear-all')!;
-const copyDiagBtn = document.querySelector<HTMLButtonElement>('#copy-diag')!;
-const downloadDiagBtn = document.querySelector<HTMLButtonElement>('#download-diag')!;
 const sortModelsBtn = document.querySelector<HTMLButtonElement>('#sort-models')!;
 const filterRatedBtn = document.querySelector<HTMLButtonElement>('#filter-rated')!;
 const catalogEmpty = document.querySelector<HTMLParagraphElement>('#catalog-empty')!;
@@ -794,7 +789,6 @@ async function renderLatestUpdate(): Promise<void> {
 
 /* ---------- local cache readout ---------- */
 
-const CACHED_HOSTS = ['huggingface.co', 'assets.tinymodel.stream'];
 const CACHE_NAMES = ['tinymodel-v2', 'transformers-cache'];
 
 interface CacheBreakdown {
@@ -825,22 +819,6 @@ async function cachedBreakdown(): Promise<CacheBreakdown> {
   return breakdown;
 }
 
-async function updateCacheInfo(): Promise<void> {
-  if (!('caches' in window)) {
-    cacheInfoEl.textContent = 'Local cache: unavailable in this browser.';
-    clearCacheBtn.hidden = true;
-    return;
-  }
-  const { shell, runtime, weights } = await cachedBreakdown();
-  const total = shell + runtime + weights;
-  cacheInfoEl.textContent =
-    total > 0 ? `Local cache: ${megabytes(total)} stored on this device` : 'Local cache: empty';
-  cacheBreakdownEl.textContent =
-    total > 0
-      ? `shell ${megabytes(shell)} · runtime ${megabytes(runtime)} · weights ${megabytes(weights)}`
-      : '';
-  clearCacheBtn.disabled = total === 0;
-}
 
 /** Mark models already stored locally in the model dropdown. */
 async function updateModelOptions(): Promise<void> {
@@ -911,74 +889,9 @@ async function updateCatalogCache(): Promise<void> {
 
 /** What is already stored for a given model: runtime, weights, both or none. */
 
-clearCacheBtn.addEventListener('click', () => {
-  void (async () => {
-    for (const name of CACHE_NAMES) {
-      if (!(await caches.has(name))) continue;
-      const cache = await caches.open(name);
-      for (const key of await cache.keys()) {
-        if (CACHED_HOSTS.includes(new URL(key.url).hostname)) await cache.delete(key);
-      }
-    }
-    await updateCacheInfo();
-    await updateModelOptions();
-    clearCacheBtn.textContent = 'Cleared';
-    window.setTimeout(() => {
-      clearCacheBtn.textContent = 'Clear cached models';
-    }, 1500);
-  })();
-});
 
-clearAllBtn.addEventListener('click', () => {
-  if (clearAllBtn.dataset.armed !== '1') {
-    clearAllBtn.dataset.armed = '1';
-    clearAllBtn.textContent = 'Confirm clear all?';
-    window.setTimeout(() => {
-      if (clearAllBtn.dataset.armed === '1') {
-        clearAllBtn.dataset.armed = '0';
-        clearAllBtn.textContent = 'Clear all local data';
-      }
-    }, 4000);
-    return;
-  }
-  clearAllBtn.dataset.armed = '0';
-  clearAllBtn.textContent = 'Cleared - reloading…';
-  void (async () => {
-    for (const key of Object.keys(localStorage)) {
-      if (key.startsWith('tinymodel.')) localStorage.removeItem(key);
-    }
-    for (const name of CACHE_NAMES) {
-      if (await caches.has(name)) await caches.delete(name);
-    }
-    location.reload();
-  })();
-});
 
-copyDiagBtn.addEventListener('click', () => {
-  void (async () => {
-    try {
-      await navigator.clipboard.writeText(await diagnosticsText());
-      copyDiagBtn.textContent = 'Copied';
-    } catch {
-      copyDiagBtn.textContent = 'Copy failed';
-    }
-    window.setTimeout(() => {
-      copyDiagBtn.textContent = 'Copy diagnostics';
-    }, 1500);
-  })();
-});
 
-downloadDiagBtn.addEventListener('click', () => {
-  void (async () => {
-    const blob = new Blob([await diagnosticsText()], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `tinymodel-diagnostics-${new Date().toISOString().slice(0, 10)}.txt`;
-    link.click();
-    URL.revokeObjectURL(url);
-  })();
-});
 
 document.querySelector<HTMLButtonElement>('#dismiss-whats-new')!.addEventListener('click', () => {
   const el = document.querySelector<HTMLDivElement>('#whats-new')!;
@@ -1173,7 +1086,7 @@ function handleWorkerMessage(message: any): void {
       statusEl.textContent = `Ready in ${(message.loadMs / 1000).toFixed(1)}s · runs entirely on your device.`;
       setComposerEnabled(true);
       benchmarkBtn.disabled = false;
-      void updateCacheInfo();
+      cacheRow.refresh();
       void updateModelOptions();
       if (benchmarkRequested) {
         benchmarkRequested = false;
@@ -1206,7 +1119,7 @@ function handleWorkerMessage(message: any): void {
       clearBtn.disabled = messages.length === 0;
       recordBenchmark(loadedModel ?? currentModel, message.tokensPerSec, message.tokens, loadedDevice ?? preferredDevice);
       updateBench();
-      void updateCacheInfo();
+      cacheRow.refresh();
       statsEl.textContent = `${message.tokens} tokens · ${message.tokensPerSec.toFixed(1)} tok/s · ${(message.ms / 1000).toFixed(1)}s`;
       sessionTurns += 1;
       sessionTokens += message.tokens;
@@ -1274,6 +1187,12 @@ function autoGrow(): void {
   promptEl.style.height = 'auto';
   promptEl.style.height = `${Math.min(promptEl.scrollHeight, 160)}px`;
 }
+
+const cacheRow = mountCacheRow(
+  document.querySelector<HTMLElement>('#cache-row-root')!,
+  diagnosticsText,
+  () => void updateModelOptions(),
+);
 
 const chat = mountChat(document.querySelector<HTMLElement>('#chat')!, {
   onSuggestion: (text) => {
@@ -1549,6 +1468,6 @@ if (isPlayground) {
     preferredDevice = device;
     showGate();
   });
-  void updateCacheInfo();
+  cacheRow.refresh();
   void updateModelOptions();
 }
