@@ -235,10 +235,49 @@ const MAX_CONTEXT_MESSAGES = 10;
 
 // Fixed prompt set for the benchmark: same prompts on every device keeps
 // tok/s numbers comparable. Greedy decoding, fixed output length.
-const BENCH_PROMPTS = [
-  'Explain what a language model is in two sentences.',
-  'List three uses for a small on-device AI model.',
-  'Rewrite shorter: The model runs entirely inside your browser, so nothing you type is sent to a server.',
+interface BenchTask {
+  prompt: string;
+  check: (text: string, tokens: number) => number;
+}
+
+/** Grounded check: did an extraction prompt produce valid JSON with the fields? */
+function jsonCheck(text: string): number {
+  const match = text.match(/\{[\s\S]*\}/);
+  if (!match) return 15;
+  try {
+    const value = JSON.parse(match[0]) as Record<string, unknown>;
+    let score = 40;
+    if (/ada/i.test(String(value.name ?? ''))) score += 20;
+    if (String(value.year ?? value.date ?? '').includes('1833')) score += 20;
+    score += 20;
+    return Math.min(100, score);
+  } catch {
+    return 20;
+  }
+}
+
+/** Grounded check: how much of the source's key content did the summary keep? */
+function overlapCheck(text: string, tokens: number, keywords: string[]): number {
+  const lower = text.toLowerCase();
+  const hits = keywords.filter((word) => lower.includes(word)).length;
+  const coverage = Math.round((hits / keywords.length) * 60);
+  return Math.min(100, coverage + (tokens >= 8 ? 40 : Math.round((tokens / 8) * 40)));
+}
+
+const BENCH_PROMPTS: BenchTask[] = [
+  {
+    prompt: 'Extract the name and year as JSON from: "Ada Lovelace worked with Charles Babbage in 1833." Respond with JSON only.',
+    check: jsonCheck,
+  },
+  {
+    prompt: 'Summarize in one sentence: "The city council approved the budget on Tuesday. It adds two bus lines and restores library funding. Construction starts in spring."',
+    check: (text, tokens) =>
+      overlapCheck(text, tokens, ['council', 'budget', 'bus', 'library', 'construction', 'spring']),
+  },
+  {
+    prompt: 'Rewrite politely: "send me the report now".',
+    check: scoreAnswer,
+  },
 ];
 const BENCH_MAX_NEW_TOKENS = 32;
 
@@ -633,7 +672,7 @@ function runBenchmarkStep(): void {
   if (!benchmark || !worker) return;
   worker.postMessage({
     type: 'generate',
-    messages: [{ role: 'user', content: BENCH_PROMPTS[benchmark.index] }],
+    messages: [{ role: 'user', content: BENCH_PROMPTS[benchmark.index].prompt }],
     maxNewTokens: BENCH_MAX_NEW_TOKENS,
     deterministic: true,
   });
@@ -840,8 +879,8 @@ function handleWorkerMessage(message: any): void {
         benchmark.tokens += message.tokens;
         benchmark.ms += message.ms;
         benchmark.details.push({
-          prompt: BENCH_PROMPTS[benchmark.index],
-          score: scoreAnswer(benchmark.text, message.tokens),
+          prompt: BENCH_PROMPTS[benchmark.index].prompt,
+          score: BENCH_PROMPTS[benchmark.index].check(benchmark.text, message.tokens),
         });
         benchmark.text = '';
         benchmark.index += 1;
