@@ -985,6 +985,11 @@ function finishBenchmark(): void {
   benchmarkBtn.disabled = false;
   statsEl.textContent = `Benchmark: ${tokPerSec.toFixed(1)} tok/s · ${seconds.toFixed(1)}s · saved on this device`;
   updateBench();
+  if (modelDetailId !== null && modelDetailId === modelId) {
+    renderHistory(modelDetailId);
+    renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, modelDetailId);
+    void updateDetailCache(modelDetailId);
+  }
 }
 
 function startBenchmark(): void {
@@ -1092,9 +1097,6 @@ function renderModelDetail(id: string): void {
   document.querySelector<HTMLElement>('#detail-license')!.textContent = model.license;
   document.querySelector<HTMLElement>('#detail-bench')!.textContent = benchText(model.id);
   detailRun.href = withTheme(`/playground?model=${encodeURIComponent(model.id)}`);
-  document.querySelector<HTMLAnchorElement>('#detail-bench-btn')!.href = withTheme(
-    `/playground?model=${encodeURIComponent(model.id)}&benchmark=1`,
-  );
   renderHistory(model.id);
   renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, model.id);
   const historyNote = document.querySelector<HTMLElement>('#history-note')!;
@@ -1524,6 +1526,22 @@ loadBtn.addEventListener('click', () => {
 
 retryBtn.addEventListener('click', () => {
   startWorker();
+});
+
+// Run the benchmark from a model page without leaving it: reveal the
+// playground below the details, then let the consent gate come first.
+document.querySelector<HTMLButtonElement>('#detail-bench-inline')!.addEventListener('click', () => {
+  if (modelDetailId === null) return;
+  currentModel = modelDetailId;
+  modelSelect.value = currentModel;
+  benchmarkRequested = true;
+  playgroundEl.hidden = false;
+  updateMeta();
+  void pickDevice().then((device) => {
+    preferredDevice = device;
+    showGate();
+    playgroundEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 });
 
 saveNoteBtn.addEventListener('click', saveNote);

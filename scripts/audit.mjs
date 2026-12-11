@@ -1,0 +1,63 @@
+// Accessibility audit with axe-core in a real browser.
+//
+// Usage:
+//   1. npm run preview            (serve the production build)
+//   2. npm run audit              (or BASE_URL=... CHROME_PATH=... npm run audit)
+//
+// Exits non-zero when any violation is found, so it can gate a release.
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { chromium } from 'playwright-core';
+
+const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+const baseUrl = process.env.BASE_URL ?? 'http://127.0.0.1:4173';
+const chromeCandidates = [
+  process.env.CHROME_PATH,
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/usr/bin/google-chrome',
+  `${process.env.HOME}/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome`,
+].filter(Boolean);
+const executablePath = chromeCandidates.find((candidate) => existsSync(candidate));
+if (!executablePath) {
+  console.error('No Chrome/Chromium found. Set CHROME_PATH to a browser executable.');
+  process.exit(2);
+}
+
+const targets = [
+  ['/', 'dark'],
+  ['/', 'light'],
+  ['/playground', 'dark'],
+  ['/playground', 'light'],
+  ['/models/HuggingFaceTB/SmolLM2-135M-Instruct', 'dark'],
+  ['/about', 'dark'],
+  ['/cookbook', 'dark'],
+  ['/changelog', 'dark'],
+];
+const runTags = { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'best-practice'] } };
+
+const browser = await chromium.launch({ executablePath, headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await context.newPage();
+
+let total = 0;
+for (const [route, theme] of targets) {
+  await page.goto(`${baseUrl}${route}?theme=${theme}`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  await page.addScriptTag({ path: axePath });
+  const violations = await page.evaluate(async (tags) => {
+    const result = await window.axe.run(document, tags);
+    return result.violations.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      count: violation.nodes.length,
+      targets: violation.nodes.slice(0, 2).map((node) => node.target.join(' ')),
+    }));
+  }, runTags);
+  total += violations.length;
+  console.log(`${route} [${theme}]: ${violations.length === 0 ? 'clean' : JSON.stringify(violations)}`);
+}
+
+console.log('TOTAL VIOLATION TYPES:', total);
+await browser.close();
+process.exitCode = total > 0 ? 1 : 0;

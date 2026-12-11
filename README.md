@@ -47,6 +47,18 @@ npm run preview  # serve the production build
 
 Requires Node 20+.
 
+## Auditing
+
+Accessibility is checked with axe-core in a real browser:
+
+```sh
+npm run preview   # one terminal
+npm run audit     # another
+```
+
+It audits every route in both themes and exits non-zero on violations.
+Set `BASE_URL` or `CHROME_PATH` to point at another server or browser.
+
 ## Deploy
 
 Hosted on Cloudflare Pages, at `tinymodel.stream`.

@@ -8,9 +8,12 @@
     "build": "tsc && vite build && node scripts/postbuild.mjs",
     "preview": "vite preview",
     "deploy": "bash scripts/deploy.sh",
-    "domain": "bash scripts/connect-domain.sh"
+    "domain": "bash scripts/connect-domain.sh",
+    "audit": "node scripts/audit.mjs"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "wrangler": "^4.172.1"
