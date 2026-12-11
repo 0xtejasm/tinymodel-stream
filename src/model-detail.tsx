@@ -9,6 +9,7 @@ export interface ModelDetailApi {
   noteFor: (modelId: string) => string;
   persistNote: (modelId: string, value: string) => void;
   ratingFor: (modelId: string) => 'up' | 'down' | null;
+  scoreFor: (modelId: string) => { score: number; tokPerSec: number; at: number } | null;
   cachedModelState: (modelId: string) => Promise<{ runtime: boolean; weights: boolean }>;
   relativeTime: (at: number) => string;
   requestBenchmark: (modelId: string) => void;
@@ -67,6 +68,7 @@ export function ModelDetail(props: { modelId: string; api: ModelDetailApi }) {
     MODELS.find((entry) => entry.id !== props.modelId)?.id ?? '',
   );
   const [benchSummary, setBenchSummary] = createSignal('');
+  const [scoreEntry, setScoreEntry] = createSignal(props.api.scoreFor(props.modelId));
   const [copyState, setCopyState] = createSignal('Copy result');
   const [promptsState, setPromptsState] = createSignal('Copy all');
 
@@ -124,6 +126,7 @@ const samples = createMemo(() =>
     });
     const onDone = (): void => {
       refresh();
+      setScoreEntry(props.api.scoreFor(props.modelId));
       setBenchSummary(props.api.lastBenchSummary());
     };
     window.addEventListener('tinymodel:benchmark-done', onDone);
@@ -175,6 +178,14 @@ const samples = createMemo(() =>
         <div><dt>Parameters</dt><dd id="detail-params">{current.params}</dd></div>
         <div><dt>License</dt><dd id="detail-license">{current.license}</dd></div>
         <div><dt>Your device</dt><dd id="detail-bench">{best() === null ? 'not measured yet' : `${best()!.toFixed(1)} tok/s best`}</dd></div>
+        <div>
+          <dt>Benchmark score</dt>
+          <dd id="detail-score">
+            {scoreEntry()
+              ? `${scoreEntry()!.score}/100 · ${scoreEntry()!.tokPerSec.toFixed(1)} tok/s · ${props.api.relativeTime(scoreEntry()!.at)}`
+              : 'not scored yet'}
+          </dd>
+        </div>
       </dl>
       <div class="detail-examples">
         <div class="detail-examples-head">

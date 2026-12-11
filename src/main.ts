@@ -110,6 +110,7 @@ function applyRoute(): void {
       noteFor,
       persistNote,
       ratingFor,
+      scoreFor,
       cachedModelState,
       relativeTime,
       lastBenchSummary: () => lastBenchSummary,
@@ -241,7 +242,7 @@ const BENCH_PROMPTS = [
 ];
 const BENCH_MAX_NEW_TOKENS = 32;
 
-let benchmark: { index: number; tokens: number; ms: number } | null = null;
+let benchmark: { index: number; tokens: number; ms: number; text: string; scores: number[] } | null = null;
 let lastBenchSummary = '';
 let currentExamples: string[] = [];
 let sessionTurns = 0;
@@ -303,6 +304,54 @@ function readBenchmarks(): BenchmarkEntry[] {
   } catch {
     return [];
   }
+}
+
+const SCORES_KEY = 'tinymodel.scores';
+
+interface ScoreEntry {
+  score: number;
+  tokPerSec: number;
+  at: number;
+}
+
+function readScores(): Record<string, ScoreEntry> {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(SCORES_KEY) ?? '{}');
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, ScoreEntry>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function recordScore(modelId: string, score: number, tokPerSec: number): void {
+  const scores = readScores();
+  scores[modelId] = { score, tokPerSec, at: Date.now() };
+  localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
+}
+
+function scoreFor(modelId: string): ScoreEntry | null {
+  return readScores()[modelId] ?? null;
+}
+
+/** Deterministic 0-100 heuristic for an answer to a fixed benchmark prompt. */
+function scoreAnswer(text: string, tokens: number): number {
+  const trimmed = text.trim();
+  if (trimmed === '' || tokens === 0) return 0;
+  let score = 0;
+  score += tokens >= 8 ? 40 : Math.round((tokens / 8) * 40);
+  if (/[.!?]$/.test(trimmed)) score += 30;
+  const words = trimmed.toLowerCase().split(/\s+/);
+  const seen = new Map<string, number>();
+  let worstRepeat = 0;
+  for (let index = 0; index + 3 < words.length; index += 1) {
+    const gram = words.slice(index, index + 4).join(' ');
+    const count = (seen.get(gram) ?? 0) + 1;
+    seen.set(gram, count);
+    worstRepeat = Math.max(worstRepeat, count);
+  }
+  if (worstRepeat <= 1) score += 30;
+  else if (worstRepeat === 2) score += 15;
+  return score;
 }
 
 function recordBenchmark(
@@ -581,8 +630,13 @@ function finishBenchmark(): void {
   const modelId = loadedModel ?? currentModel;
   const device = loadedDevice ?? preferredDevice;
   recordBenchmark(modelId, tokPerSec, benchmark.tokens, device, 'benchmark');
+  const score = Math.round(
+    benchmark.scores.reduce((total, value) => total + value, 0) /
+      Math.max(1, benchmark.scores.length),
+  );
+  recordScore(modelId, score, tokPerSec);
   const modelName = MODELS.find((entry) => entry.id === modelId)?.name ?? modelId;
-  lastBenchSummary = `tinymodel.stream benchmark · ${modelName} · ${device.toUpperCase()} · ${tokPerSec.toFixed(1)} tok/s · ${benchmark.tokens} tokens · https://tinymodel.stream/models/${modelId}`;
+  lastBenchSummary = `tinymodel.stream benchmark · ${modelName} · ${device.toUpperCase()} · ${tokPerSec.toFixed(1)} tok/s · score ${score}/100 · ${benchmark.tokens} tokens · https://tinymodel.stream/models/${modelId}`;
   benchResult.hidden = false;
   benchResultText.textContent = lastBenchSummary;
   copyBenchBtn.textContent = 'Copy result';
@@ -597,7 +651,7 @@ function finishBenchmark(): void {
 
 function startBenchmark(): void {
   if (!ready || busy || benchmark) return;
-  benchmark = { index: 0, tokens: 0, ms: 0 };
+  benchmark = { index: 0, tokens: 0, ms: 0, text: '', scores: [] };
   busy = true;
   setComposerEnabled(false);
   chatTop.setBenchmarkEnabled(false);
@@ -755,13 +809,19 @@ function handleWorkerMessage(message: any): void {
       chat.addSystem(`Model ready on ${message.device === 'webgpu' ? 'WebGPU' : 'CPU'}. Nothing you type leaves this tab.`);
       break;
     case 'token':
-      assistantText += message.text;
-      chat.pushToken(message.text);
+      if (benchmark) {
+        benchmark.text += message.text;
+      } else {
+        assistantText += message.text;
+        chat.pushToken(message.text);
+      }
       break;
     case 'done':
       if (benchmark) {
         benchmark.tokens += message.tokens;
         benchmark.ms += message.ms;
+        benchmark.scores.push(scoreAnswer(benchmark.text, message.tokens));
+        benchmark.text = '';
         benchmark.index += 1;
         if (benchmark.index < BENCH_PROMPTS.length) {
           const sofar = benchmark.tokens / (benchmark.ms / 1000);
