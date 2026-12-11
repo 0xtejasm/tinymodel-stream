@@ -93,6 +93,23 @@ if (modelGrid) {
     desc.className = 'catalog-desc';
     desc.textContent = model.note;
 
+    const specs = document.createElement('div');
+    specs.className = 'catalog-specs';
+    for (const [label, value] of [
+      ['Good at', model.goodAt],
+      ['Not for', model.notFor],
+    ]) {
+      const row = document.createElement('p');
+      row.className = 'catalog-spec';
+      const tag = document.createElement('span');
+      tag.className = 'spec-label';
+      tag.textContent = label;
+      const text = document.createElement('span');
+      text.textContent = value;
+      row.append(tag, text);
+      specs.append(row);
+    }
+
     const foot = document.createElement('div');
     foot.className = 'catalog-foot';
     const meta = document.createElement('span');
@@ -102,7 +119,7 @@ if (modelGrid) {
     arrow.textContent = '→';
     foot.append(meta, arrow);
 
-    card.append(top, desc, foot);
+    card.append(top, desc, specs, foot);
     modelGrid.append(card);
   }
 }

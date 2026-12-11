@@ -176,6 +176,50 @@
         </div>
       </section>
 
+      <section class="limits" id="limits">
+        <div class="section-head reveal">
+          <span class="section-index">03</span>
+          <div>
+            <h2>What tiny models can't do</h2>
+            <p>Honesty is part of the product. These are 135M–500M parameter models, not frontier systems.</p>
+          </div>
+        </div>
+        <div class="limits-grid">
+          <article class="limit reveal">
+            <span class="limit-mark" aria-hidden="true">×</span>
+            <div>
+              <h3>They invent facts</h3>
+              <p>Small models confidently make up names, numbers and citations. Treat every answer as a draft, and check anything that matters.</p>
+            </div>
+          </article>
+          <article class="limit reveal">
+            <span class="limit-mark" aria-hidden="true">×</span>
+            <div>
+              <h3>Weak at math and long documents</h3>
+              <p>Arithmetic and multi-step reasoning degrade quickly, and their context windows are small. Feed them a page, not a book.</p>
+            </div>
+          </article>
+          <article class="limit reveal">
+            <span class="limit-mark" aria-hidden="true">×</span>
+            <div>
+              <h3>They don't know recent events</h3>
+              <p>They only know what was in their training data. Ask for a summary of text you paste in, not for today's news.</p>
+            </div>
+          </article>
+          <article class="limit reveal">
+            <span class="limit-mark" aria-hidden="true">×</span>
+            <div>
+              <h3>They are not a search engine</h3>
+              <p>They transform what you give them. The useful pattern is: paste the source, ask for the transformation, verify the output.</p>
+            </div>
+          </article>
+        </div>
+        <p class="limits-note reveal">
+          Speed reference: about 3–4 tokens per second on a CPU-only test machine (no GPU) for the 135M model.
+          Devices with WebGPU are far faster - the playground reports your own tok/s after every reply.
+        </p>
+      </section>
+
       <footer class="foot">
         <span>tinymodel.stream</span>
         <span class="foot-dot">·</span>
