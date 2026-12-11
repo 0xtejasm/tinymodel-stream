@@ -59,6 +59,9 @@ const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
 const retryRow = document.querySelector<HTMLDivElement>('#retry-row')!;
 const retryBtn = document.querySelector<HTMLButtonElement>('#retry')!;
+const noteInputEl = document.querySelector<HTMLInputElement>('#model-note')!;
+const saveNoteBtn = document.querySelector<HTMLButtonElement>('#save-note')!;
+const usageEl = document.querySelector<HTMLSpanElement>('#usage')!;
 const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
 const cacheBreakdownEl = document.querySelector<HTMLSpanElement>('#cache-breakdown')!;
 const clearCacheBtn = document.querySelector<HTMLButtonElement>('#clear-cache')!;
@@ -187,6 +190,8 @@ const BENCH_MAX_NEW_TOKENS = 32;
 let benchmark: { index: number; tokens: number; ms: number } | null = null;
 let lastBenchSummary = '';
 let currentExamples: string[] = [];
+let sessionTurns = 0;
+let sessionTokens = 0;
 
 if (!MODELS.some((model) => model.id === currentModel)) currentModel = DEFAULT_MODEL;
 
@@ -280,6 +285,7 @@ function updateMeta(): void {
     ? `${model.params} params · ${model.approxSize} · ${model.license} · ${model.note}`
     : '';
   chatModel.textContent = model ? model.name : '-';
+  noteInputEl.value = noteFor(currentModel);
   updateBench();
 }
 
@@ -333,6 +339,39 @@ function benchText(modelId: string): string {
 function updateBench(): void {
   benchEl.textContent = `Your device: ${benchText(currentModel)}.`;
   renderSparkline(benchSparkEl, currentModel);
+}
+
+/* ---------- benchmark notes (kept on this device) ---------- */
+
+const NOTES_KEY = 'tinymodel.notes';
+
+function readNotes(): Record<string, string> {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(NOTES_KEY) ?? '{}');
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function noteFor(modelId: string): string {
+  return readNotes()[modelId] ?? '';
+}
+
+function saveNote(): void {
+  const notes = readNotes();
+  const value = noteInputEl.value.trim();
+  if (value) notes[currentModel] = value;
+  else delete notes[currentModel];
+  localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  saveNoteBtn.textContent = 'Saved';
+  window.setTimeout(() => {
+    saveNoteBtn.textContent = 'Save note';
+  }, 1500);
+}
+
+function updateUsage(): void {
+  usageEl.textContent = `session: ${sessionTurns} turns · ${sessionTokens} tok`;
 }
 
 /* ---------- local cache readout ---------- */
@@ -633,6 +672,10 @@ function renderModelDetail(id: string): void {
   );
   renderHistory(model.id);
   renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, model.id);
+  const historyNote = document.querySelector<HTMLElement>('#history-note')!;
+  const note = noteFor(model.id);
+  historyNote.hidden = note === '';
+  historyNote.textContent = note ? `Note: ${note}` : '';
   void updateDetailCache(model.id);
 
   const detailPrompts = document.querySelector<HTMLElement>('#detail-prompts')!;
@@ -790,6 +833,9 @@ function handleWorkerMessage(message: any): void {
       updateBench();
       void updateCacheInfo();
       statsEl.textContent = `${message.tokens} tokens · ${message.tokensPerSec.toFixed(1)} tok/s · ${(message.ms / 1000).toFixed(1)}s`;
+      sessionTurns += 1;
+      sessionTokens += message.tokens;
+      updateUsage();
       assistantEl = null;
       assistantText = '';
       promptEl.focus();
@@ -985,6 +1031,15 @@ loadBtn.addEventListener('click', () => {
 
 retryBtn.addEventListener('click', () => {
   startWorker();
+});
+
+saveNoteBtn.addEventListener('click', saveNote);
+
+noteInputEl.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    saveNote();
+  }
 });
 
 document.querySelectorAll<HTMLButtonElement>('.suggestion').forEach((chip) => {

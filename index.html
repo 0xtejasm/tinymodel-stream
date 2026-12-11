@@ -108,6 +108,17 @@
           <div class="retry-row" id="retry-row" hidden>
             <button id="retry" class="btn ghost" type="button">Retry loading</button>
           </div>
+          <div class="note-row">
+            <input
+              id="model-note"
+              class="note-input"
+              type="text"
+              maxlength="120"
+              placeholder="Note for this model's runs (kept on this device)"
+              aria-label="Benchmark note"
+            />
+            <button id="save-note" class="text-btn" type="button">Save note</button>
+          </div>
           <div class="load-gate" id="load-gate" hidden>
             <button id="load" class="btn primary" type="button">Download &amp; run model</button>
             <p class="muted small" id="gate-note">
@@ -122,6 +133,7 @@
             <span class="mono-label">Chat</span>
             <div class="chat-top-actions">
               <span class="mono-label" id="chat-model">-</span>
+              <span class="mono-label" id="usage">session: 0 turns · 0 tok</span>
               <button id="benchmark" class="text-btn" type="button" disabled>Benchmark</button>
               <button id="clear" class="text-btn" type="button" disabled>Clear</button>
             </div>
@@ -266,6 +278,7 @@
           </div>
           <p class="muted small" id="history-empty">No measurements yet on this device.</p>
           <ul class="history-list" id="history-list"></ul>
+          <p class="history-note" id="history-note" hidden></p>
           <div class="sparkline" id="history-spark" hidden></div>
         </div>
       </section>
