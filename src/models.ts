@@ -96,6 +96,21 @@ export const MODELS: ModelInfo[] = [
       'Turn this into a regex: dates like 2026-12-11.',
     ],
   },
+  {
+    id: 'Xenova/Qwen1.5-0.5B-Chat',
+    name: 'Qwen1.5 0.5B Chat',
+    params: '0.5B',
+    license: 'Apache-2.0',
+    approxSize: '~494 MB',
+    note: 'Older chat-tuned Qwen; light and quick on CPU.',
+    goodAt: 'Short chat, rewrites, simple extraction.',
+    notFor: 'Facts, math, long context.',
+    examples: [
+      'Rewrite this politely: send me the file.',
+      'List two uses for an on-device model.',
+      'Summarize in one line: The train was delayed by an hour.',
+    ],
+  },
 ];
 
 /** Measured grounded scores (CPU-only test machine, one run each). */
