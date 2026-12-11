@@ -377,6 +377,7 @@ let lastBenchSummary = '';
 let currentExamples: string[] = [];
 let sessionTurns = 0;
 let sessionTokens = 0;
+let evalFilter: 'all' | 'up' | 'down' = 'all';
 
 if (!MODELS.some((model) => model.id === currentModel)) currentModel = DEFAULT_MODEL;
 
@@ -839,11 +840,15 @@ async function renderCatalogStats(): Promise<void> {
     if ((await cachedModelState(model.id)).weights) cached += 1;
   }
   const rated = MODELS.filter((model) => ratingFor(model.id) !== null).length;
+  const evals = readEvals();
+  const upEvals = evals.filter((entry) => entry.vote === 'up').length;
+  const downEvals = evals.length - upEvals;
   const speeds = readBenchmarks().map((entry) => entry.tokPerSec);
   const best = speeds.length > 0 ? Math.max(...speeds) : null;
   const parts = [`${MODELS.length} models`];
   if (cached > 0) parts.push(`${cached} cached`);
   if (rated > 0) parts.push(`${rated} rated`);
+  if (evals.length > 0) parts.push(`evals ${upEvals} up/${downEvals} down`);
   if (best !== null) parts.push(`best ${best.toFixed(1)} tok/s`);
   el.hidden = parts.length === 1;
   el.textContent = parts.join(' · ');
@@ -1297,7 +1302,7 @@ function renderSparkline(target: HTMLElement, modelId: string): void {  const en
 function renderEvals(modelId: string): void {
   const list = document.querySelector<HTMLUListElement>('#eval-list')!;
   const entries = readEvals()
-    .filter((entry) => entry.model === modelId)
+    .filter((entry) => entry.model === modelId && (evalFilter === 'all' || entry.vote === evalFilter))
     .sort((a, b) => b.at - a.at)
     .slice(0, 5);
   list.replaceChildren();
@@ -1766,6 +1771,21 @@ clearHistoryBtn.addEventListener('click', () => {
   updateBench();
 });
 
+const evalFilterButtons = { all: '#eval-all', up: '#eval-up', down: '#eval-down' } as const;
+for (const filter of ['all', 'up', 'down'] as const) {
+  document
+    .querySelector<HTMLButtonElement>(evalFilterButtons[filter])!
+    .addEventListener('click', () => {
+      evalFilter = filter;
+      for (const key of ['all', 'up', 'down'] as const) {
+        document
+          .querySelector<HTMLButtonElement>(evalFilterButtons[key])!
+          .setAttribute('aria-pressed', String(key === filter));
+      }
+      if (modelDetailId !== null) renderEvals(modelDetailId);
+    });
+}
+
 copyPromptsBtn.addEventListener('click', () => {
   void (async () => {
     try {
@@ -1869,8 +1889,7 @@ noteInputEl.addEventListener('keydown', (event) => {
   }
 });
 
-detailSaveNoteBtn.addEventListener('click', () => {
-  if (modelDetailId === null) return;
+detailSaveNoteBtn.addEventListener('click', () => {  if (modelDetailId === null) return;
   persistNote(modelDetailId, detailNoteInput.value);
   flashSaved(detailSaveNoteBtn);
   renderModelDetail(modelDetailId);
