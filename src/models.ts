@@ -134,6 +134,7 @@ export const REFERENCE_SCORES: [string, string][] = [
   ['Qwen3 0.6B', '45'],
   ['Qwen2.5 Coder 0.5B', '90'],
   ['Qwen1.5 0.5B Chat', '90'],
+  ['TinyLlama 1.1B Chat', '62'],
 ];
 
 export const DEFAULT_MODEL = MODELS[1].id;
