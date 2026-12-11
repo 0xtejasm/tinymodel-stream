@@ -148,7 +148,7 @@ function Catalog(props: { api: LandingApi }) {
         {stats()}
       </p>
       <div class="table-wrap">
-        <table class="compare-table">
+        <table class="compare-table catalog-compare">
           <caption class="mono-label">Compare</caption>
           <thead>
             <tr>

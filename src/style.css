@@ -1827,6 +1827,20 @@ textarea::placeholder {
   color: var(--muted);
 }
 
+/* Phones: keep only Model + Download instead of a scrolling 6-column table. */
+@media (max-width: 560px) {
+  .catalog-compare {
+    min-width: 0;
+  }
+
+  .catalog-compare tr > *:nth-child(2),
+  .catalog-compare tr > *:nth-child(4),
+  .catalog-compare tr > *:nth-child(5),
+  .catalog-compare tr > *:nth-child(6) {
+    display: none;
+  }
+}
+
 /* ---------- changelog ---------- */
 
 .changelog {
