@@ -72,6 +72,7 @@ const insertExampleBtn = document.querySelector<HTMLButtonElement>('#insert-exam
 const resetPromptBtn = document.querySelector<HTMLButtonElement>('#reset-prompt')!;
 const detailNoteInput = document.querySelector<HTMLInputElement>('#detail-note-input')!;
 const detailSaveNoteBtn = document.querySelector<HTMLButtonElement>('#detail-save-note')!;
+const detailResetNoteBtn = document.querySelector<HTMLButtonElement>('#detail-reset-note')!;
 const rateUpBtn = document.querySelector<HTMLButtonElement>('#rate-up')!;
 const rateDownBtn = document.querySelector<HTMLButtonElement>('#rate-down')!;
 const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
@@ -683,6 +684,25 @@ function readRecipeFavorites(): string[] {
 }
 
 const recipeFavorites = new Set<string>(readRecipeFavorites());
+
+/** Latest commit subject on the landing page, from the build-time changelog. */
+async function renderLatestUpdate(): Promise<void> {
+  const el = document.querySelector<HTMLParagraphElement>('#latest-update')!;
+  try {
+    const response = await fetch('/changelog.json');
+    if (!response.ok) throw new Error(String(response.status));
+    const commits = (await response.json()) as { hash: string; subject: string }[];
+    if (commits.length === 0) return;
+    el.replaceChildren(`Latest: ${commits[0].subject} `);
+    const link = document.createElement('a');
+    link.href = '/changelog';
+    link.textContent = 'changelog →';
+    el.append(link);
+    el.hidden = false;
+  } catch {
+    // Generated at build time; the line stays hidden when unavailable.
+  }
+}
 
 /* ---------- local cache readout ---------- */
 
@@ -1441,6 +1461,17 @@ detailSaveNoteBtn.addEventListener('click', () => {
   renderModelDetail(modelDetailId);
 });
 
+detailResetNoteBtn.addEventListener('click', () => {
+  if (modelDetailId === null) return;
+  persistNote(modelDetailId, '');
+  detailNoteInput.value = '';
+  renderModelDetail(modelDetailId);
+  detailResetNoteBtn.textContent = 'Cleared';
+  window.setTimeout(() => {
+    detailResetNoteBtn.textContent = 'Reset';
+  }, 1500);
+});
+
 detailNoteInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
     event.preventDefault();
@@ -1558,6 +1589,7 @@ void updateCatalogCache();
 renderActivity();
 void renderRecipes();
 void renderCatalogStats();
+void renderLatestUpdate();
 
 if (isPlayground) {
   if (requestedPrompt) {

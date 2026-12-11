@@ -482,6 +482,19 @@ body::before {
   color: var(--faint);
 }
 
+.latest-update {
+  margin: 0.2rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--faint);
+  letter-spacing: 0.02em;
+}
+
+.latest-update a {
+  color: var(--muted);
+  text-underline-offset: 3px;
+}
+
 /* ---------- sections ---------- */
 
 .playground,
