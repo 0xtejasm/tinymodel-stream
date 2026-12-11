@@ -1836,7 +1836,8 @@ textarea::placeholder {
   .catalog-compare tr > *:nth-child(2),
   .catalog-compare tr > *:nth-child(4),
   .catalog-compare tr > *:nth-child(5),
-  .catalog-compare tr > *:nth-child(6) {
+  .catalog-compare tr > *:nth-child(6),
+  .catalog-compare tr > *:nth-child(7) {
     display: none;
   }
 }

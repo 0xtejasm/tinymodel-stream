@@ -570,6 +570,7 @@ async function diagnosticsText(): Promise<string> {
     `cache: shell ${megabytes(shell)} · runtime ${megabytes(runtime)} · weights ${megabytes(weights)}`,
     `note: ${noteFor(currentModel) || 'none'}`,
     `rating: ${ratingFor(currentModel) ?? 'none'}`,
+    `score: ${scoreFor(currentModel)?.score ?? 'none'}`,
     last
       ? `last sample: ${last.tokPerSec.toFixed(1)} tok/s · ${last.tokens ?? '?'} tok · ${last.device.toUpperCase()} · ${last.kind ?? 'chat'} · ${new Date(last.at).toISOString()}`
       : 'last sample: none',
@@ -912,6 +913,7 @@ mountCatalog(document.querySelector<HTMLElement>('#models')!, {
   readBenchmarks,
   readEvals,
   ratingFor,
+  scoreFor,
   cachedModelState,
   relativeTime,
 });

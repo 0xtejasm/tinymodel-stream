@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, onMount } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import { MODELS, type ModelInfo } from './models';
 import type { BenchmarkEntry, EvalEntry } from './types';
@@ -12,6 +12,7 @@ export interface LandingApi {
   readBenchmarks: () => BenchmarkEntry[];
   readEvals: () => EvalEntry[];
   ratingFor: (modelId: string) => 'up' | 'down' | null;
+  scoreFor: (modelId: string) => { score: number; tokPerSec: number; at: number } | null;
   cachedModelState: (modelId: string) => Promise<{ runtime: boolean; weights: boolean }>;
   relativeTime: (at: number) => string;
 }
@@ -131,6 +132,9 @@ function Catalog(props: { api: LandingApi }) {
               <p class="catalog-used">
                 Last used: {latestUse().get(model.id) ? props.api.relativeTime(latestUse().get(model.id)!.at) : 'never'}
               </p>
+              <Show when={props.api.scoreFor(model.id)}>
+                {(entry) => <p class="catalog-used catalog-score">Score: {entry().score}/100</p>}
+              </Show>
               <div class="catalog-foot">
                 <span>
                   {model.params} · {model.license}
@@ -158,6 +162,7 @@ function Catalog(props: { api: LandingApi }) {
               <th scope="col">License</th>
               <th scope="col">Good at</th>
               <th scope="col">Not for</th>
+              <th scope="col">Score</th>
             </tr>
           </thead>
           <tbody id="compare-body">
@@ -172,6 +177,7 @@ function Catalog(props: { api: LandingApi }) {
                   <td>{model.license}</td>
                   <td>{model.goodAt}</td>
                   <td>{model.notFor}</td>
+                  <td>{props.api.scoreFor(model.id)?.score ?? '-'}</td>
                 </tr>
               )}
             </For>
