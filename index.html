@@ -95,6 +95,10 @@
           <p class="muted small" id="status" role="status">Preparing…</p>
           <p class="muted small" id="bench">Your device: not measured yet.</p>
           <div class="sparkline" id="bench-spark" hidden></div>
+          <div class="cache-row">
+            <span class="muted small" id="cache-info">Local cache: checking…</span>
+            <button id="clear-cache" class="text-btn" type="button" disabled>Clear cached models</button>
+          </div>
           <div class="load-gate" id="load-gate" hidden>
             <button id="load" class="btn primary" type="button">Download &amp; run model</button>
             <p class="muted small" id="gate-note">

@@ -57,6 +57,8 @@ const detailEl = document.querySelector<HTMLElement>('#model-detail')!;
 const aboutEl = document.querySelector<HTMLElement>('#about-page')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
+const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
+const clearCacheBtn = document.querySelector<HTMLButtonElement>('#clear-cache')!;
 
 const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
@@ -322,6 +324,58 @@ function updateBench(): void {
   renderSparkline(benchSparkEl, currentModel);
 }
 
+/* ---------- local cache readout ---------- */
+
+const CACHED_HOSTS = ['huggingface.co', 'assets.tinymodel.stream'];
+const CACHE_NAMES = ['tinymodel-v2', 'transformers-cache'];
+
+async function cachedBytes(): Promise<number> {
+  if (!('caches' in window)) return 0;
+  let total = 0;
+  for (const name of CACHE_NAMES) {
+    if (!(await caches.has(name))) continue;
+    const cache = await caches.open(name);
+    for (const key of await cache.keys()) {
+      const response = await cache.match(key);
+      if (!response) continue;
+      const length = response.headers.get('content-length');
+      total += length ? Number(length) : (await response.blob()).size;
+    }
+  }
+  return total;
+}
+
+async function updateCacheInfo(): Promise<void> {
+  if (!('caches' in window)) {
+    cacheInfoEl.textContent = 'Local cache: unavailable in this browser.';
+    clearCacheBtn.hidden = true;
+    return;
+  }
+  const bytes = await cachedBytes();
+  cacheInfoEl.textContent =
+    bytes > 0
+      ? `Local cache: ${(bytes / 1048576).toFixed(1)} MB stored on this device`
+      : 'Local cache: empty';
+  clearCacheBtn.disabled = bytes === 0;
+}
+
+clearCacheBtn.addEventListener('click', () => {
+  void (async () => {
+    for (const name of CACHE_NAMES) {
+      if (!(await caches.has(name))) continue;
+      const cache = await caches.open(name);
+      for (const key of await cache.keys()) {
+        if (CACHED_HOSTS.includes(new URL(key.url).hostname)) await cache.delete(key);
+      }
+    }
+    await updateCacheInfo();
+    clearCacheBtn.textContent = 'Cleared';
+    window.setTimeout(() => {
+      clearCacheBtn.textContent = 'Clear cached models';
+    }, 1500);
+  })();
+});
+
 /* ---------- benchmark run ---------- */
 
 function runBenchmarkStep(): void {
@@ -575,6 +629,7 @@ function handleWorkerMessage(message: any): void {
       statusEl.textContent = `Ready in ${(message.loadMs / 1000).toFixed(1)}s · runs entirely on your device.`;
       setComposerEnabled(true);
       benchmarkBtn.disabled = false;
+      void updateCacheInfo();
       if (benchmarkRequested) {
         benchmarkRequested = false;
         startBenchmark();
@@ -922,4 +977,5 @@ if (isPlayground) {
     preferredDevice = device;
     showGate();
   });
+  void updateCacheInfo();
 }
