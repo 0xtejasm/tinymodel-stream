@@ -120,6 +120,14 @@
               <button id="copy-diag" class="text-btn" type="button">Copy diagnostics</button>
               <button id="download-diag" class="text-btn" type="button">Download diagnostics</button>
               <button id="clear-cache" class="text-btn" type="button" disabled>Clear cached models</button>
+              <button
+                id="clear-all"
+                class="text-btn"
+                type="button"
+                title="Removes models, benchmarks, notes, ratings, favorites and the theme. The browser's HTTP cache is cleared separately via site data."
+              >
+                Clear all local data
+              </button>
             </div>
           </div>
           <div class="retry-row" id="retry-row" hidden>
@@ -375,6 +383,22 @@
         <div class="catalog-grid" id="model-grid"></div>
         <p class="muted small" id="catalog-empty" hidden>No rated models yet - rate one in the playground.</p>
         <p class="catalog-stats" id="catalog-stats" hidden></p>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <caption class="mono-label">Compare</caption>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Params</th>
+                <th scope="col">Download</th>
+                <th scope="col">License</th>
+                <th scope="col">Good at</th>
+                <th scope="col">Not for</th>
+              </tr>
+            </thead>
+            <tbody id="compare-body"></tbody>
+          </table>
+        </div>
       </section>
 
       <section class="why" id="why">

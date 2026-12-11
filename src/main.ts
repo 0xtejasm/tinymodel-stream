@@ -84,6 +84,7 @@ const rateDownBtn = document.querySelector<HTMLButtonElement>('#rate-down')!;
 const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
 const cacheBreakdownEl = document.querySelector<HTMLSpanElement>('#cache-breakdown')!;
 const clearCacheBtn = document.querySelector<HTMLButtonElement>('#clear-cache')!;
+const clearAllBtn = document.querySelector<HTMLButtonElement>('#clear-all')!;
 const copyDiagBtn = document.querySelector<HTMLButtonElement>('#copy-diag')!;
 const downloadDiagBtn = document.querySelector<HTMLButtonElement>('#download-diag')!;
 const sortModelsBtn = document.querySelector<HTMLButtonElement>('#sort-models')!;
@@ -363,6 +364,25 @@ function renderCatalog(): void {
 
     card.append(top, desc, specs, used, foot);
     modelGrid.append(card);
+  }
+
+  const compareBody = document.querySelector<HTMLTableSectionElement>('#compare-body')!;
+  compareBody.replaceChildren();
+  for (const model of sorted) {
+    const row = document.createElement('tr');
+    const nameCell = document.createElement('th');
+    nameCell.scope = 'row';
+    const link = document.createElement('a');
+    link.href = `/models/${model.id}`;
+    link.textContent = model.name;
+    nameCell.append(link);
+    row.append(nameCell);
+    for (const value of [model.params, model.approxSize, model.license, model.goodAt, model.notFor]) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    compareBody.append(row);
   }
 }
 
@@ -938,6 +958,31 @@ clearCacheBtn.addEventListener('click', () => {
     window.setTimeout(() => {
       clearCacheBtn.textContent = 'Clear cached models';
     }, 1500);
+  })();
+});
+
+clearAllBtn.addEventListener('click', () => {
+  if (clearAllBtn.dataset.armed !== '1') {
+    clearAllBtn.dataset.armed = '1';
+    clearAllBtn.textContent = 'Confirm clear all?';
+    window.setTimeout(() => {
+      if (clearAllBtn.dataset.armed === '1') {
+        clearAllBtn.dataset.armed = '0';
+        clearAllBtn.textContent = 'Clear all local data';
+      }
+    }, 4000);
+    return;
+  }
+  clearAllBtn.dataset.armed = '0';
+  clearAllBtn.textContent = 'Cleared - reloading…';
+  void (async () => {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('tinymodel.')) localStorage.removeItem(key);
+    }
+    for (const name of CACHE_NAMES) {
+      if (await caches.has(name)) await caches.delete(name);
+    }
+    location.reload();
   })();
 });
 
