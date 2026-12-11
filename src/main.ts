@@ -1,5 +1,5 @@
 import './style.css';
-import { DEFAULT_MODEL, MODELS } from './models';
+import { DEFAULT_MODEL, MODELS, type ModelInfo } from './models';
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -68,6 +68,7 @@ const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
 const cacheBreakdownEl = document.querySelector<HTMLSpanElement>('#cache-breakdown')!;
 const clearCacheBtn = document.querySelector<HTMLButtonElement>('#clear-cache')!;
 const copyDiagBtn = document.querySelector<HTMLButtonElement>('#copy-diag')!;
+const sortModelsBtn = document.querySelector<HTMLButtonElement>('#sort-models')!;
 
 const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
@@ -219,9 +220,29 @@ for (const model of MODELS) {
 modelSelect.value = currentModel;
 
 // Catalog cards on the landing page, generated from the same model list.
-const modelGrid = document.querySelector<HTMLDivElement>('#model-grid');
-if (modelGrid) {
-  for (const model of MODELS) {
+type CatalogSort = 'size' | 'params';
+let catalogSort: CatalogSort = 'size';
+
+function modelSizeMb(model: ModelInfo): number {
+  return parseFloat(model.approxSize.replace(/[^\d.]/g, ''));
+}
+
+function paramCount(params: string): number {
+  const value = parseFloat(params);
+  return params.toUpperCase().endsWith('B') ? value * 1e9 : value * 1e6;
+}
+
+function renderCatalog(): void {
+  const modelGrid = document.querySelector<HTMLDivElement>('#model-grid');
+  if (!modelGrid) return;
+  const sorted = [...MODELS].sort((a, b) =>
+    catalogSort === 'size'
+      ? modelSizeMb(a) - modelSizeMb(b)
+      : paramCount(a.params) - paramCount(b.params),
+  );
+  modelGrid.replaceChildren();
+  modelGrid.dataset.sort = catalogSort;
+  for (const model of sorted) {
     const card = document.createElement('a');
     card.className = 'catalog-card';
     card.href = `/models/${model.id}`;
@@ -384,6 +405,19 @@ function updateUsage(): void {
   usageEl.textContent = `session: ${sessionTurns} turns · ${sessionTokens} tok`;
 }
 
+/** Human-friendly age of a timestamp. */
+function relativeTime(at: number): string {
+  const minutes = Math.round((Date.now() - at) / 60000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  if (days === 1) return 'yesterday';
+  if (days < 7) return `${days} days ago`;
+  return new Date(at).toLocaleDateString();
+}
+
 /** Latest saved sample per model, surfaced on the landing page. */
 function renderActivity(): void {
   const activityEl = document.querySelector<HTMLElement>('#activity')!;
@@ -405,7 +439,7 @@ function renderActivity(): void {
     link.href = `/playground?model=${encodeURIComponent(modelId)}`;
     link.textContent = model?.name ?? modelId;
     const meta = document.createElement('span');
-    meta.textContent = `${entry.tokPerSec.toFixed(1)} tok/s · ${entry.kind ?? 'chat'} · ${entry.device.toUpperCase()} · ${new Date(entry.at).toLocaleDateString()}`;
+    meta.textContent = `${entry.tokPerSec.toFixed(1)} tok/s · ${entry.kind ?? 'chat'} · ${entry.device.toUpperCase()} · ${relativeTime(entry.at)}`;
     item.append(link, meta);
     if (index >= max) item.hidden = true;
     list.append(item);
@@ -1096,6 +1130,13 @@ retryBtn.addEventListener('click', () => {
 
 saveNoteBtn.addEventListener('click', saveNote);
 
+sortModelsBtn.addEventListener('click', () => {
+  catalogSort = catalogSort === 'size' ? 'params' : 'size';
+  sortModelsBtn.textContent = `Sort: ${catalogSort}`;
+  renderCatalog();
+  void updateCatalogCache();
+});
+
 noteInputEl.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
     event.preventDefault();
@@ -1222,6 +1263,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 // Routing runs last: everything above (storage keys, helpers) must be
 // initialised before the first render.
 applyRoute();
+renderCatalog();
 void updateCatalogCache();
 renderActivity();
 

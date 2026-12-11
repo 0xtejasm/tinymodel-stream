@@ -520,6 +520,14 @@ body::before {
   max-width: 40rem;
 }
 
+.section-head-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 .mono-label {
   font-family: var(--mono);
   font-size: 0.7rem;
