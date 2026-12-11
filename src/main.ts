@@ -32,6 +32,8 @@ const loadGate = document.querySelector<HTMLDivElement>('#load-gate')!;
 const loadBtn = document.querySelector<HTMLButtonElement>('#load')!;
 const gateNote = document.querySelector<HTMLParagraphElement>('#gate-note')!;
 const themeBtn = document.querySelector<HTMLButtonElement>('#theme')!;
+const shareBtn = document.querySelector<HTMLButtonElement>('#share')!;
+const shareStatus = document.querySelector<HTMLSpanElement>('#share-status')!;
 
 // The landing page, playground and model pages share one document; the URL
 // decides which one is shown. Unknown paths are served by the SPA fallback.
@@ -107,6 +109,35 @@ themeBtn.addEventListener('click', () => {
 
 lightMedia.addEventListener('change', () => {
   if (!localStorage.getItem(THEME_KEY)) applyTheme(null);
+});
+
+/** Keep a forced theme when linking to other pages. */
+function withTheme(href: string): string {
+  if (!forcedTheme) return href;
+  const url = new URL(href, location.origin);
+  url.searchParams.set('theme', forcedTheme);
+  return url.pathname + url.search;
+}
+
+function shareUrl(): string {
+  const url = new URL(location.href);
+  url.searchParams.set('theme', document.documentElement.dataset.theme ?? 'dark');
+  return url.toString();
+}
+
+shareBtn.addEventListener('click', () => {
+  void (async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl());
+      shareBtn.textContent = '✓';
+      shareStatus.textContent = 'Link copied';
+    } catch {
+      shareStatus.textContent = 'Copy failed';
+    }
+    window.setTimeout(() => {
+      shareBtn.textContent = '⧉';
+    }, 1500);
+  })();
 });
 
 let preferredDevice: Device = 'wasm';
@@ -410,9 +441,10 @@ function renderModelDetail(id: string): void {
   document.querySelector<HTMLElement>('#detail-params')!.textContent = model.params;
   document.querySelector<HTMLElement>('#detail-license')!.textContent = model.license;
   document.querySelector<HTMLElement>('#detail-bench')!.textContent = benchText(model.id);
-  detailRun.href = `/playground?model=${encodeURIComponent(model.id)}`;
-  document.querySelector<HTMLAnchorElement>('#detail-bench-btn')!.href =
-    `/playground?model=${encodeURIComponent(model.id)}&benchmark=1`;
+  detailRun.href = withTheme(`/playground?model=${encodeURIComponent(model.id)}`);
+  document.querySelector<HTMLAnchorElement>('#detail-bench-btn')!.href = withTheme(
+    `/playground?model=${encodeURIComponent(model.id)}&benchmark=1`,
+  );
   renderHistory(model.id);
   renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, model.id);
 
@@ -421,7 +453,9 @@ function renderModelDetail(id: string): void {
   for (const example of model.examples) {
     const link = document.createElement('a');
     link.className = 'suggestion';
-    link.href = `/playground?model=${encodeURIComponent(model.id)}&prompt=${encodeURIComponent(example)}`;
+    link.href = withTheme(
+      `/playground?model=${encodeURIComponent(model.id)}&prompt=${encodeURIComponent(example)}`,
+    );
     link.textContent = example;
     detailPrompts.append(link);
   }
