@@ -384,6 +384,31 @@ function updateUsage(): void {
   usageEl.textContent = `session: ${sessionTurns} turns · ${sessionTokens} tok`;
 }
 
+/** Latest saved sample per model, surfaced on the landing page. */
+function renderActivity(): void {
+  const activityEl = document.querySelector<HTMLElement>('#activity')!;
+  const list = document.querySelector<HTMLUListElement>('#activity-list')!;
+  const latest = new Map<string, BenchmarkEntry>();
+  for (const entry of readBenchmarks()) {
+    const previous = latest.get(entry.model);
+    if (!previous || entry.at > previous.at) latest.set(entry.model, entry);
+  }
+  const entries = [...latest.entries()].sort((a, b) => b[1].at - a[1].at);
+  list.replaceChildren();
+  activityEl.hidden = entries.length === 0;
+  for (const [modelId, entry] of entries) {
+    const model = MODELS.find((item) => item.id === modelId);
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = `/models/${modelId}`;
+    link.textContent = model?.name ?? modelId;
+    const meta = document.createElement('span');
+    meta.textContent = `${entry.tokPerSec.toFixed(1)} tok/s · ${entry.kind ?? 'chat'} · ${entry.device.toUpperCase()} · ${new Date(entry.at).toLocaleDateString()}`;
+    item.append(link, meta);
+    list.append(item);
+  }
+}
+
 /* ---------- local cache readout ---------- */
 
 const CACHED_HOSTS = ['huggingface.co', 'assets.tinymodel.stream'];
@@ -1181,6 +1206,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 // initialised before the first render.
 applyRoute();
 void updateCatalogCache();
+renderActivity();
 
 if (isPlayground) {
   if (requestedPrompt) {
