@@ -3,6 +3,7 @@ import { DEFAULT_MODEL, MODELS, type ModelInfo } from './models';
 import { renderCookbook } from './cookbook';
 import { renderAboutPage } from './about';
 import { renderChangelogPage } from './changelog';
+import { renderModelDetailPage } from './model-detail';
 import { loadChangelog } from './changelog-data';
 
 interface ChatMessage {
@@ -10,7 +11,7 @@ interface ChatMessage {
   content: string;
 }
 
-type Device = 'wasm' | 'webgpu';
+import type { BenchmarkEntry, Device, EvalEntry } from './types';
 
 const modelSelect = document.querySelector<HTMLSelectElement>('#model')!;
 const modelMeta = document.querySelector<HTMLParagraphElement>('#model-meta')!;
@@ -138,7 +139,35 @@ function applyRoute(): void {
     setPageMeta('Changelog · tinymodel.stream', 'What shipped on tinymodel.stream, from the repository history.');
     renderChangelogPage(document.querySelector<HTMLElement>('#changelog-page')!);
   } else if (modelDetailId !== null) {
-    renderModelDetail(modelDetailId);
+    const model = MODELS.find((entry) => entry.id === modelDetailId);
+    setPageMeta(
+      `${model?.name ?? 'Model'} · tinymodel.stream`,
+      model
+        ? `${model.name}: ${model.params} parameters, ${model.approxSize} download. ${model.note} Runs entirely in your browser.`
+        : 'That model is not in the catalog.',
+    );
+    renderModelDetailPage(document.querySelector<HTMLElement>('#model-detail')!, modelDetailId, {
+      readBenchmarks,
+      readEvals,
+      noteFor,
+      persistNote,
+      ratingFor,
+      cachedModelState,
+      relativeTime,
+      lastBenchSummary: () => lastBenchSummary,
+      requestBenchmark: (modelId) => {
+        currentModel = modelId;
+        modelSelect.value = currentModel;
+        benchmarkRequested = true;
+        playgroundEl.hidden = false;
+        updateMeta();
+        void pickDevice().then((device) => {
+          preferredDevice = device;
+          showGate();
+          playgroundEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      },
+    });
   } else {
     setPageMeta('tinymodel.stream', DEFAULT_DESCRIPTION);
   }
@@ -541,23 +570,6 @@ function updateMeta(): void {
 }
 
 /* ---------- benchmarks (kept on this device only) ---------- */
-
-interface BenchmarkEntry {
-  model: string;
-  tokPerSec: number;
-  tokens: number;
-  device: Device;
-  kind: 'chat' | 'benchmark';
-  at: number;
-}
-
-interface EvalEntry {
-  model: string;
-  prompt: string;
-  reply: string;
-  vote: 'up' | 'down';
-  at: number;
-}
 
 const BENCH_KEY = 'tinymodel.benchmarks';
 const EVALS_KEY = 'tinymodel.evals';
@@ -1058,6 +1070,7 @@ function finishBenchmark(): void {
   benchmarkBtn.disabled = false;
   statsEl.textContent = `Benchmark: ${tokPerSec.toFixed(1)} tok/s · ${seconds.toFixed(1)}s · saved on this device`;
   updateBench();
+  window.dispatchEvent(new CustomEvent('tinymodel:benchmark-done'));
   if (modelDetailId !== null && modelDetailId === modelId) {
     renderHistory(modelDetailId);
     renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, modelDetailId);
