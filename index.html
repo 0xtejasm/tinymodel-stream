@@ -303,8 +303,8 @@
         <a class="back-link" href="/">← tinymodel.stream</a>
         <h1 class="detail-name">Prompt cookbook</h1>
         <p class="detail-note">
-          What tiny models are actually good for, with the model that fits best of our three and a
-          starter prompt. Replace anything in angle brackets with your own text.
+          Six jobs a tiny model can actually do. Each card names the model that fits best of
+          our three and a starter prompt - paste your own text where it says &lt;...&gt;.
         </p>
         <div class="cookbook-controls">
           <button id="filter-cached" class="text-btn" type="button" aria-pressed="false">All recipes</button>
@@ -390,10 +390,12 @@
                     <th scope="col">#</th>
                     <th scope="col" id="compare-name-a"></th>
                     <th scope="col" id="compare-name-b"></th>
+                    <th scope="col">Δ</th>
                   </tr>
                 </thead>
                 <tbody id="compare-runs-body"></tbody>
               </table>
+              <p class="muted small" id="compare-delta" hidden></p>
             </div>
           </div>
         </div>

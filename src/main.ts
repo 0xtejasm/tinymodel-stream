@@ -1368,8 +1368,29 @@ function renderCompareRuns(): void {
     cellA.textContent = sampleLabel(a[index]);
     const cellB = document.createElement('td');
     cellB.textContent = sampleLabel(b[index]);
-    row.append(number, cellA, cellB);
+    const cellDelta = document.createElement('td');
+    if (a[index] && b[index]) {
+      const diff = a[index].tokPerSec - b[index].tokPerSec;
+      cellDelta.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(1)} tok/s`;
+    } else {
+      cellDelta.textContent = '-';
+    }
+    row.append(number, cellA, cellB, cellDelta);
     compareRunsBody.append(row);
+  }
+
+  const bestOf = (list: BenchmarkEntry[]): number | null =>
+    list.length > 0 ? Math.max(...list.map((entry) => entry.tokPerSec)) : null;
+  const bestA = bestOf(a);
+  const bestB = bestOf(b);
+  const deltaEl = document.querySelector<HTMLParagraphElement>('#compare-delta')!;
+  if (bestA !== null && bestB !== null) {
+    const diff = bestA - bestB;
+    deltaEl.hidden = false;
+    deltaEl.textContent = `Best: ${bestA.toFixed(1)} vs ${bestB.toFixed(1)} tok/s (${diff >= 0 ? '+' : ''}${diff.toFixed(1)} vs ${compareNameB.textContent})`;
+  } else {
+    deltaEl.hidden = true;
+    deltaEl.textContent = '';
   }
 }
 
