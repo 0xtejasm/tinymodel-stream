@@ -969,6 +969,7 @@ select:focus-visible {
 .example-row {
   display: flex;
   justify-content: flex-start;
+  gap: 1rem;
   padding: 0.4rem 1rem 0;
 }
 
@@ -1608,6 +1609,42 @@ textarea::placeholder {
   font-size: 0.68rem;
   color: var(--faint);
   letter-spacing: 0.03em;
+}
+
+/* ---------- changelog ---------- */
+
+.changelog {
+  padding: clamp(2.5rem, 7vw, 5rem) 0 1rem;
+  max-width: 52rem;
+}
+
+.changelog-list {
+  list-style: none;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.changelog-list li {
+  display: grid;
+  grid-template-columns: 4.5rem 6rem 1fr;
+  gap: 0.8rem;
+  align-items: baseline;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
+}
+
+.changelog-hash {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+}
+
+.changelog-date {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--faint);
 }
 
 /* ---------- footer ---------- */

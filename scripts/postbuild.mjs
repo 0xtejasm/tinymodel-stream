@@ -1,6 +1,7 @@
 // Cloudflare limits each deployed asset to 25 MiB. The ONNX Runtime WASM
 // binary is larger than that and is served from R2 at runtime (see
 // src/worker.ts), so drop any oversized WASM from the build output.
+import { execSync } from 'node:child_process';
 import { readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -38,3 +39,17 @@ let sw = await readFile(swPath, 'utf8');
 sw = sw.replace('const BUILD_ASSETS = [];', `const BUILD_ASSETS = ${JSON.stringify([...hashed])};`);
 await writeFile(swPath, sw);
 console.log(`postbuild: precached ${hashed.size} hashed assets in sw.js.`);
+
+// Repository history for the /changelog page.
+const log = execSync('git log --pretty=format:%h%x1f%ad%x1f%s --date=short -30', {
+  encoding: 'utf8',
+});
+const commits = log
+  .split('\n')
+  .filter(Boolean)
+  .map((line) => {
+    const [hash, date, subject] = line.split('\x1f');
+    return { hash, date, subject };
+  });
+await writeFile(join('dist', 'changelog.json'), JSON.stringify(commits, null, 2));
+console.log(`postbuild: wrote ${commits.length} changelog entries.`);

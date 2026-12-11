@@ -16,4 +16,8 @@
     <loc>https://tinymodel.stream/cookbook</loc>
     <changefreq>monthly</changefreq>
   </url>
+  <url>
+    <loc>https://tinymodel.stream/changelog</loc>
+    <changefreq>weekly</changefreq>
+  </url>
 </urlset>

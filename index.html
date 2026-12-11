@@ -167,6 +167,7 @@
 
           <div class="example-row" id="example-row" hidden>
             <button id="insert-example" class="text-btn" type="button"></button>
+            <button id="reset-prompt" class="text-btn" type="button">Reset prompt</button>
           </div>
 
           <form class="composer" id="composer">
@@ -197,8 +198,17 @@
         </div>
       </section>
 
-      <section class="about" id="about-page" hidden>
+      <section class="changelog" id="changelog-page" hidden>
         <a class="back-link" href="/">← tinymodel.stream</a>
+        <h1 class="detail-name">Changelog</h1>
+        <p class="detail-note">What shipped, straight from the repository history.</p>
+        <ol class="changelog-list" id="changelog-list"></ol>
+        <p class="muted small" id="changelog-empty" hidden>
+          The changelog is generated at build time and is not available here.
+        </p>
+      </section>
+
+      <section class="about" id="about-page" hidden>        <a class="back-link" href="/">← tinymodel.stream</a>
         <h1 class="detail-name">How it works</h1>
         <p class="detail-note">
           Everything here runs in your browser. There is no backend, no API key and no account -
@@ -420,6 +430,8 @@
         <span>tinymodel.stream</span>
         <span class="foot-dot">·</span>
         <a href="https://github.com/0xtejasm/tinymodel-stream" target="_blank" rel="noreferrer">built in the open</a>
+        <span class="foot-dot">·</span>
+        <a href="/changelog">changelog</a>
         <span class="foot-dot">·</span>
         <span>Apache-2.0 models</span>
         <span class="foot-dot">·</span>

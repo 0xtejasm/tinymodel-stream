@@ -46,6 +46,7 @@ const routePath = location.pathname.replace(/\/+$/, '');
 const isPlayground = routePath === '/playground';
 const isAbout = routePath === '/about';
 const isCookbook = routePath === '/cookbook';
+const isChangelog = routePath === '/changelog';
 const modelDetailId = routePath.startsWith('/models/')
   ? decodeURIComponent(routePath.slice('/models/'.length))
   : null;
@@ -58,6 +59,7 @@ const limitsEl = document.querySelector<HTMLElement>('#limits')!;
 const detailEl = document.querySelector<HTMLElement>('#model-detail')!;
 const aboutEl = document.querySelector<HTMLElement>('#about-page')!;
 const cookbookEl = document.querySelector<HTMLElement>('#cookbook-page')!;
+const changelogEl = document.querySelector<HTMLElement>('#changelog-page')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
 const retryRow = document.querySelector<HTMLDivElement>('#retry-row')!;
@@ -67,6 +69,7 @@ const saveNoteBtn = document.querySelector<HTMLButtonElement>('#save-note')!;
 const usageEl = document.querySelector<HTMLSpanElement>('#usage')!;
 const exampleRow = document.querySelector<HTMLDivElement>('#example-row')!;
 const insertExampleBtn = document.querySelector<HTMLButtonElement>('#insert-example')!;
+const resetPromptBtn = document.querySelector<HTMLButtonElement>('#reset-prompt')!;
 const detailNoteInput = document.querySelector<HTMLInputElement>('#detail-note-input')!;
 const detailSaveNoteBtn = document.querySelector<HTMLButtonElement>('#detail-save-note')!;
 const rateUpBtn = document.querySelector<HTMLButtonElement>('#rate-up')!;
@@ -83,7 +86,7 @@ const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
 function applyRoute(): void {
   updateCanonical();
-  const showLanding = !isPlayground && !isAbout && !isCookbook && modelDetailId === null;
+  const showLanding = !isPlayground && !isAbout && !isCookbook && !isChangelog && modelDetailId === null;
   landingSections.forEach((el) => {
     el.hidden = !showLanding;
   });
@@ -91,6 +94,7 @@ function applyRoute(): void {
   detailEl.hidden = modelDetailId === null;
   aboutEl.hidden = !isAbout;
   cookbookEl.hidden = !isCookbook;
+  changelogEl.hidden = !isChangelog;
 
   if (isPlayground) {
     document.title = 'Playground · tinymodel.stream';
@@ -98,6 +102,9 @@ function applyRoute(): void {
     document.title = 'How it works · tinymodel.stream';
   } else if (isCookbook) {
     document.title = 'Prompt cookbook · tinymodel.stream';
+  } else if (isChangelog) {
+    document.title = 'Changelog · tinymodel.stream';
+    void renderChangelog();
   } else if (modelDetailId !== null) {
     renderModelDetail(modelDetailId);
   }
@@ -630,6 +637,34 @@ async function renderCatalogStats(): Promise<void> {
   if (best !== null) parts.push(`best ${best.toFixed(1)} tok/s`);
   el.hidden = parts.length === 1;
   el.textContent = parts.join(' · ');
+}
+
+/** Changelog generated from git history at build time. */
+async function renderChangelog(): Promise<void> {
+  const list = document.querySelector<HTMLOListElement>('#changelog-list')!;
+  const empty = document.querySelector<HTMLParagraphElement>('#changelog-empty')!;
+  try {
+    const response = await fetch('/changelog.json');
+    if (!response.ok) throw new Error(String(response.status));
+    const commits = (await response.json()) as { hash: string; date: string; subject: string }[];
+    list.replaceChildren();
+    for (const commit of commits) {
+      const item = document.createElement('li');
+      const hash = document.createElement('span');
+      hash.className = 'changelog-hash';
+      hash.textContent = commit.hash;
+      const date = document.createElement('span');
+      date.className = 'changelog-date';
+      date.textContent = commit.date;
+      const subject = document.createElement('span');
+      subject.textContent = commit.subject;
+      item.append(hash, date, subject);
+      list.append(item);
+    }
+    empty.hidden = commits.length > 0;
+  } catch {
+    empty.hidden = false;
+  }
 }
 
 /* ---------- cookbook favorites ---------- */
@@ -1221,9 +1256,14 @@ function exampleFor(name: string): string {
 }
 
 function updateExampleHelper(): void {
-  const match = promptEl.value.match(/<([a-z][a-z ]*)>/);
-  exampleRow.hidden = !match;
-  if (match) insertExampleBtn.textContent = `Insert example: ${match[0]}`;
+  const list = [...promptEl.value.matchAll(/<([a-z][a-z ]*)>/g)].map((match) => match[0]);
+  const hasText = promptEl.value.trim().length > 0;
+  exampleRow.hidden = !hasText;
+  insertExampleBtn.hidden = list.length === 0;
+  resetPromptBtn.hidden = !hasText;
+  if (list.length > 0) {
+    insertExampleBtn.textContent = `Insert example: ${list[0]}${list.length > 1 ? ` (1 of ${list.length})` : ''}`;
+  }
 }
 
 function autoGrow(): void {
@@ -1271,6 +1311,13 @@ insertExampleBtn.addEventListener('click', () => {
   const match = promptEl.value.match(/<([a-z][a-z ]*)>/);
   if (!match) return;
   promptEl.value = promptEl.value.replace(match[0], exampleFor(match[1]));
+  autoGrow();
+  updateExampleHelper();
+  promptEl.focus();
+});
+
+resetPromptBtn.addEventListener('click', () => {
+  promptEl.value = '';
   autoGrow();
   updateExampleHelper();
   promptEl.focus();
