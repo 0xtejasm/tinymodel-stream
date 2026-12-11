@@ -7,6 +7,7 @@
   --line-strong: rgba(255, 255, 255, 0.18);
   --panel: #0d0f10;
   --accent: #34d399;
+  --warn: #f59e0b;
   --brand-red: #ef4444;
   --brand-blue: #3b82f6;
   --brand-green: #10b981;
@@ -38,6 +39,7 @@
   --line-strong: rgba(24, 30, 34, 0.26);
   --panel: #fffefb;
   --accent: #0f766e;
+  --warn: #b45309;
   --brand-red: #dc2626;
   --brand-blue: #2563eb;
   --brand-green: #059669;
@@ -2097,5 +2099,9 @@ textarea::placeholder {
 }
 
 .catalog-warn {
-  color: #f59e0b;
+  color: var(--warn);
+}
+
+.score-table {
+  min-width: 0;
 }
