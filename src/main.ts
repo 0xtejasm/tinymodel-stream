@@ -22,6 +22,7 @@ const benchmarkBtn = document.querySelector<HTMLButtonElement>('#benchmark')!;
 const benchResult = document.querySelector<HTMLDivElement>('#bench-result')!;
 const benchResultText = document.querySelector<HTMLSpanElement>('#bench-result-text')!;
 const copyBenchBtn = document.querySelector<HTMLButtonElement>('#copy-bench')!;
+const clearHistoryBtn = document.querySelector<HTMLButtonElement>('#clear-history')!;
 const jumpBtn = document.querySelector<HTMLButtonElement>('#jump')!;
 const form = document.querySelector<HTMLFormElement>('#composer')!;
 const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
@@ -91,7 +92,12 @@ function applyTheme(theme: 'light' | 'dark' | null): void {
 const savedTheme = localStorage.getItem(THEME_KEY);
 const initialTheme: 'light' | 'dark' | null =
   savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : null;
-applyTheme(initialTheme);
+// A shared link can force a mode for this view without changing the
+// visitor's saved preference.
+const themeParam = new URLSearchParams(location.search).get('theme');
+const forcedTheme: 'light' | 'dark' | null =
+  themeParam === 'light' || themeParam === 'dark' ? themeParam : null;
+applyTheme(forcedTheme ?? initialTheme);
 
 themeBtn.addEventListener('click', () => {
   const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
@@ -321,6 +327,7 @@ function renderHistory(modelId: string): void {
     .slice(0, 10);
   list.replaceChildren();
   empty.hidden = entries.length > 0;
+  clearHistoryBtn.disabled = entries.length === 0;
   for (const entry of entries) {
     const item = document.createElement('li');
     const speed = document.createElement('span');
@@ -691,6 +698,14 @@ clearBtn.addEventListener('click', () => {
 });
 
 benchmarkBtn.addEventListener('click', startBenchmark);
+
+clearHistoryBtn.addEventListener('click', () => {
+  if (modelDetailId === null) return;
+  const remaining = readBenchmarks().filter((entry) => entry.model !== modelDetailId);
+  localStorage.setItem(BENCH_KEY, JSON.stringify(remaining));
+  renderModelDetail(modelDetailId);
+  updateBench();
+});
 
 copyBenchBtn.addEventListener('click', () => {
   void (async () => {

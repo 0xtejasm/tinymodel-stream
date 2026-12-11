@@ -965,6 +965,13 @@ textarea::placeholder {
   gap: 0.6rem;
 }
 
+.detail-history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
 .history-list {
   list-style: none;
   margin: 0;

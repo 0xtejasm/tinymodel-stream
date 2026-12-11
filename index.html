@@ -239,7 +239,10 @@
           <span class="detail-fine">Runs entirely in your browser. First load downloads the weights; after that it works offline.</span>
         </div>
         <div class="detail-history">
-          <p class="mono-label">Your measurements</p>
+          <div class="detail-history-head">
+            <p class="mono-label">Your measurements</p>
+            <button id="clear-history" class="text-btn" type="button" disabled>Clear</button>
+          </div>
           <p class="muted small" id="history-empty">No measurements yet on this device.</p>
           <ul class="history-list" id="history-list"></ul>
           <div class="sparkline" id="history-spark" hidden></div>
