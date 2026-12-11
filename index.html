@@ -33,6 +33,7 @@
         <nav class="nav">
           <a href="/playground">Playground</a>
           <a href="/#models">Models</a>
+          <a href="/cookbook">Cookbook</a>
           <a href="/about">About</a>
           <button id="theme" class="theme-btn" type="button" aria-label="Switch to light theme">☀</button>
           <button id="share" class="theme-btn" type="button" aria-label="Copy link to this page">⧉</button>
@@ -250,6 +251,16 @@
         </dl>
       </section>
 
+      <section class="cookbook" id="cookbook-page" hidden>
+        <a class="back-link" href="/">← tinymodel.stream</a>
+        <h1 class="detail-name">Prompt cookbook</h1>
+        <p class="detail-note">
+          What tiny models are actually good for, with the model that fits best of our three and a
+          starter prompt. Replace anything in angle brackets with your own text.
+        </p>
+        <div class="recipe-grid" id="recipe-grid"></div>
+      </section>
+
       <section class="model-detail" id="model-detail" hidden>
         <a class="back-link" href="/#models">← All models</a>
         <h1 class="detail-name" id="detail-name">Model</h1>
@@ -320,6 +331,7 @@
         </div>
         <div class="catalog-grid" id="model-grid"></div>
         <p class="muted small" id="catalog-empty" hidden>No rated models yet - rate one in the playground.</p>
+        <p class="catalog-stats" id="catalog-stats" hidden></p>
       </section>
 
       <section class="why" id="why">

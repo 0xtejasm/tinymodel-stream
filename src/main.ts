@@ -1,5 +1,6 @@
 import './style.css';
 import { DEFAULT_MODEL, MODELS, type ModelInfo } from './models';
+import { RECIPES } from './recipes';
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -44,6 +45,7 @@ const offlineBadge = document.querySelector<HTMLDivElement>('#offline-badge')!;
 const routePath = location.pathname.replace(/\/+$/, '');
 const isPlayground = routePath === '/playground';
 const isAbout = routePath === '/about';
+const isCookbook = routePath === '/cookbook';
 const modelDetailId = routePath.startsWith('/models/')
   ? decodeURIComponent(routePath.slice('/models/'.length))
   : null;
@@ -55,6 +57,7 @@ const modelsEl = document.querySelector<HTMLElement>('#models')!;
 const limitsEl = document.querySelector<HTMLElement>('#limits')!;
 const detailEl = document.querySelector<HTMLElement>('#model-detail')!;
 const aboutEl = document.querySelector<HTMLElement>('#about-page')!;
+const cookbookEl = document.querySelector<HTMLElement>('#cookbook-page')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
 const retryRow = document.querySelector<HTMLDivElement>('#retry-row')!;
@@ -78,18 +81,21 @@ const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
 function applyRoute(): void {
   updateCanonical();
-  const showLanding = !isPlayground && !isAbout && modelDetailId === null;
+  const showLanding = !isPlayground && !isAbout && !isCookbook && modelDetailId === null;
   landingSections.forEach((el) => {
     el.hidden = !showLanding;
   });
   playgroundEl.hidden = !isPlayground;
   detailEl.hidden = modelDetailId === null;
   aboutEl.hidden = !isAbout;
+  cookbookEl.hidden = !isCookbook;
 
   if (isPlayground) {
     document.title = 'Playground · tinymodel.stream';
   } else if (isAbout) {
     document.title = 'How it works · tinymodel.stream';
+  } else if (isCookbook) {
+    document.title = 'Prompt cookbook · tinymodel.stream';
   } else if (modelDetailId !== null) {
     renderModelDetail(modelDetailId);
   }
@@ -460,8 +466,7 @@ function relativeTime(at: number): string {
 }
 
 /** Latest saved sample per model, surfaced on the landing page. */
-function renderActivity(): void {
-  const activityEl = document.querySelector<HTMLElement>('#activity')!;
+function renderActivity(): void {  const activityEl = document.querySelector<HTMLElement>('#activity')!;
   const list = document.querySelector<HTMLUListElement>('#activity-list')!;
   const latest = new Map<string, BenchmarkEntry>();
   for (const entry of readBenchmarks()) {
@@ -499,6 +504,61 @@ function renderActivity(): void {
     });
     activityEl.append(more);
   }
+}
+
+/** Cookbook: task -> recommended model + starter prompt. */
+function renderRecipes(): void {
+  const grid = document.querySelector<HTMLDivElement>('#recipe-grid')!;
+  grid.replaceChildren();
+  for (const recipe of RECIPES) {
+    const model = MODELS.find((entry) => entry.id === recipe.modelId);
+    const card = document.createElement('article');
+    card.className = 'recipe';
+
+    const head = document.createElement('div');
+    head.className = 'recipe-head';
+    const task = document.createElement('h3');
+    task.textContent = recipe.task;
+    const modelLink = document.createElement('a');
+    modelLink.className = 'recipe-model';
+    modelLink.href = `/models/${recipe.modelId}`;
+    modelLink.textContent = model?.name ?? recipe.modelId;
+    head.append(task, modelLink);
+
+    const prompt = document.createElement('pre');
+    prompt.className = 'recipe-prompt';
+    prompt.textContent = recipe.prompt;
+
+    const why = document.createElement('p');
+    why.className = 'recipe-why';
+    why.textContent = recipe.why;
+
+    const run = document.createElement('a');
+    run.className = 'text-btn';
+    run.href = `/playground?model=${encodeURIComponent(recipe.modelId)}&prompt=${encodeURIComponent(recipe.prompt)}`;
+    run.textContent = 'Try it ↗';
+
+    card.append(head, prompt, why, run);
+    grid.append(card);
+  }
+}
+
+/** Compact summary of what this device already knows. */
+async function renderCatalogStats(): Promise<void> {
+  const el = document.querySelector<HTMLParagraphElement>('#catalog-stats')!;
+  let cached = 0;
+  for (const model of MODELS) {
+    if ((await cachedModelState(model.id)).weights) cached += 1;
+  }
+  const rated = MODELS.filter((model) => ratingFor(model.id) !== null).length;
+  const speeds = readBenchmarks().map((entry) => entry.tokPerSec);
+  const best = speeds.length > 0 ? Math.max(...speeds) : null;
+  const parts = [`${MODELS.length} models`];
+  if (cached > 0) parts.push(`${cached} cached`);
+  if (rated > 0) parts.push(`${rated} rated`);
+  if (best !== null) parts.push(`best ${best.toFixed(1)} tok/s`);
+  el.hidden = parts.length === 1;
+  el.textContent = parts.join(' · ');
 }
 
 /* ---------- local cache readout ---------- */
@@ -1323,6 +1383,8 @@ applyRoute();
 renderCatalog();
 void updateCatalogCache();
 renderActivity();
+renderRecipes();
+void renderCatalogStats();
 
 if (isPlayground) {
   if (requestedPrompt) {
