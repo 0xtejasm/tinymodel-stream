@@ -4,6 +4,7 @@ import { renderCookbook } from './cookbook';
 import { renderAboutPage } from './about';
 import { renderChangelogPage } from './changelog';
 import { renderModelDetailPage } from './model-detail';
+import { mountChat } from './chat';
 import { loadChangelog } from './changelog-data';
 
 interface ChatMessage {
@@ -19,8 +20,6 @@ const deviceBadge = document.querySelector<HTMLSpanElement>('#device-badge')!;
 const statusEl = document.querySelector<HTMLParagraphElement>('#status')!;
 const progressWrap = document.querySelector<HTMLDivElement>('#progress-wrap')!;
 const progressBar = document.querySelector<HTMLDivElement>('#progress-bar')!;
-const chatEl = document.querySelector<HTMLElement>('#chat')!;
-const chatEmpty = document.querySelector<HTMLDivElement>('#chat-empty')!;
 const chatModel = document.querySelector<HTMLSpanElement>('#chat-model')!;
 const clearBtn = document.querySelector<HTMLButtonElement>('#clear')!;
 const benchmarkBtn = document.querySelector<HTMLButtonElement>('#benchmark')!;
@@ -28,7 +27,6 @@ const benchResult = document.querySelector<HTMLDivElement>('#bench-result')!;
 const benchResultText = document.querySelector<HTMLSpanElement>('#bench-result-text')!;
 const copyBenchBtn = document.querySelector<HTMLButtonElement>('#copy-bench')!;
 const copyPromptsBtn = document.querySelector<HTMLButtonElement>('#copy-prompts')!;
-const jumpBtn = document.querySelector<HTMLButtonElement>('#jump')!;
 const form = document.querySelector<HTMLFormElement>('#composer')!;
 const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
 const sendBtn = document.querySelector<HTMLButtonElement>('#send')!;
@@ -376,7 +374,6 @@ let loadedModel: string | null = null;
 let loadedDevice: Device | null = null;
 let messages: ChatMessage[] = [];
 let assistantText = '';
-let assistantEl: HTMLElement | null = null;
 let currentModel = localStorage.getItem('tinymodel.model') ?? DEFAULT_MODEL;
 
 // Tiny models have small context windows; send only the last few turns.
@@ -1119,12 +1116,9 @@ function showGate(): void {
 
 function clearChat(): void {
   messages = [];
-  assistantEl = null;
   assistantText = '';
-  chatEl.replaceChildren(chatEmpty);
-  chatEmpty.hidden = false;
+  chat.clear();
   clearBtn.disabled = true;
-  jumpBtn.hidden = true;
   benchResult.hidden = true;
   lastBenchSummary = '';
   statsEl.textContent = 'First answer is slower: the browser compiles the model on load.';
@@ -1185,14 +1179,11 @@ function handleWorkerMessage(message: any): void {
         benchmarkRequested = false;
         startBenchmark();
       }
-      addMessage('system', `Model ready on ${message.device === 'webgpu' ? 'WebGPU' : 'CPU'}. Nothing you type leaves this tab.`);
+      chat.addSystem(`Model ready on ${message.device === 'webgpu' ? 'WebGPU' : 'CPU'}. Nothing you type leaves this tab.`);
       break;
     case 'token':
-      if (assistantEl) {
-        assistantText += message.text;
-        assistantEl.textContent = assistantText;
-        scrollChat();
-      }
+      assistantText += message.text;
+      chat.pushToken(message.text);
       break;
     case 'done':
       if (benchmark) {
@@ -1209,20 +1200,8 @@ function handleWorkerMessage(message: any): void {
         break;
       }
       busy = false;
-      chatEl.setAttribute('aria-busy', 'false');
       setComposerEnabled(true);
-      if (assistantEl) {
-        assistantEl.classList.remove('streaming');
-        const row = assistantEl.parentElement;
-        if (row && assistantText) {
-          addCopyButton(row, assistantText);
-          addEvaluation(
-            row,
-            [...messages].reverse().find((entry) => entry.role === 'user')?.content ?? '',
-            assistantText,
-          );
-        }
-      }
+      chat.endAssistant();
       if (assistantText) messages.push({ role: 'assistant', content: assistantText });
       clearBtn.disabled = messages.length === 0;
       recordBenchmark(loadedModel ?? currentModel, message.tokensPerSec, message.tokens, loadedDevice ?? preferredDevice);
@@ -1232,7 +1211,6 @@ function handleWorkerMessage(message: any): void {
       sessionTurns += 1;
       sessionTokens += message.tokens;
       updateUsage();
-      assistantEl = null;
       assistantText = '';
       promptEl.focus();
       break;
@@ -1242,101 +1220,20 @@ function handleWorkerMessage(message: any): void {
         benchmarkBtn.disabled = false;
       }
       busy = false;
-      chatEl.setAttribute('aria-busy', 'false');
       if (ready) setComposerEnabled(true);
       else retryRow.hidden = false;
-      if (assistantEl) {
-        assistantEl.classList.remove('streaming');
-        if (!assistantText) assistantEl.textContent = `Error: ${message.message}`;
-      }
+      chat.fail(message.message);
       statusEl.textContent = `Error: ${message.message}`;
-      assistantEl = null;
       assistantText = '';
       break;
   }
 }
 
-function addMessage(role: ChatMessage['role'], text: string): HTMLElement {
-  chatEmpty.hidden = true;
-  const row = document.createElement('div');
-  row.className = `msg ${role}`;
-  if (role !== 'system') {
-    const who = document.createElement('span');
-    who.className = 'msg-who';
-    who.textContent = role === 'user' ? 'You' : (modelInfo()?.name ?? 'Model');
-    row.append(who);
-  }
-  const bubble = document.createElement('div');
-  bubble.className = `bubble ${role}`;
-  bubble.textContent = text;
-  row.append(bubble);
-  chatEl.append(row);
-  scrollChat(true);
-  return bubble;
-}
 
-function addCopyButton(row: Element, text: string): void {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'copy-btn';
-  button.textContent = 'copy';
-  button.addEventListener('click', () => {
-    void (async () => {
-      try {
-        await navigator.clipboard.writeText(text);
-        button.textContent = 'copied';
-      } catch {
-        button.textContent = 'copy failed';
-      }
-      window.setTimeout(() => {
-        button.textContent = 'copy';
-      }, 1500);
-    })();
-  });
-  row.append(button);
-}
 
 /** Thumbs up/down for one specific answer, stored with its prompt. */
-function addEvaluation(row: Element, prompt: string, reply: string): void {
-  const wrap = document.createElement('div');
-  wrap.className = 'eval-row';
-  const label = document.createElement('span');
-  label.className = 'mono-label';
-  label.textContent = 'Evaluate';
 
-  const makeVote = (vote: 'up' | 'down', glyph: string, name: string) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'text-btn';
-    button.textContent = glyph;
-    button.setAttribute('aria-label', name);
-    button.setAttribute('aria-pressed', 'false');
-    button.addEventListener('click', () => {
-      const entries = readEvals();
-      entries.push({ model: loadedModel ?? currentModel, prompt, reply, vote, at: Date.now() });
-      localStorage.setItem(EVALS_KEY, JSON.stringify(entries.slice(-20)));
-      up.setAttribute('aria-pressed', String(vote === 'up'));
-      down.setAttribute('aria-pressed', String(vote === 'down'));
-      status.textContent = 'Saved on this device';
-    });
-    return button;
-  };
 
-  const status = document.createElement('span');
-  status.className = 'eval-status';
-  const up = makeVote('up', '👍', 'Good reply');
-  const down = makeVote('down', '👎', 'Bad reply');
-  wrap.append(label, up, down, status);
-  row.append(wrap);
-}
-
-function nearBottom(): boolean {
-  return chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight < 90;
-}
-
-function scrollChat(force = false): void {
-  if (force || nearBottom()) chatEl.scrollTop = chatEl.scrollHeight;
-}
 
 function setComposerEnabled(enabled: boolean): void {
   promptEl.disabled = !enabled;
@@ -1378,6 +1275,22 @@ function autoGrow(): void {
   promptEl.style.height = `${Math.min(promptEl.scrollHeight, 160)}px`;
 }
 
+const chat = mountChat(document.querySelector<HTMLElement>('#chat')!, {
+  onSuggestion: (text) => {
+    promptEl.value = text;
+    autoGrow();
+    promptEl.focus();
+  },
+  onCopy: (text) => {
+    void navigator.clipboard.writeText(text);
+  },
+  onEvaluate: (prompt, reply, vote) => {
+    const entries = readEvals();
+    entries.push({ model: loadedModel ?? currentModel, prompt, reply, vote, at: Date.now() });
+    localStorage.setItem(EVALS_KEY, JSON.stringify(entries.slice(-20)));
+  },
+});
+
 /* ---------- events ---------- */
 
 form.addEventListener('submit', (event) => {
@@ -1388,12 +1301,10 @@ form.addEventListener('submit', (event) => {
   promptEl.value = '';
   autoGrow();
   messages.push({ role: 'user', content: text });
-  addMessage('user', text);
-  assistantEl = addMessage('assistant', '');
-  assistantEl.classList.add('streaming');
+  chat.addUser(text);
+  chat.startAssistant();
   assistantText = '';
   busy = true;
-  chatEl.setAttribute('aria-busy', 'true');
   setComposerEnabled(false);
   clearBtn.disabled = true;
 
@@ -1445,16 +1356,6 @@ copyPromptLinkBtn.addEventListener('click', () => {
       copyPromptLinkBtn.textContent = 'Copy link';
     }, 1500);
   })();
-});
-
-chatEl.addEventListener('scroll', () => {
-  const show = !nearBottom() && chatEl.scrollHeight > chatEl.clientHeight + 10;
-  jumpBtn.hidden = !show;
-});
-
-jumpBtn.addEventListener('click', () => {
-  jumpBtn.hidden = true;
-  scrollChat(true);
 });
 
 clearBtn.addEventListener('click', () => {
