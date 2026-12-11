@@ -926,7 +926,7 @@ select:focus-visible {
 
 .bubble.system {
   align-self: center;
-  color: var(--faint);
+  color: var(--muted);
   font-family: var(--mono);
   font-size: 0.7rem;
   letter-spacing: 0.03em;
