@@ -85,9 +85,9 @@ export const MODELS: ModelInfo[] = [
     params: '1.5B',
     license: 'Apache-2.0',
     approxSize: '~1 GB',
-    note: 'Largest option; noticeably slower on CPU.',
+    note: 'Largest option; needs ~2 GB free memory and is slow on CPU.',
     goodAt: 'Longer summaries, reasoning, multilingual drafts.',
-    notFor: 'Instant answers on weak hardware.',
+    notFor: 'Instant answers on weak hardware, low-memory devices.',
     examples: [
       'Summarize this in three bullets: <text>',
       'Explain the difference between a token and a word.',

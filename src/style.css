@@ -2086,3 +2086,12 @@ textarea::placeholder {
     transition-duration: 0.01ms !important;
   }
 }
+
+.score-table {
+  margin-top: 0.8rem;
+}
+
+.score-table tr.current th,
+.score-table tr.current td {
+  color: var(--accent);
+}

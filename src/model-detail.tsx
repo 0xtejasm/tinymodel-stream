@@ -21,6 +21,14 @@ export interface ModelDetailApi {
   lastBenchSummary: () => string;
 }
 
+const REFERENCE_SCORES: [string, string][] = [
+  ['SmolLM2 135M', '55'],
+  ['SmolLM2 360M', '62'],
+  ['Qwen2.5 0.5B', '100'],
+  ['Qwen3 0.6B', '45'],
+  ['Qwen2.5 1.5B', 'not scored'],
+];
+
 function Sparkline(props: { samples: BenchmarkEntry[] }) {
   const points = () => {
     const entries = [...props.samples].sort((a, b) => a.at - b.at).slice(-10);
@@ -204,6 +212,27 @@ const samples = createMemo(() =>
           </dd>
         </div>
       </dl>
+      <div class="table-wrap">
+        <table class="compare-table score-table">
+          <caption class="mono-label">Reference scores · CPU-only test machine, one run each</caption>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Grounded score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={REFERENCE_SCORES}>
+              {([name, score]) => (
+                <tr classList={{ current: name === current.name }}>
+                  <th scope="row">{name}</th>
+                  <td>{score}</td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </div>
       <div class="detail-examples">
         <div class="detail-examples-head">
           <p class="mono-label">Try these prompts</p>
