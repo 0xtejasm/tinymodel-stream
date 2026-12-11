@@ -43,8 +43,8 @@ Only ONNX-converted weights from the Hugging Face Hub are used. Add a model in
 
 ## How it works
 
-- `src/main.ts` - UI, routing, theme, device probing (`navigator.gpu` + adapter check), chat and benchmarks.
-- `src/cookbook.tsx` - the cookbook page, the first SolidJS component.
+- `src/main.ts` - app shell: routing, the worker/benchmark orchestrator and shared storage helpers.
+- `src/*.tsx` - SolidJS components for every surface: landing catalog and activity, model pages, chat log, model card, cache/diagnostics row, cookbook, changelog, about, palette, install and chat controls.
 - `src/worker.ts` - loads the pipeline and streams tokens back with `TextStreamer`.
 - `src/models.ts` - the model catalog; `src/recipes.ts` - cookbook entries.
 - `public/sw.js` - offline app shell; hashed assets are injected at build time.
