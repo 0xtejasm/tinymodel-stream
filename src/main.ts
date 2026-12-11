@@ -6,6 +6,7 @@ import { renderChangelogPage } from './changelog';
 import { renderModelDetailPage } from './model-detail';
 import { mountChat } from './chat';
 import { mountCacheRow } from './cache-row';
+import { mountInstall, mountPalette } from './palette';
 import { mountModelCard, type ModelOption } from './model-card';
 import { loadChangelog } from './changelog-data';
 
@@ -30,10 +31,6 @@ const statsEl = document.querySelector<HTMLDivElement>('#stats')!;
 const themeBtn = document.querySelector<HTMLButtonElement>('#theme')!;
 const shareBtn = document.querySelector<HTMLButtonElement>('#share')!;
 const shareStatus = document.querySelector<HTMLSpanElement>('#share-status')!;
-const installBtn = document.querySelector<HTMLButtonElement>('#install')!;
-const paletteEl = document.querySelector<HTMLDivElement>('#palette')!;
-const paletteInput = document.querySelector<HTMLInputElement>('#palette-input')!;
-const paletteList = document.querySelector<HTMLUListElement>('#palette-list')!;
 const updateToast = document.querySelector<HTMLDivElement>('#update-toast')!;
 const updateReload = document.querySelector<HTMLButtonElement>('#update-reload')!;
 const offlineBadge = document.querySelector<HTMLDivElement>('#offline-badge')!;
@@ -227,128 +224,9 @@ shareBtn.addEventListener('click', () => {
   })();
 });
 
-/* ---------- install prompt ---------- */
 
-interface InstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
 
-let installPrompt: InstallPromptEvent | null = null;
 
-window.addEventListener('beforeinstallprompt', (event) => {
-  event.preventDefault();
-  installPrompt = event as InstallPromptEvent;
-  installBtn.hidden = false;
-});
-
-installBtn.addEventListener('click', () => {
-  void (async () => {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    const choice = await installPrompt.userChoice.catch(() => null);
-    installBtn.dataset.outcome = choice?.outcome ?? 'dismissed';
-    installPrompt = null;
-    installBtn.hidden = true;
-  })();
-});
-
-window.addEventListener('appinstalled', () => {
-  installPrompt = null;
-  installBtn.hidden = true;
-});
-
-/* ---------- model palette (Cmd/Ctrl+K) ---------- */
-
-let paletteMatches: ModelInfo[] = [];
-let paletteIndex = 0;
-
-function renderPalette(query: string): void {
-  const q = query.trim().toLowerCase();
-  paletteMatches = MODELS.filter((model) =>
-    `${model.name} ${model.params} ${model.license} ${model.note}`.toLowerCase().includes(q),
-  );
-  paletteIndex = Math.min(paletteIndex, Math.max(0, paletteMatches.length - 1));
-  paletteList.replaceChildren();
-  paletteMatches.forEach((model, index) => {
-    const item = document.createElement('li');
-    item.id = `palette-option-${index}`;
-    item.className = `palette-item${index === paletteIndex ? ' active' : ''}`;
-    item.setAttribute('role', 'option');
-    item.setAttribute('aria-selected', String(index === paletteIndex));
-    const name = document.createElement('span');
-    name.textContent = model.name;
-    const meta = document.createElement('span');
-    meta.className = 'palette-meta';
-    meta.textContent = `${model.params} · ${model.approxSize}`;
-    item.append(name, meta);
-    item.addEventListener('mousedown', (event) => {
-      event.preventDefault();
-      paletteIndex = index;
-      choosePaletteModel();
-    });
-    paletteList.append(item);
-  });
-  paletteInput.setAttribute(
-    'aria-activedescendant',
-    paletteMatches.length > 0 ? `palette-option-${paletteIndex}` : '',
-  );
-}
-
-function openPalette(): void {
-  paletteEl.hidden = false;
-  paletteInput.value = '';
-  paletteIndex = 0;
-  renderPalette('');
-  paletteInput.focus();
-}
-
-function closePalette(): void {
-  paletteEl.hidden = true;
-}
-
-function choosePaletteModel(): void {
-  const model = paletteMatches[paletteIndex];
-  if (!model) return;
-  closePalette();
-  if (isPlayground) {
-    changeModel(model.id);
-  } else {
-    location.href = `/playground?model=${encodeURIComponent(model.id)}`;
-  }
-}
-
-window.addEventListener('keydown', (event) => {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-    event.preventDefault();
-    if (paletteEl.hidden) openPalette();
-    else closePalette();
-    return;
-  }
-  if (paletteEl.hidden) return;
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    closePalette();
-  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-    event.preventDefault();
-    if (paletteMatches.length === 0) return;
-    const delta = event.key === 'ArrowDown' ? 1 : -1;
-    paletteIndex = (paletteIndex + delta + paletteMatches.length) % paletteMatches.length;
-    renderPalette(paletteInput.value);
-  } else if (event.key === 'Enter') {
-    event.preventDefault();
-    choosePaletteModel();
-  }
-});
-
-paletteInput.addEventListener('input', () => {
-  paletteIndex = 0;
-  renderPalette(paletteInput.value);
-});
-
-paletteEl.addEventListener('click', (event) => {
-  if (event.target === paletteEl) closePalette();
-});
 
 let preferredDevice: Device = 'wasm';
 let worker: Worker | null = null;
@@ -1181,6 +1059,12 @@ modelCard.setOptions(
   MODELS.map((model) => ({ id: model.id, text: `${model.name} (${model.approxSize})` })),
 );
 modelCard.select(currentModel);
+
+mountInstall(document.querySelector<HTMLElement>('#install-root')!);
+mountPalette(document.querySelector<HTMLElement>('#palette-root')!, (modelId) => {
+  if (isPlayground) changeModel(modelId);
+  else location.href = `/playground?model=${encodeURIComponent(modelId)}`;
+});
 
 const cacheRow = mountCacheRow(
   document.querySelector<HTMLElement>('#cache-row-root')!,
