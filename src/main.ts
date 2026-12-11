@@ -79,6 +79,7 @@ const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
 const cacheBreakdownEl = document.querySelector<HTMLSpanElement>('#cache-breakdown')!;
 const clearCacheBtn = document.querySelector<HTMLButtonElement>('#clear-cache')!;
 const copyDiagBtn = document.querySelector<HTMLButtonElement>('#copy-diag')!;
+const downloadDiagBtn = document.querySelector<HTMLButtonElement>('#download-diag')!;
 const sortModelsBtn = document.querySelector<HTMLButtonElement>('#sort-models')!;
 const filterRatedBtn = document.querySelector<HTMLButtonElement>('#filter-rated')!;
 const catalogEmpty = document.querySelector<HTMLParagraphElement>('#catalog-empty')!;
@@ -640,32 +641,49 @@ async function renderCatalogStats(): Promise<void> {
   el.textContent = parts.join(' · ');
 }
 
-/** Changelog generated from git history at build time. */
+/** Changelog generated from git history at build time, grouped by day. */
 async function renderChangelog(): Promise<void> {
   const list = document.querySelector<HTMLOListElement>('#changelog-list')!;
   const empty = document.querySelector<HTMLParagraphElement>('#changelog-empty')!;
-  try {
-    const response = await fetch('/changelog.json');
-    if (!response.ok) throw new Error(String(response.status));
-    const commits = (await response.json()) as { hash: string; date: string; subject: string }[];
-    list.replaceChildren();
-    for (const commit of commits) {
-      const item = document.createElement('li');
-      const hash = document.createElement('span');
-      hash.className = 'changelog-hash';
-      hash.textContent = commit.hash;
-      const date = document.createElement('span');
-      date.className = 'changelog-date';
-      date.textContent = commit.date;
-      const subject = document.createElement('span');
-      subject.textContent = commit.subject;
-      item.append(hash, date, subject);
-      list.append(item);
+  const commits = await loadChangelog();
+  list.replaceChildren();
+  let lastDate = '';
+  for (const commit of commits) {
+    if (commit.date !== lastDate) {
+      lastDate = commit.date;
+      const day = document.createElement('li');
+      day.className = 'changelog-day';
+      day.textContent = commit.date;
+      list.append(day);
     }
-    empty.hidden = commits.length > 0;
-  } catch {
-    empty.hidden = false;
+    const item = document.createElement('li');
+    const hash = document.createElement('span');
+    hash.className = 'changelog-hash';
+    hash.textContent = commit.hash;
+    const date = document.createElement('span');
+    date.className = 'changelog-date';
+    date.textContent = commit.date;
+    const subject = document.createElement('span');
+    subject.textContent = commit.subject;
+    item.append(hash, date, subject);
+    list.append(item);
   }
+  empty.hidden = commits.length > 0;
+}
+
+const WHATS_NEW_KEY = 'tinymodel.whatsNewDismissed';
+
+/** Dismissible callout on the playground for the newest entry. */
+async function renderWhatsNew(): Promise<void> {
+  const el = document.querySelector<HTMLDivElement>('#whats-new')!;
+  const text = document.querySelector<HTMLSpanElement>('#whats-new-text')!;
+  const commits = await loadChangelog();
+  if (commits.length === 0) return;
+  const latest = commits[0];
+  if (localStorage.getItem(WHATS_NEW_KEY) === latest.hash) return;
+  el.dataset.hash = latest.hash;
+  text.textContent = `What's new: ${latest.subject}`;
+  el.hidden = false;
 }
 
 /* ---------- cookbook favorites ---------- */
@@ -685,23 +703,36 @@ function readRecipeFavorites(): string[] {
 
 const recipeFavorites = new Set<string>(readRecipeFavorites());
 
+interface ChangelogCommit {
+  hash: string;
+  date: string;
+  subject: string;
+}
+
+let changelogPromise: Promise<ChangelogCommit[]> | null = null;
+
+/** The build-time changelog, fetched once per page. */
+function loadChangelog(): Promise<ChangelogCommit[]> {
+  changelogPromise ??= fetch('/changelog.json')
+    .then((response) => {
+      if (!response.ok) throw new Error(String(response.status));
+      return response.json() as Promise<ChangelogCommit[]>;
+    })
+    .catch(() => []);
+  return changelogPromise;
+}
+
 /** Latest commit subject on the landing page, from the build-time changelog. */
 async function renderLatestUpdate(): Promise<void> {
   const el = document.querySelector<HTMLParagraphElement>('#latest-update')!;
-  try {
-    const response = await fetch('/changelog.json');
-    if (!response.ok) throw new Error(String(response.status));
-    const commits = (await response.json()) as { hash: string; subject: string }[];
-    if (commits.length === 0) return;
-    el.replaceChildren(`Latest: ${commits[0].subject} `);
-    const link = document.createElement('a');
-    link.href = '/changelog';
-    link.textContent = 'changelog →';
-    el.append(link);
-    el.hidden = false;
-  } catch {
-    // Generated at build time; the line stays hidden when unavailable.
-  }
+  const commits = await loadChangelog();
+  if (commits.length === 0) return;
+  el.replaceChildren(`Latest: ${commits[0].subject} `);
+  const link = document.createElement('a');
+  link.href = '/changelog';
+  link.textContent = 'changelog →';
+  el.append(link);
+  el.hidden = false;
 }
 
 /* ---------- local cache readout ---------- */
@@ -867,6 +898,24 @@ copyDiagBtn.addEventListener('click', () => {
       copyDiagBtn.textContent = 'Copy diagnostics';
     }, 1500);
   })();
+});
+
+downloadDiagBtn.addEventListener('click', () => {
+  void (async () => {
+    const blob = new Blob([await diagnosticsText()], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `tinymodel-diagnostics-${new Date().toISOString().slice(0, 10)}.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+  })();
+});
+
+document.querySelector<HTMLButtonElement>('#dismiss-whats-new')!.addEventListener('click', () => {
+  const el = document.querySelector<HTMLDivElement>('#whats-new')!;
+  localStorage.setItem(WHATS_NEW_KEY, el.dataset.hash ?? '');
+  el.hidden = true;
 });
 
 /* ---------- benchmark run ---------- */
@@ -1590,6 +1639,7 @@ renderActivity();
 void renderRecipes();
 void renderCatalogStats();
 void renderLatestUpdate();
+void renderWhatsNew();
 
 if (isPlayground) {
   if (requestedPrompt) {
