@@ -49,6 +49,7 @@ const limitsEl = document.querySelector<HTMLElement>('#limits')!;
 const detailEl = document.querySelector<HTMLElement>('#model-detail')!;
 const aboutEl = document.querySelector<HTMLElement>('#about-page')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
+const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
 
 const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
@@ -265,6 +266,7 @@ function benchText(modelId: string): string {
 
 function updateBench(): void {
   benchEl.textContent = `Your device: ${benchText(currentModel)}.`;
+  renderSparkline(benchSparkEl, currentModel);
 }
 
 /* ---------- benchmark run ---------- */
@@ -330,17 +332,15 @@ function renderHistory(modelId: string): void {
     item.append(speed, meta);
     list.append(item);
   }
-  renderSparkline(modelId);
 }
 
-function renderSparkline(modelId: string): void {
-  const wrap = document.querySelector<HTMLDivElement>('#history-spark')!;
+function renderSparkline(target: HTMLElement, modelId: string): void {
   const entries = readBenchmarks()
     .filter((entry) => entry.model === modelId)
     .sort((a, b) => a.at - b.at)
     .slice(-10);
-  wrap.replaceChildren();
-  wrap.hidden = entries.length < 2;
+  target.replaceChildren();
+  target.hidden = entries.length < 2;
   if (entries.length < 2) return;
 
   const width = 100;
@@ -371,7 +371,7 @@ function renderSparkline(modelId: string): void {
   label.className = 'sparkline-label';
   label.textContent = `${min.toFixed(1)}–${max.toFixed(1)} tok/s · last ${entries.length} runs`;
 
-  wrap.append(svg, label);
+  target.append(svg, label);
 }
 
 /* ---------- model detail page ---------- */
@@ -407,6 +407,7 @@ function renderModelDetail(id: string): void {
   document.querySelector<HTMLAnchorElement>('#detail-bench-btn')!.href =
     `/playground?model=${encodeURIComponent(model.id)}&benchmark=1`;
   renderHistory(model.id);
+  renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, model.id);
 
   const detailPrompts = document.querySelector<HTMLElement>('#detail-prompts')!;
   detailPrompts.replaceChildren();
