@@ -1,0 +1,80 @@
+import { render } from 'solid-js/web';
+
+function About() {
+  return (
+    <>
+      <a class="back-link" href="/">← tinymodel.stream</a>
+      <h1 class="detail-name">How it works</h1>
+      <p class="detail-note">
+        Everything here runs in your browser. There is no backend, no API key and no account -
+        the only thing that leaves your device is the request for the model and runtime files.
+      </p>
+      <dl class="detail-specs about-specs">
+        <div>
+          <dt>Tokens</dt>
+          <dd>
+            Models don't read words, they read <em>tokens</em> - chunks of text a few characters
+            long. A reply is generated one token at a time, which is why answers stream in.
+          </dd>
+        </div>
+        <div>
+          <dt>Quantization</dt>
+          <dd>
+            Open weights are usually stored at 16 bits per number. This site downloads 4-bit
+            versions instead - q4f16 on WebGPU, q4 on CPU. That cuts SmolLM2 135M from roughly
+            270 MB to ~118 MB, at the cost of a little accuracy.
+          </dd>
+        </div>
+        <div>
+          <dt>Why R2</dt>
+          <dd>
+            Cloudflare caps each deployed asset at 25 MiB, and the ONNX Runtime WebAssembly binary
+            is 25.6 MiB - just over the line. It lives in an R2 bucket at assets.tinymodel.stream
+            and is fetched on first use, exactly like the weights.
+          </dd>
+        </div>
+        <div>
+          <dt>Privacy</dt>
+          <dd>
+            Nothing you type is sent anywhere. Open DevTools while a model answers: no network
+            request carries your text. Weights and runtime files download once and are cached by
+            the browser.
+          </dd>
+        </div>
+        <div>
+          <dt>Limits</dt>
+          <dd>
+            These are 135M-500M parameter models, not frontier systems. They invent facts, are
+            weak at math and long documents, and don't know recent events. The
+            <a href="/#limits">honest limits</a> section spells this out.
+          </dd>
+        </div>
+        <div>
+          <dt>Speed</dt>
+          <dd>
+            Measured on a CPU-only test machine (no GPU): the 135M benchmark runs at about 3.9
+            tokens/s (76 tokens in ~20s), a first model load takes ~8s, and an offline reload
+            starts answering in ~1.4s. A WebGPU-capable device is much faster - the playground
+            reports your own numbers.
+          </dd>
+        </div>
+        <div>
+          <dt>Stack</dt>
+          <dd>
+            Vite + TypeScript with SolidJS for interactive pages, Transformers.js v4 for inference
+            in a Web Worker, a service worker for offline use, deployed as a Workers static site.
+            The source is
+            <a href="https://github.com/0xtejasm/tinymodel-stream" target="_blank" rel="noreferrer">
+              on GitHub
+            </a>
+            .
+          </dd>
+        </div>
+      </dl>
+    </>
+  );
+}
+
+export function renderAboutPage(root: HTMLElement): void {
+  render(() => <About />, root);
+}

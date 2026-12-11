@@ -1,6 +1,7 @@
 import './style.css';
 import { DEFAULT_MODEL, MODELS, type ModelInfo } from './models';
 import { renderCookbook } from './cookbook';
+import { renderAboutPage } from './about';
 import { renderChangelogPage } from './changelog';
 import { loadChangelog } from './changelog-data';
 
@@ -123,6 +124,7 @@ function applyRoute(): void {
       'Chat with tiny language models that run entirely in your browser - no server, no API key.',
     );
   } else if (isAbout) {
+    renderAboutPage(document.querySelector<HTMLElement>('#about-page')!);
     setPageMeta(
       'How it works · tinymodel.stream',
       'Tokens, quantization, the R2-hosted runtime, privacy and limits - how tinymodel.stream works.',
