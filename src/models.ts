@@ -109,6 +109,21 @@ export const MODELS: ModelInfo[] = [
       'Summarize in one line: The train was delayed by an hour.',
     ],
   },
+  {
+    id: 'Xenova/TinyLlama-1.1B-Chat-v1.0',
+    name: 'TinyLlama 1.1B Chat',
+    params: '1.1B',
+    license: 'Apache-2.0',
+    approxSize: '~714 MB',
+    note: 'Biggest model that fits here; slower on CPU.',
+    goodAt: 'Longer chat answers, drafting, simple explanations.',
+    notFor: 'Instant replies on weak hardware, precise facts.',
+    examples: [
+      'Explain what quantization is in two sentences.',
+      'Draft a short friendly reply to a customer asking for a refund.',
+      'Turn these notes into a to-do list: buy milk, call Ada, ship the report.',
+    ],
+  },
 ];
 
 /** Measured grounded scores (CPU-only test machine, one run each). */
