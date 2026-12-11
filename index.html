@@ -165,6 +165,10 @@
 
           <button id="jump" class="jump" type="button" hidden>↓ Latest</button>
 
+          <div class="example-row" id="example-row" hidden>
+            <button id="insert-example" class="text-btn" type="button"></button>
+          </div>
+
           <form class="composer" id="composer">
             <textarea
               id="prompt"
@@ -261,6 +265,7 @@
         <div class="cookbook-controls">
           <button id="filter-cached" class="text-btn" type="button" aria-pressed="false">All recipes</button>
         </div>
+        <p class="cookbook-summary" id="cookbook-summary" hidden></p>
         <div class="recipe-grid" id="recipe-grid"></div>
         <p class="muted small" id="cookbook-empty" hidden>
           No recipes for cached models yet - run one in the playground first.

@@ -65,6 +65,8 @@ const retryBtn = document.querySelector<HTMLButtonElement>('#retry')!;
 const noteInputEl = document.querySelector<HTMLInputElement>('#model-note')!;
 const saveNoteBtn = document.querySelector<HTMLButtonElement>('#save-note')!;
 const usageEl = document.querySelector<HTMLSpanElement>('#usage')!;
+const exampleRow = document.querySelector<HTMLDivElement>('#example-row')!;
+const insertExampleBtn = document.querySelector<HTMLButtonElement>('#insert-example')!;
 const detailNoteInput = document.querySelector<HTMLInputElement>('#detail-note-input')!;
 const detailSaveNoteBtn = document.querySelector<HTMLButtonElement>('#detail-save-note')!;
 const rateUpBtn = document.querySelector<HTMLButtonElement>('#rate-up')!;
@@ -522,6 +524,15 @@ async function renderRecipes(): Promise<void> {
   const sorted = [...visible].sort(
     (a, b) => Number(recipeFavorites.has(b.task)) - Number(recipeFavorites.has(a.task)),
   );
+  const summary = document.querySelector<HTMLParagraphElement>('#cookbook-summary')!;
+  const lastUsed = localStorage.getItem(LAST_RECIPE_KEY);
+  const bits: string[] = [];
+  if (recipeFavorites.size > 0) {
+    bits.push(`${recipeFavorites.size} favorite${recipeFavorites.size === 1 ? '' : 's'}`);
+  }
+  if (lastUsed) bits.push(`last used: ${lastUsed}`);
+  summary.hidden = bits.length === 0;
+  summary.textContent = bits.join(' · ');
   grid.replaceChildren();
   empty.hidden = sorted.length > 0;
   for (const recipe of sorted) {
@@ -553,7 +564,6 @@ async function renderRecipes(): Promise<void> {
       void renderRecipes();
     });
     right.append(modelLink, fav);
-    const lastUsed = localStorage.getItem(LAST_RECIPE_KEY);
     if (lastUsed === recipe.task) {
       const tag = document.createElement('span');
       tag.className = 'recipe-last';
@@ -1198,6 +1208,24 @@ function shortFile(file: string | undefined): string {
   return file.split('/').pop() ?? file;
 }
 
+/** Replace the first angle-bracket placeholder with a plausible example. */
+const EXAMPLE_TEXT: Record<string, string> = {
+  text: 'The city council approved the new budget on Tuesday. The plan adds two bus lines and restores library funding. Construction starts in spring and takes about a year.',
+  message: 'send me the report right now',
+  review: 'The battery lasts forever and the screen is gorgeous.',
+  sentence: 'The model runs entirely in your browser.',
+};
+
+function exampleFor(name: string): string {
+  return EXAMPLE_TEXT[name] ?? `An example ${name}. Replace it with your own.`;
+}
+
+function updateExampleHelper(): void {
+  const match = promptEl.value.match(/<([a-z][a-z ]*)>/);
+  exampleRow.hidden = !match;
+  if (match) insertExampleBtn.textContent = `Insert example: ${match[0]}`;
+}
+
 function autoGrow(): void {
   promptEl.style.height = 'auto';
   promptEl.style.height = `${Math.min(promptEl.scrollHeight, 160)}px`;
@@ -1234,7 +1262,19 @@ promptEl.addEventListener('keydown', (event) => {
   }
 });
 
-promptEl.addEventListener('input', autoGrow);
+promptEl.addEventListener('input', () => {
+  autoGrow();
+  updateExampleHelper();
+});
+
+insertExampleBtn.addEventListener('click', () => {
+  const match = promptEl.value.match(/<([a-z][a-z ]*)>/);
+  if (!match) return;
+  promptEl.value = promptEl.value.replace(match[0], exampleFor(match[1]));
+  autoGrow();
+  updateExampleHelper();
+  promptEl.focus();
+});
 
 chatEl.addEventListener('scroll', () => {
   const show = !nearBottom() && chatEl.scrollHeight > chatEl.clientHeight + 10;
@@ -1476,6 +1516,7 @@ if (isPlayground) {
   if (requestedPrompt) {
     promptEl.value = requestedPrompt;
     autoGrow();
+    updateExampleHelper();
   }
   void pickDevice().then((device) => {
     preferredDevice = device;
