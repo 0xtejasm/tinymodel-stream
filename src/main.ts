@@ -23,6 +23,7 @@ const benchResult = document.querySelector<HTMLDivElement>('#bench-result')!;
 const benchResultText = document.querySelector<HTMLSpanElement>('#bench-result-text')!;
 const copyBenchBtn = document.querySelector<HTMLButtonElement>('#copy-bench')!;
 const clearHistoryBtn = document.querySelector<HTMLButtonElement>('#clear-history')!;
+const copyPromptsBtn = document.querySelector<HTMLButtonElement>('#copy-prompts')!;
 const jumpBtn = document.querySelector<HTMLButtonElement>('#jump')!;
 const form = document.querySelector<HTMLFormElement>('#composer')!;
 const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
@@ -57,6 +58,7 @@ const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
 const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
 function applyRoute(): void {
+  updateCanonical();
   const showLanding = !isPlayground && !isAbout && modelDetailId === null;
   landingSections.forEach((el) => {
     el.hidden = !showLanding;
@@ -72,6 +74,16 @@ function applyRoute(): void {
   } else if (modelDetailId !== null) {
     renderModelDetail(modelDetailId);
   }
+}
+
+/** One canonical URL per page: query params like ?theme= are ignored. */
+function updateCanonical(): void {
+  const path = location.pathname.replace(/\/+$/, '') || '/';
+  const canonical = `https://tinymodel.stream${path}`;
+  const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (link) link.href = canonical;
+  const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+  if (ogUrl) ogUrl.content = canonical;
 }
 
 /* ---------- theme ---------- */
@@ -165,6 +177,7 @@ const BENCH_MAX_NEW_TOKENS = 32;
 
 let benchmark: { index: number; tokens: number; ms: number } | null = null;
 let lastBenchSummary = '';
+let currentExamples: string[] = [];
 
 if (!MODELS.some((model) => model.id === currentModel)) currentModel = DEFAULT_MODEL;
 
@@ -423,6 +436,7 @@ function renderModelDetail(id: string): void {
   const model = MODELS.find((entry) => entry.id === id);
 
   if (!model) {
+    currentExamples = [];
     detailName.textContent = 'Model not found';
     detailMeta.textContent = '';
     detailNote.textContent = 'That model is not in the catalog.';
@@ -450,6 +464,7 @@ function renderModelDetail(id: string): void {
 
   const detailPrompts = document.querySelector<HTMLElement>('#detail-prompts')!;
   detailPrompts.replaceChildren();
+  currentExamples = model.examples;
   for (const example of model.examples) {
     const link = document.createElement('a');
     link.className = 'suggestion';
@@ -739,6 +754,20 @@ clearHistoryBtn.addEventListener('click', () => {
   localStorage.setItem(BENCH_KEY, JSON.stringify(remaining));
   renderModelDetail(modelDetailId);
   updateBench();
+});
+
+copyPromptsBtn.addEventListener('click', () => {
+  void (async () => {
+    try {
+      await navigator.clipboard.writeText(currentExamples.join('\n'));
+      copyPromptsBtn.textContent = 'Copied';
+    } catch {
+      copyPromptsBtn.textContent = 'Copy failed';
+    }
+    window.setTimeout(() => {
+      copyPromptsBtn.textContent = 'Copy all';
+    }, 1500);
+  })();
 });
 
 copyBenchBtn.addEventListener('click', () => {

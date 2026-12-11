@@ -971,6 +971,13 @@ textarea::placeholder {
   gap: 0.55rem;
 }
 
+.detail-examples-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
 .detail-history {
   margin-top: 2rem;
   display: grid;
