@@ -62,6 +62,7 @@ const retryBtn = document.querySelector<HTMLButtonElement>('#retry')!;
 const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
 const cacheBreakdownEl = document.querySelector<HTMLSpanElement>('#cache-breakdown')!;
 const clearCacheBtn = document.querySelector<HTMLButtonElement>('#clear-cache')!;
+const copyDiagBtn = document.querySelector<HTMLButtonElement>('#copy-diag')!;
 
 const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 
@@ -384,6 +385,32 @@ async function updateCacheInfo(): Promise<void> {
   clearCacheBtn.disabled = total === 0;
 }
 
+/** Mark models already stored locally in the model dropdown. */
+async function updateModelOptions(): Promise<void> {
+  for (const model of MODELS) {
+    const { runtime, weights } = await cachedModelState(model.id);
+    const option = [...modelSelect.options].find((entry) => entry.value === model.id);
+    if (!option) continue;
+    const base = `${model.name} (${model.approxSize})`;
+    option.textContent = weights ? `${base} · ${runtime ? 'cached' : 'weights cached'}` : base;
+  }
+}
+
+/** Everything a bug report needs, except anything the user typed. */
+async function diagnosticsText(): Promise<string> {
+  const model = MODELS.find((entry) => entry.id === currentModel);
+  const { shell, runtime, weights } = await cachedBreakdown();
+  return [
+    'tinymodel.stream diagnostics',
+    `url: ${location.href}`,
+    `model: ${model?.name ?? currentModel} (${currentModel})`,
+    `backend: preferred ${preferredDevice}, loaded ${loadedDevice ?? 'none'}`,
+    `webgpu available: ${'gpu' in navigator}`,
+    `cache: shell ${megabytes(shell)} · runtime ${megabytes(runtime)} · weights ${megabytes(weights)}`,
+    `user agent: ${navigator.userAgent}`,
+  ].join('\n');
+}
+
 /** What is already stored for a given model: runtime and/or weights. */
 async function cachedModelState(modelId: string): Promise<{ runtime: boolean; weights: boolean }> {
   let runtime = false;
@@ -442,9 +469,24 @@ clearCacheBtn.addEventListener('click', () => {
       }
     }
     await updateCacheInfo();
+    await updateModelOptions();
     clearCacheBtn.textContent = 'Cleared';
     window.setTimeout(() => {
       clearCacheBtn.textContent = 'Clear cached models';
+    }, 1500);
+  })();
+});
+
+copyDiagBtn.addEventListener('click', () => {
+  void (async () => {
+    try {
+      await navigator.clipboard.writeText(await diagnosticsText());
+      copyDiagBtn.textContent = 'Copied';
+    } catch {
+      copyDiagBtn.textContent = 'Copy failed';
+    }
+    window.setTimeout(() => {
+      copyDiagBtn.textContent = 'Copy diagnostics';
     }, 1500);
   })();
 });
@@ -706,6 +748,7 @@ function handleWorkerMessage(message: any): void {
       setComposerEnabled(true);
       benchmarkBtn.disabled = false;
       void updateCacheInfo();
+      void updateModelOptions();
       if (benchmarkRequested) {
         benchmarkRequested = false;
         startBenchmark();
@@ -1061,4 +1104,5 @@ if (isPlayground) {
     showGate();
   });
   void updateCacheInfo();
+  void updateModelOptions();
 }

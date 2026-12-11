@@ -647,6 +647,12 @@ select:focus-visible {
   letter-spacing: 0.02em;
 }
 
+.cache-actions {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
 .retry-row {
   display: flex;
   justify-content: flex-start;
