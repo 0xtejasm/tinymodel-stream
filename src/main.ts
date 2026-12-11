@@ -583,6 +583,9 @@ async function diagnosticsText(): Promise<string> {
     `note: ${noteFor(currentModel) || 'none'}`,
     `rating: ${ratingFor(currentModel) ?? 'none'}`,
     `score: ${scoreFor(currentModel)?.score ?? 'none'}`,
+    ...((scoreFor(currentModel)?.prompts ?? []).length > 0
+      ? [`score prompts: ${scoreFor(currentModel)!.prompts.map((entry) => entry.score).join('/')}`]
+      : []),
     last
       ? `last sample: ${last.tokPerSec.toFixed(1)} tok/s · ${last.tokens ?? '?'} tok · ${last.device.toUpperCase()} · ${last.kind ?? 'chat'} · ${new Date(last.at).toISOString()}`
       : 'last sample: none',
@@ -649,7 +652,10 @@ function finishBenchmark(): void {
   );
   recordScore(modelId, score, tokPerSec, details);
   const modelName = MODELS.find((entry) => entry.id === modelId)?.name ?? modelId;
-  lastBenchSummary = `tinymodel.stream benchmark · ${modelName} · ${device.toUpperCase()} · ${tokPerSec.toFixed(1)} tok/s · score ${score}/100 · ${benchmark.tokens} tokens · https://tinymodel.stream/models/${modelId}`;
+  const breakdown = details
+    .map((entry) => `  ${String(entry.score).padStart(3)}  ${entry.prompt.replace(/\s+/g, ' ').slice(0, 50)}`)
+    .join('\n');
+  lastBenchSummary = `tinymodel.stream benchmark · ${modelName} · ${device.toUpperCase()} · ${tokPerSec.toFixed(1)} tok/s · score ${score}/100 · ${benchmark.tokens} tokens · https://tinymodel.stream/models/${modelId}${breakdown ? `\n${breakdown}` : ''}`;
   benchResult.hidden = false;
   benchResultText.textContent = lastBenchSummary;
   copyBenchBtn.textContent = 'Copy result';
