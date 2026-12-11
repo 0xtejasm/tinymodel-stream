@@ -178,7 +178,9 @@ function Cookbook() {
             <For each={REFERENCE_SCORES}>
               {([name, score]) => (
                 <tr>
-                  <th scope="row">{name}</th>
+                  <th scope="row">
+                    <a href={`/models/${MODELS.find((entry) => entry.name === name)?.id ?? ''}`}>{name}</a>
+                  </th>
                   <td>{score}</td>
                 </tr>
               )}
