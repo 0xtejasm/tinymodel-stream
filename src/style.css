@@ -703,6 +703,23 @@ select:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.rate-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.rate-btn {
+  font-size: 0.85rem;
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.rate-btn[aria-pressed='true'] {
+  filter: none;
+  opacity: 1;
+}
+
 .detail-history .note-row {
   margin: 0.1rem 0 0.3rem;
 }

@@ -64,6 +64,8 @@ const saveNoteBtn = document.querySelector<HTMLButtonElement>('#save-note')!;
 const usageEl = document.querySelector<HTMLSpanElement>('#usage')!;
 const detailNoteInput = document.querySelector<HTMLInputElement>('#detail-note-input')!;
 const detailSaveNoteBtn = document.querySelector<HTMLButtonElement>('#detail-save-note')!;
+const rateUpBtn = document.querySelector<HTMLButtonElement>('#rate-up')!;
+const rateDownBtn = document.querySelector<HTMLButtonElement>('#rate-down')!;
 const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
 const cacheBreakdownEl = document.querySelector<HTMLSpanElement>('#cache-breakdown')!;
 const clearCacheBtn = document.querySelector<HTMLButtonElement>('#clear-cache')!;
@@ -309,6 +311,7 @@ function updateMeta(): void {
     : '';
   chatModel.textContent = model ? model.name : '-';
   noteInputEl.value = noteFor(currentModel);
+  updateRatingButtons();
   updateBench();
 }
 
@@ -403,6 +406,37 @@ function saveNote(): void {
 
 function updateUsage(): void {
   usageEl.textContent = `session: ${sessionTurns} turns · ${sessionTokens} tok`;
+}
+
+/* ---------- model ratings (kept on this device) ---------- */
+
+const RATINGS_KEY = 'tinymodel.ratings';
+
+function readRatings(): Record<string, 'up' | 'down'> {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(RATINGS_KEY) ?? '{}');
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, 'up' | 'down'>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function ratingFor(modelId: string): 'up' | 'down' | null {
+  return readRatings()[modelId] ?? null;
+}
+
+function updateRatingButtons(): void {
+  const rating = ratingFor(currentModel);
+  rateUpBtn.setAttribute('aria-pressed', String(rating === 'up'));
+  rateDownBtn.setAttribute('aria-pressed', String(rating === 'down'));
+}
+
+function toggleRating(vote: 'up' | 'down'): void {
+  const ratings = readRatings();
+  if (ratings[currentModel] === vote) delete ratings[currentModel];
+  else ratings[currentModel] = vote;
+  localStorage.setItem(RATINGS_KEY, JSON.stringify(ratings));
+  updateRatingButtons();
 }
 
 /** Human-friendly age of a timestamp. */
@@ -537,6 +571,7 @@ async function diagnosticsText(): Promise<string> {
     `webgpu available: ${'gpu' in navigator}`,
     `cache: shell ${megabytes(shell)} · runtime ${megabytes(runtime)} · weights ${megabytes(weights)}`,
     `note: ${noteFor(currentModel) || 'none'}`,
+    `rating: ${ratingFor(currentModel) ?? 'none'}`,
     last
       ? `last sample: ${last.tokPerSec.toFixed(1)} tok/s · ${last.tokens ?? '?'} tok · ${last.device.toUpperCase()} · ${last.kind ?? 'chat'} · ${new Date(last.at).toISOString()}`
       : 'last sample: none',
@@ -1129,6 +1164,9 @@ retryBtn.addEventListener('click', () => {
 });
 
 saveNoteBtn.addEventListener('click', saveNote);
+
+rateUpBtn.addEventListener('click', () => toggleRating('up'));
+rateDownBtn.addEventListener('click', () => toggleRating('down'));
 
 sortModelsBtn.addEventListener('click', () => {
   catalogSort = catalogSort === 'size' ? 'params' : 'size';
