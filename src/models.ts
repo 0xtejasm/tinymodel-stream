@@ -96,4 +96,13 @@ export const MODELS: ModelInfo[] = [
   },
 ];
 
+/** Measured grounded scores (CPU-only test machine, one run each). */
+export const REFERENCE_SCORES: [string, string][] = [
+  ['SmolLM2 135M', '55'],
+  ['SmolLM2 360M', '62'],
+  ['Qwen2.5 0.5B', '100'],
+  ['Qwen3 0.6B', '45'],
+  ['Qwen2.5 1.5B', 'not scored'],
+];
+
 export const DEFAULT_MODEL = MODELS[1].id;

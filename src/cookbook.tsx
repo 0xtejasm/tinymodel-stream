@@ -1,6 +1,6 @@
 import { createMemo, createSignal, For, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
-import { MODELS } from './models';
+import { MODELS, REFERENCE_SCORES } from './models';
 import { RECIPES } from './recipes';
 
 // First slice of the SolidJS migration: the whole cookbook page lives here.
@@ -165,6 +165,27 @@ function Cookbook() {
       <p class="muted small" id="cookbook-empty" hidden={visible().length > 0}>
         No recipes for cached models yet - run one in the playground first.
       </p>
+      <div class="table-wrap">
+        <table class="compare-table score-table">
+          <caption class="mono-label">Reference scores · CPU-only test machine, one run each</caption>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Grounded score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={REFERENCE_SCORES}>
+              {([name, score]) => (
+                <tr>
+                  <th scope="row">{name}</th>
+                  <td>{score}</td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

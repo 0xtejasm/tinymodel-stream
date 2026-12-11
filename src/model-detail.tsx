@@ -1,6 +1,6 @@
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
-import { MODELS } from './models';
+import { MODELS, REFERENCE_SCORES } from './models';
 import type { BenchmarkEntry, EvalEntry } from './types';
 
 export interface ModelDetailApi {
@@ -20,14 +20,6 @@ export interface ModelDetailApi {
   requestBenchmark: (modelId: string) => void;
   lastBenchSummary: () => string;
 }
-
-const REFERENCE_SCORES: [string, string][] = [
-  ['SmolLM2 135M', '55'],
-  ['SmolLM2 360M', '62'],
-  ['Qwen2.5 0.5B', '100'],
-  ['Qwen3 0.6B', '45'],
-  ['Qwen2.5 1.5B', 'not scored'],
-];
 
 function Sparkline(props: { samples: BenchmarkEntry[] }) {
   const points = () => {
