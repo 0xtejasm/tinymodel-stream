@@ -1,9 +1,7 @@
 // tinymodel.stream service worker.
-// Navigations stay fresh (network first, cache fallback when offline);
-// same-origin assets are cached after first use. Model weights are
-// cached by Transformers.js itself, and the R2 runtime is immutably
-// HTTP-cached, so both keep working offline without this worker
-// cloning their (large) response streams.
+// Navigations stay fresh (network first, cache fallback when offline).
+// Same-origin assets, the R2 runtime and model weights are cached after
+// first use (status-200, non-Range responses only).
 const CACHE = 'tinymodel-v2';
 // Hashed entry assets are injected by scripts/postbuild.mjs.
 const BUILD_ASSETS = [];
@@ -73,6 +71,13 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.origin === self.location.origin) {
+    event.respondWith(cacheFirst(request));
+    return;
+  }
+
+  // Runtime WASM (R2) and model weights (Hugging Face): cache status-200
+  // responses only; Range probes and partial responses are never cached.
+  if (url.hostname === 'assets.tinymodel.stream' || url.hostname.endsWith('huggingface.co')) {
     event.respondWith(cacheFirst(request));
   }
 });
