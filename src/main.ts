@@ -27,7 +27,6 @@ const benchmarkBtn = document.querySelector<HTMLButtonElement>('#benchmark')!;
 const benchResult = document.querySelector<HTMLDivElement>('#bench-result')!;
 const benchResultText = document.querySelector<HTMLSpanElement>('#bench-result-text')!;
 const copyBenchBtn = document.querySelector<HTMLButtonElement>('#copy-bench')!;
-const clearHistoryBtn = document.querySelector<HTMLButtonElement>('#clear-history')!;
 const copyPromptsBtn = document.querySelector<HTMLButtonElement>('#copy-prompts')!;
 const jumpBtn = document.querySelector<HTMLButtonElement>('#jump')!;
 const form = document.querySelector<HTMLFormElement>('#composer')!;
@@ -49,15 +48,6 @@ const updateReload = document.querySelector<HTMLButtonElement>('#update-reload')
 const offlineBadge = document.querySelector<HTMLDivElement>('#offline-badge')!;
 const onboardingEl = document.querySelector<HTMLDivElement>('#onboarding')!;
 const dismissOnboardingBtn = document.querySelector<HTMLButtonElement>('#dismiss-onboarding')!;
-const detailBenchResult = document.querySelector<HTMLDivElement>('#detail-bench-result')!;
-const detailBenchText = document.querySelector<HTMLSpanElement>('#detail-bench-text')!;
-const detailBenchCopy = document.querySelector<HTMLButtonElement>('#detail-bench-copy')!;
-const compareToggleBtn = document.querySelector<HTMLButtonElement>('#compare-toggle')!;
-const compareModelSelect = document.querySelector<HTMLSelectElement>('#compare-model')!;
-const compareRunsWrap = document.querySelector<HTMLDivElement>('#compare-runs-wrap')!;
-const compareNameA = document.querySelector<HTMLTableCellElement>('#compare-name-a')!;
-const compareNameB = document.querySelector<HTMLTableCellElement>('#compare-name-b')!;
-const compareRunsBody = document.querySelector<HTMLTableSectionElement>('#compare-runs-body')!;
 
 // The landing page, playground and model pages share one document; the URL
 // decides which one is shown. Unknown paths are served by the SPA fallback.
@@ -90,9 +80,6 @@ const exampleRow = document.querySelector<HTMLDivElement>('#example-row')!;
 const insertExampleBtn = document.querySelector<HTMLButtonElement>('#insert-example')!;
 const resetPromptBtn = document.querySelector<HTMLButtonElement>('#reset-prompt')!;
 const copyPromptLinkBtn = document.querySelector<HTMLButtonElement>('#copy-prompt-link')!;
-const detailNoteInput = document.querySelector<HTMLInputElement>('#detail-note-input')!;
-const detailSaveNoteBtn = document.querySelector<HTMLButtonElement>('#detail-save-note')!;
-const detailResetNoteBtn = document.querySelector<HTMLButtonElement>('#detail-reset-note')!;
 const rateUpBtn = document.querySelector<HTMLButtonElement>('#rate-up')!;
 const rateDownBtn = document.querySelector<HTMLButtonElement>('#rate-down')!;
 const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
@@ -235,13 +222,6 @@ lightMedia.addEventListener('change', () => {
   if (!localStorage.getItem(THEME_KEY)) applyTheme(null);
 });
 
-/** Keep a forced theme when linking to other pages. */
-function withTheme(href: string): string {
-  if (!forcedTheme) return href;
-  const url = new URL(href, location.origin);
-  url.searchParams.set('theme', forcedTheme);
-  return url.pathname + url.search;
-}
 
 function shareUrl(): string {
   const url = new URL(location.href);
@@ -416,7 +396,6 @@ let lastBenchSummary = '';
 let currentExamples: string[] = [];
 let sessionTurns = 0;
 let sessionTokens = 0;
-let evalFilter: 'all' | 'up' | 'down' = 'all';
 
 if (!MODELS.some((model) => model.id === currentModel)) currentModel = DEFAULT_MODEL;
 
@@ -934,22 +913,6 @@ async function updateCatalogCache(): Promise<void> {
 }
 
 /** What is already stored for a given model: runtime, weights, both or none. */
-async function updateDetailCache(modelId: string): Promise<void> {
-  const hint = document.querySelector<HTMLElement>('#detail-cache')!;
-  const model = MODELS.find((entry) => entry.id === modelId);
-  if (!model) {
-    hint.textContent = '';
-    return;
-  }
-  const { runtime, weights } = await cachedModelState(modelId);
-  const state = runtime && weights ? 'both' : weights ? 'weights' : runtime ? 'runtime' : 'none';
-  hint.textContent = {
-    both: 'Cached locally: runtime and weights - starts instantly.',
-    weights: 'Weights cached · the runtime (~26 MB) downloads once.',
-    runtime: `Runtime cached · first run downloads ${model.approxSize}.`,
-    none: `Nothing cached yet · first run downloads the runtime (~26 MB) + ${model.approxSize}.`,
-  }[state];
-}
 
 clearCacheBtn.addEventListener('click', () => {
   void (async () => {
@@ -1026,19 +989,6 @@ document.querySelector<HTMLButtonElement>('#dismiss-whats-new')!.addEventListene
   el.hidden = true;
 });
 
-detailBenchCopy.addEventListener('click', () => {
-  void (async () => {
-    try {
-      await navigator.clipboard.writeText(lastBenchSummary);
-      detailBenchCopy.textContent = 'Copied';
-    } catch {
-      detailBenchCopy.textContent = 'Copy failed';
-    }
-    window.setTimeout(() => {
-      detailBenchCopy.textContent = 'Copy result';
-    }, 1500);
-  })();
-});
 
 /* ---------- benchmark run ---------- */
 
@@ -1071,14 +1021,6 @@ function finishBenchmark(): void {
   statsEl.textContent = `Benchmark: ${tokPerSec.toFixed(1)} tok/s · ${seconds.toFixed(1)}s · saved on this device`;
   updateBench();
   window.dispatchEvent(new CustomEvent('tinymodel:benchmark-done'));
-  if (modelDetailId !== null && modelDetailId === modelId) {
-    renderHistory(modelDetailId);
-    renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, modelDetailId);
-    void updateDetailCache(modelDetailId);
-    detailBenchResult.hidden = false;
-    detailBenchText.textContent = lastBenchSummary;
-    detailBenchCopy.textContent = 'Copy result';
-  }
 }
 
 function startBenchmark(): void {
@@ -1092,28 +1034,6 @@ function startBenchmark(): void {
   runBenchmarkStep();
 }
 
-function renderHistory(modelId: string): void {
-  const list = document.querySelector<HTMLUListElement>('#history-list')!;
-  const empty = document.querySelector<HTMLParagraphElement>('#history-empty')!;
-  const entries = readBenchmarks()
-    .filter((entry) => entry.model === modelId)
-    .sort((a, b) => b.at - a.at)
-    .slice(0, 10);
-  list.replaceChildren();
-  empty.hidden = entries.length > 0;
-  clearHistoryBtn.disabled = entries.length === 0;
-  for (const entry of entries) {
-    const item = document.createElement('li');
-    const speed = document.createElement('span');
-    speed.className = 'history-speed';
-    speed.textContent = `${entry.tokPerSec.toFixed(1)} tok/s`;
-    const meta = document.createElement('span');
-    meta.className = 'history-meta';
-    meta.textContent = `${entry.kind ?? 'chat'} · ${entry.device.toUpperCase()} · ${entry.tokens ?? '?'} tok · ${new Date(entry.at).toLocaleDateString()}`;
-    item.append(speed, meta);
-    list.append(item);
-  }
-}
 
 function renderSparkline(target: HTMLElement, modelId: string): void {  const entries = readBenchmarks()
     .filter((entry) => entry.model === modelId)
@@ -1155,159 +1075,13 @@ function renderSparkline(target: HTMLElement, modelId: string): void {  const en
 }
 
 /** Recent thumbs up/down for a model, with the prompt that produced them. */
-function renderEvals(modelId: string): void {  const list = document.querySelector<HTMLUListElement>('#eval-list')!;
-  const entries = readEvals()
-    .filter((entry) => entry.model === modelId && (evalFilter === 'all' || entry.vote === evalFilter))
-    .sort((a, b) => b.at - a.at)
-    .slice(0, 5);
-  list.replaceChildren();
-  for (const entry of entries) {
-    const item = document.createElement('li');
-    const details = document.createElement('details');
-    const summary = document.createElement('summary');
-    summary.textContent = `${entry.vote === 'up' ? '👍' : '👎'} ${entry.prompt.replace(/\s+/g, ' ').slice(0, 60)} · ${relativeTime(entry.at)}`;
-    const reply = document.createElement('p');
-    reply.className = 'eval-reply';
-    reply.textContent = entry.reply;
-    details.append(summary, reply);
-    item.append(details);
-    list.append(item);
-  }
-}
 
-function samplesFor(modelId: string): BenchmarkEntry[] {
-  return readBenchmarks()
-    .filter((entry) => entry.model === modelId)
-    .sort((a, b) => b.at - a.at)
-    .slice(0, 5);
-}
 
-function sampleLabel(entry: BenchmarkEntry | undefined): string {
-  if (!entry) return 'no samples';
-  return `${entry.tokPerSec.toFixed(1)} tok/s · ${entry.kind ?? 'chat'} · ${entry.device.toUpperCase()} · ${relativeTime(entry.at)}`;
-}
 
 /** Side-by-side benchmark samples for this model and another one. */
-function renderCompareRuns(): void {
-  if (modelDetailId === null) return;
-  if (compareModelSelect.options.length === 0) {
-    for (const model of MODELS) {
-      if (model.id === modelDetailId) continue;
-      const option = document.createElement('option');
-      option.value = model.id;
-      option.textContent = model.name;
-      compareModelSelect.append(option);
-    }
-  }
-  const other = compareModelSelect.value || compareModelSelect.options[0]?.value;
-  const expanded = compareToggleBtn.getAttribute('aria-expanded') === 'true';
-  compareModelSelect.hidden = !expanded;
-  compareRunsWrap.hidden = !expanded;
-  if (!expanded || !other) return;
-
-  compareNameA.textContent = MODELS.find((model) => model.id === modelDetailId)?.name ?? modelDetailId;
-  compareNameB.textContent = MODELS.find((model) => model.id === other)?.name ?? other;
-  const a = samplesFor(modelDetailId);
-  const b = samplesFor(other);
-  compareRunsBody.replaceChildren();
-  for (let index = 0; index < Math.max(a.length, b.length, 1); index += 1) {
-    const row = document.createElement('tr');
-    const number = document.createElement('td');
-    number.textContent = String(index + 1);
-    const cellA = document.createElement('td');
-    cellA.textContent = sampleLabel(a[index]);
-    const cellB = document.createElement('td');
-    cellB.textContent = sampleLabel(b[index]);
-    const cellDelta = document.createElement('td');
-    if (a[index] && b[index]) {
-      const diff = a[index].tokPerSec - b[index].tokPerSec;
-      cellDelta.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(1)} tok/s`;
-    } else {
-      cellDelta.textContent = '-';
-    }
-    row.append(number, cellA, cellB, cellDelta);
-    compareRunsBody.append(row);
-  }
-
-  const bestOf = (list: BenchmarkEntry[]): number | null =>
-    list.length > 0 ? Math.max(...list.map((entry) => entry.tokPerSec)) : null;
-  const bestA = bestOf(a);
-  const bestB = bestOf(b);
-  const deltaEl = document.querySelector<HTMLParagraphElement>('#compare-delta')!;
-  if (bestA !== null && bestB !== null) {
-    const diff = bestA - bestB;
-    deltaEl.hidden = false;
-    deltaEl.textContent = `Best: ${bestA.toFixed(1)} vs ${bestB.toFixed(1)} tok/s (${diff >= 0 ? '+' : ''}${diff.toFixed(1)} vs ${compareNameB.textContent})`;
-  } else {
-    deltaEl.hidden = true;
-    deltaEl.textContent = '';
-  }
-}
 
 /* ---------- model detail page ---------- */
 
-function renderModelDetail(id: string): void {
-  const detailName = document.querySelector<HTMLElement>('#detail-name')!;
-  const detailMeta = document.querySelector<HTMLElement>('#detail-meta')!;
-  const detailNote = document.querySelector<HTMLElement>('#detail-note')!;
-  const detailSpecs = document.querySelector<HTMLElement>('#detail-specs')!;
-  const detailRun = document.querySelector<HTMLAnchorElement>('#detail-run')!;
-  const model = MODELS.find((entry) => entry.id === id);
-
-  if (!model) {
-    currentExamples = [];
-    detailName.textContent = 'Model not found';
-    detailMeta.textContent = '';
-    detailNote.textContent = 'That model is not in the catalog.';
-    detailSpecs.hidden = true;
-    detailRun.hidden = true;
-    setPageMeta('Model not found · tinymodel.stream', 'That model is not in the catalog.');
-    return;
-  }
-
-  detailName.textContent = model.name;
-  detailMeta.textContent = `${model.params} params · ${model.approxSize} · ${model.license}`;
-  detailNote.textContent = model.note;
-  document.querySelector<HTMLElement>('#detail-good')!.textContent = model.goodAt;
-  document.querySelector<HTMLElement>('#detail-bad')!.textContent = model.notFor;
-  document.querySelector<HTMLElement>('#detail-size')!.textContent = model.approxSize;
-  document.querySelector<HTMLElement>('#detail-params')!.textContent = model.params;
-  document.querySelector<HTMLElement>('#detail-license')!.textContent = model.license;
-  document.querySelector<HTMLElement>('#detail-bench')!.textContent = benchText(model.id);
-  detailRun.href = withTheme(`/playground?model=${encodeURIComponent(model.id)}`);
-  renderHistory(model.id);
-  renderEvals(model.id);
-  renderCompareRuns();
-  renderSparkline(document.querySelector<HTMLDivElement>('#history-spark')!, model.id);
-  const historyNote = document.querySelector<HTMLElement>('#history-note')!;
-  const note = noteFor(model.id);
-  const rating = ratingFor(model.id);
-  const noteParts: string[] = [];
-  if (note) noteParts.push(`Note: ${note}`);
-  if (rating) noteParts.push(`Rating: ${rating === 'up' ? '👍' : '👎'}`);
-  historyNote.hidden = noteParts.length === 0;
-  historyNote.textContent = noteParts.join(' · ');
-  detailNoteInput.value = note;
-  void updateDetailCache(model.id);
-
-  const detailPrompts = document.querySelector<HTMLElement>('#detail-prompts')!;
-  detailPrompts.replaceChildren();
-  currentExamples = model.examples;
-  for (const example of model.examples) {
-    const link = document.createElement('a');
-    link.className = 'suggestion';
-    link.href = withTheme(
-      `/playground?model=${encodeURIComponent(model.id)}&prompt=${encodeURIComponent(example)}`,
-    );
-    link.textContent = example;
-    detailPrompts.append(link);
-  }
-
-  setPageMeta(
-    `${model.name} · tinymodel.stream`,
-    `${model.name}: ${model.params} parameters, ${model.approxSize} download. ${model.note} Runs entirely in your browser.`,
-  );
-}
 
 async function pickDevice(): Promise<Device> {
   const forced = new URLSearchParams(location.search).get('device');
@@ -1689,36 +1463,9 @@ clearBtn.addEventListener('click', () => {
 
 benchmarkBtn.addEventListener('click', startBenchmark);
 
-clearHistoryBtn.addEventListener('click', () => {
-  if (modelDetailId === null) return;
-  const remaining = readBenchmarks().filter((entry) => entry.model !== modelDetailId);
-  localStorage.setItem(BENCH_KEY, JSON.stringify(remaining));
-  renderModelDetail(modelDetailId);
-  updateBench();
-});
 
-const evalFilterButtons = { all: '#eval-all', up: '#eval-up', down: '#eval-down' } as const;
-for (const filter of ['all', 'up', 'down'] as const) {
-  document
-    .querySelector<HTMLButtonElement>(evalFilterButtons[filter])!
-    .addEventListener('click', () => {
-      evalFilter = filter;
-      for (const key of ['all', 'up', 'down'] as const) {
-        document
-          .querySelector<HTMLButtonElement>(evalFilterButtons[key])!
-          .setAttribute('aria-pressed', String(key === filter));
-      }
-      if (modelDetailId !== null) renderEvals(modelDetailId);
-    });
-}
 
-compareToggleBtn.addEventListener('click', () => {
-  const expanded = compareToggleBtn.getAttribute('aria-expanded') === 'true';
-  compareToggleBtn.setAttribute('aria-expanded', String(!expanded));
-  renderCompareRuns();
-});
 
-compareModelSelect.addEventListener('change', renderCompareRuns);
 
 copyPromptsBtn.addEventListener('click', () => {
   void (async () => {
@@ -1774,19 +1521,6 @@ retryBtn.addEventListener('click', () => {
 
 // Run the benchmark from a model page without leaving it: reveal the
 // playground below the details, then let the consent gate come first.
-document.querySelector<HTMLButtonElement>('#detail-bench-inline')!.addEventListener('click', () => {
-  if (modelDetailId === null) return;
-  currentModel = modelDetailId;
-  modelSelect.value = currentModel;
-  benchmarkRequested = true;
-  playgroundEl.hidden = false;
-  updateMeta();
-  void pickDevice().then((device) => {
-    preferredDevice = device;
-    showGate();
-    playgroundEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-});
 
 saveNoteBtn.addEventListener('click', saveNote);
 
@@ -1816,29 +1550,8 @@ noteInputEl.addEventListener('keydown', (event) => {
   }
 });
 
-detailSaveNoteBtn.addEventListener('click', () => {  if (modelDetailId === null) return;
-  persistNote(modelDetailId, detailNoteInput.value);
-  flashSaved(detailSaveNoteBtn);
-  renderModelDetail(modelDetailId);
-});
 
-detailResetNoteBtn.addEventListener('click', () => {
-  if (modelDetailId === null) return;
-  persistNote(modelDetailId, '');
-  detailNoteInput.value = '';
-  renderModelDetail(modelDetailId);
-  detailResetNoteBtn.textContent = 'Cleared';
-  window.setTimeout(() => {
-    detailResetNoteBtn.textContent = 'Reset';
-  }, 1500);
-});
 
-detailNoteInput.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    detailSaveNoteBtn.click();
-  }
-});
 
 document.querySelectorAll<HTMLButtonElement>('.suggestion').forEach((chip) => {
   chip.addEventListener('click', () => {

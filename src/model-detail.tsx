@@ -70,7 +70,16 @@ export function ModelDetail(props: { modelId: string; api: ModelDetailApi }) {
   const [copyState, setCopyState] = createSignal('Copy result');
   const [promptsState, setPromptsState] = createSignal('Copy all');
 
-  const samples = createMemo(() =>
+  /** Keep a forced ?theme= when linking to the playground. */
+const themeParam = new URLSearchParams(location.search).get('theme');
+const withTheme = (href: string): string => {
+  if (themeParam !== 'light' && themeParam !== 'dark') return href;
+  const url = new URL(href, location.origin);
+  url.searchParams.set('theme', themeParam);
+  return url.pathname + url.search;
+};
+
+const samples = createMemo(() =>
     benchmarks()
       .filter((entry) => entry.model === props.modelId)
       .sort((a, b) => b.at - a.at),
@@ -188,7 +197,7 @@ export function ModelDetail(props: { modelId: string; api: ModelDetailApi }) {
         <div class="suggestions" id="detail-prompts">
           <For each={current.examples}>
             {(example) => (
-              <a class="suggestion" href={`/playground?model=${encodeURIComponent(current.id)}&prompt=${encodeURIComponent(example)}`}>
+              <a class="suggestion" href={withTheme(`/playground?model=${encodeURIComponent(current.id)}&prompt=${encodeURIComponent(example)}`)}>
                 {example}
               </a>
             )}
@@ -196,7 +205,7 @@ export function ModelDetail(props: { modelId: string; api: ModelDetailApi }) {
         </div>
       </div>
       <div class="detail-actions">
-        <a class="btn primary" id="detail-run" href={`/playground?model=${encodeURIComponent(current.id)}`}>Run this model</a>
+        <a class="btn primary" id="detail-run" href={withTheme(`/playground?model=${encodeURIComponent(current.id)}`)}>Run this model</a>
         <button id="detail-bench-inline" class="btn ghost" type="button" onClick={() => props.api.requestBenchmark(props.modelId)}>
           Run benchmark here
         </button>
