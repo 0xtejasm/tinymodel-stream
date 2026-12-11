@@ -68,6 +68,22 @@ npm run preview  # serve the production build
 
 Requires Node 20+.
 
+## Measured scores
+
+Grounded benchmark (fixed prompts: JSON extraction, summary coverage, polite rewrite),
+CPU-only test machine, one run each:
+
+| Model | Score | Speed |
+| --- | --- | --- |
+| SmolLM2 135M | 55 | 3.6 tok/s |
+| SmolLM2 360M | 62 | 1.2 tok/s |
+| Qwen2.5 0.5B | 100 | 0.9 tok/s |
+| Qwen3 0.6B | 45 | 0.9 tok/s |
+
+Bigger is not better here: the 0.5B Qwen beats both SmolLM2 sizes. Qwen2.5 1.5B was
+tried and removed after repeated out-of-memory failures. These are single runs on
+shared hardware - run `npm run audit` / the playground benchmark for your own numbers.
+
 ## Auditing
 
 Accessibility is checked with axe-core in a real browser:
