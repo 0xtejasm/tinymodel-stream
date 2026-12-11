@@ -57,6 +57,8 @@ const detailEl = document.querySelector<HTMLElement>('#model-detail')!;
 const aboutEl = document.querySelector<HTMLElement>('#about-page')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
+const retryRow = document.querySelector<HTMLDivElement>('#retry-row')!;
+const retryBtn = document.querySelector<HTMLButtonElement>('#retry')!;
 const cacheInfoEl = document.querySelector<HTMLSpanElement>('#cache-info')!;
 const cacheBreakdownEl = document.querySelector<HTMLSpanElement>('#cache-breakdown')!;
 const clearCacheBtn = document.querySelector<HTMLButtonElement>('#clear-cache')!;
@@ -220,10 +222,17 @@ if (modelGrid) {
     top.className = 'catalog-top';
     const name = document.createElement('h3');
     name.textContent = model.name;
+    const right = document.createElement('span');
+    right.className = 'catalog-top-right';
+    const badge = document.createElement('span');
+    badge.className = 'catalog-cache';
+    badge.dataset.model = model.id;
+    badge.hidden = true;
     const size = document.createElement('span');
     size.className = 'catalog-size';
     size.textContent = model.approxSize;
-    top.append(name, size);
+    right.append(badge, size);
+    top.append(name, right);
 
     const desc = document.createElement('p');
     desc.className = 'catalog-desc';
@@ -375,14 +384,8 @@ async function updateCacheInfo(): Promise<void> {
   clearCacheBtn.disabled = total === 0;
 }
 
-/** What is already stored for a given model: runtime, weights, both or none. */
-async function updateDetailCache(modelId: string): Promise<void> {
-  const hint = document.querySelector<HTMLElement>('#detail-cache')!;
-  const model = MODELS.find((entry) => entry.id === modelId);
-  if (!model) {
-    hint.textContent = '';
-    return;
-  }
+/** What is already stored for a given model: runtime and/or weights. */
+async function cachedModelState(modelId: string): Promise<{ runtime: boolean; weights: boolean }> {
   let runtime = false;
   let weights = false;
   if ('caches' in window) {
@@ -396,6 +399,30 @@ async function updateDetailCache(modelId: string): Promise<void> {
       }
     }
   }
+  return { runtime, weights };
+}
+
+/** Small "cached" badge on catalog cards for models already stored locally. */
+async function updateCatalogCache(): Promise<void> {
+  for (const badge of document.querySelectorAll<HTMLElement>('.catalog-cache')) {
+    const modelId = badge.dataset.model;
+    if (!modelId) continue;
+    const { runtime, weights } = await cachedModelState(modelId);
+    if (!weights) continue;
+    badge.hidden = false;
+    badge.textContent = runtime ? 'cached' : 'weights cached';
+  }
+}
+
+/** What is already stored for a given model: runtime, weights, both or none. */
+async function updateDetailCache(modelId: string): Promise<void> {
+  const hint = document.querySelector<HTMLElement>('#detail-cache')!;
+  const model = MODELS.find((entry) => entry.id === modelId);
+  if (!model) {
+    hint.textContent = '';
+    return;
+  }
+  const { runtime, weights } = await cachedModelState(modelId);
   const state = runtime && weights ? 'both' : weights ? 'weights' : runtime ? 'runtime' : 'none';
   hint.textContent = {
     both: 'Cached locally: runtime and weights - starts instantly.',
@@ -637,6 +664,8 @@ function startWorker(): void {
   loadedModel = null;
   loadedDevice = null;
   benchmark = null;
+  retryRow.hidden = true;
+  loadGate.hidden = true;
   clearChat();
   setComposerEnabled(false);
   benchmarkBtn.disabled = true;
@@ -716,6 +745,7 @@ function handleWorkerMessage(message: any): void {
       clearBtn.disabled = messages.length === 0;
       recordBenchmark(loadedModel ?? currentModel, message.tokensPerSec, message.tokens, loadedDevice ?? preferredDevice);
       updateBench();
+      void updateCacheInfo();
       statsEl.textContent = `${message.tokens} tokens · ${message.tokensPerSec.toFixed(1)} tok/s · ${(message.ms / 1000).toFixed(1)}s`;
       assistantEl = null;
       assistantText = '';
@@ -728,7 +758,8 @@ function handleWorkerMessage(message: any): void {
       }
       busy = false;
       chatEl.setAttribute('aria-busy', 'false');
-      setComposerEnabled(true);
+      if (ready) setComposerEnabled(true);
+      else retryRow.hidden = false;
       if (assistantEl) {
         assistantEl.classList.remove('streaming');
         if (!assistantText) assistantEl.textContent = `Error: ${message.message}`;
@@ -909,6 +940,10 @@ loadBtn.addEventListener('click', () => {
   startWorker();
 });
 
+retryBtn.addEventListener('click', () => {
+  startWorker();
+});
+
 document.querySelectorAll<HTMLButtonElement>('.suggestion').forEach((chip) => {
   chip.addEventListener('click', () => {
     promptEl.value = chip.dataset.prompt ?? '';
@@ -1014,6 +1049,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 // Routing runs last: everything above (storage keys, helpers) must be
 // initialised before the first render.
 applyRoute();
+void updateCatalogCache();
 
 if (isPlayground) {
   if (requestedPrompt) {

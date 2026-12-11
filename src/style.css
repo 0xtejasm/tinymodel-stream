@@ -647,6 +647,11 @@ select:focus-visible {
   letter-spacing: 0.02em;
 }
 
+.retry-row {
+  display: flex;
+  justify-content: flex-start;
+}
+
 .load-gate p {
   flex: 1;
   min-width: 14rem;
@@ -1187,6 +1192,24 @@ textarea::placeholder {
   font-size: 0.72rem;
   color: var(--accent);
   white-space: nowrap;
+}
+
+.catalog-cache {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.05rem 0.4rem;
+  white-space: nowrap;
+}
+
+.catalog-top-right {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
 }
 
 .catalog-desc {
