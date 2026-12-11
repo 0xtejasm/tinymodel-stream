@@ -81,22 +81,6 @@ export const MODELS: ModelInfo[] = [
       'Answer briefly: what is quantization?',
     ],
   },
-  {
-    id: 'onnx-community/Qwen2.5-1.5B-Instruct',
-    name: 'Qwen2.5 1.5B',
-    params: '1.5B',
-    license: 'Apache-2.0',
-    approxSize: '~1 GB',
-    memory: '~2 GB free memory',
-    note: 'Largest option; needs ~2 GB free memory and is slow on CPU.',
-    goodAt: 'Longer summaries, reasoning, multilingual drafts.',
-    notFor: 'Instant answers on weak hardware, low-memory devices.',
-    examples: [
-      'Summarize this in three bullets: <text>',
-      'Explain the difference between a token and a word.',
-      'Draft a short polite email asking for a status update.',
-    ],
-  },
 ];
 
 /** Measured grounded scores (CPU-only test machine, one run each). */
@@ -105,7 +89,6 @@ export const REFERENCE_SCORES: [string, string][] = [
   ['SmolLM2 360M', '62'],
   ['Qwen2.5 0.5B', '100'],
   ['Qwen3 0.6B', '45'],
-  ['Qwen2.5 1.5B', 'not scored'],
 ];
 
 export const DEFAULT_MODEL = MODELS[1].id;
