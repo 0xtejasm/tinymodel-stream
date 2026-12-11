@@ -1,0 +1,66 @@
+// tinymodel.stream service worker.
+// Navigations stay fresh (network first, cache fallback when offline);
+// same-origin assets are cached after first use. Model weights are
+// cached by Transformers.js itself, and the R2 runtime is immutably
+// HTTP-cached, so both keep working offline without this worker
+// cloning their (large) response streams.
+const CACHE = 'tinymodel-v2';
+const SHELL = ['/', '/manifest.webmanifest', '/tinymodels-logo.svg', '/icon-192.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(SHELL))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+async function cacheFirst(request) {
+  // Range probes and partial responses must never be cached.
+  if (request.headers.has('range')) return fetch(request);
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (
+    response.ok &&
+    response.status === 200 &&
+    (response.type === 'basic' || response.type === 'cors')
+  ) {
+    const cache = await caches.open(CACHE);
+    cache.put(request, response.clone()).catch(() => {});
+  }
+  return response;
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) ?? (await caches.match('/'))),
+    );
+    return;
+  }
+
+  if (url.origin === self.location.origin) {
+    event.respondWith(cacheFirst(request));
+  }
+});

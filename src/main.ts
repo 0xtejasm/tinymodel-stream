@@ -872,6 +872,13 @@ if (rotator) {
 
 /* ---------- init ---------- */
 
+// Offline support: cache the shell and model files after first use.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/sw.js');
+  });
+}
+
 // Routing runs last: everything above (storage keys, helpers) must be
 // initialised before the first render.
 applyRoute();
