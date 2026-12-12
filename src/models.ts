@@ -139,6 +139,21 @@ export const MODELS: ModelInfo[] = [
       'Translate to French: The model runs in your browser.',
     ],
   },
+  {
+    id: 'onnx-community/Qwen3-0.6B-Instruct-ONNX',
+    name: 'Qwen3 0.6B Instruct',
+    params: '0.6B',
+    license: 'Apache-2.0',
+    approxSize: '~570 MB',
+    note: 'Instruct-tuned Qwen3; chatty but uneven on structured tasks.',
+    goodAt: 'Conversation, short explanations, multilingual replies.',
+    notFor: 'STRICT JSON, math, long context.',
+    examples: [
+      'Explain what a token is in two sentences.',
+      'Rewrite politely: send me the report.',
+      'Translate to Spanish: The model runs in your browser.',
+    ],
+  },
 ];
 
 /** Measured grounded scores (CPU-only test machine, one run each). */
