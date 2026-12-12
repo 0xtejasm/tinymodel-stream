@@ -24,12 +24,13 @@ const paramCount = (params: string): number => {
 };
 
 function Catalog(props: { api: LandingApi }) {
-  const [sort, setSort] = createSignal<'size' | 'params'>('size');
+  const [sort, setSort] = createSignal<'size' | 'params' | 'score'>('size');
   const [filter, setFilter] = createSignal<'all' | 'rated'>('all');
   const [cached, setCached] = createSignal<Record<string, { runtime: boolean; weights: boolean }>>({});
   const [ratings, setRatings] = createSignal<Record<string, 'up' | 'down' | null>>({});
 
   onMount(() => {
+    if (MODELS.some((model) => props.api.scoreFor(model.id))) setSort('score');
     void (async () => {
       const entries: Record<string, { runtime: boolean; weights: boolean }> = {};
       for (const model of MODELS) entries[model.id] = await props.api.cachedModelState(model.id);
@@ -42,8 +43,13 @@ function Catalog(props: { api: LandingApi }) {
 
   const sorted = createMemo(() => {
     const list = MODELS.filter((model) => filter() === 'all' || ratings()[model.id]);
+    const score = (model: ModelInfo): number => props.api.scoreFor(model.id)?.score ?? -1;
     return [...list].sort((a, b) =>
-      sort() === 'size' ? sizeMb(a) - sizeMb(b) : paramCount(a.params) - paramCount(b.params),
+      sort() === 'score'
+        ? score(b) - score(a)
+        : sort() === 'size'
+          ? sizeMb(a) - sizeMb(b)
+          : paramCount(a.params) - paramCount(b.params),
     );
   });
 
@@ -100,7 +106,9 @@ function Catalog(props: { api: LandingApi }) {
               id="sort-models"
               class="text-btn"
               type="button"
-              onClick={() => setSort(sort() === 'size' ? 'params' : 'size')}
+              onClick={() =>
+                setSort(sort() === 'size' ? 'params' : sort() === 'params' ? 'score' : 'size')
+              }
             >
               Sort: {sort()}
             </button>
