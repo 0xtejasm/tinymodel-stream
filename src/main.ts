@@ -368,6 +368,7 @@ interface ScoreEntry {
   score: number;
   tokPerSec: number;
   at: number;
+  device: string;
   prompts: { prompt: string; score: number }[];
 }
 
@@ -384,10 +385,11 @@ function recordScore(
   modelId: string,
   score: number,
   tokPerSec: number,
+  device: string,
   prompts: { prompt: string; score: number }[],
 ): void {
   const scores = readScores();
-  scores[modelId] = { score, tokPerSec, at: Date.now(), prompts };
+  scores[modelId] = { score, tokPerSec, at: Date.now(), device, prompts };
   localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
 }
 
@@ -700,7 +702,7 @@ function finishBenchmark(): void {
   const score = Math.round(
     details.reduce((total, entry) => total + entry.score, 0) / Math.max(1, details.length),
   );
-  recordScore(modelId, score, tokPerSec, details);
+  recordScore(modelId, score, tokPerSec, device, details);
   const modelName = MODELS.find((entry) => entry.id === modelId)?.name ?? modelId;
   const breakdown = details
     .map((entry) => `  ${String(entry.score).padStart(3)}  ${entry.prompt.replace(/\s+/g, ' ').slice(0, 50)}`)
