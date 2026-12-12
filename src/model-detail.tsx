@@ -392,6 +392,11 @@ const samples = createMemo(() =>
             )}
           </For>
         </ul>
+        <Show when={shownEvals().length === 0}>
+          <p class="muted small" id="eval-empty">
+            No evaluated replies yet - rate an answer in the playground.
+          </p>
+        </Show>
         <div class="compare-runs">
           <div class="compare-head">
             <button
