@@ -41,6 +41,18 @@ export const RECIPES: Recipe[] = [
     why: 'Qwen is the strongest of the three at multilingual text - still check names.',
   },
   {
+    task: 'Write a tiny script',
+    modelId: 'onnx-community/Qwen2.5-Coder-0.5B-Instruct',
+    prompt: 'Write a Python one-liner that reverses a list. Answer with code only.',
+    why: 'The code-tuned 0.5B handles short snippets; read the output before running it.',
+  },
+  {
+    task: 'Draft a longer answer',
+    modelId: 'Xenova/TinyLlama-1.1B-Chat-v1.0',
+    prompt: 'Explain what quantization is in three short sentences.',
+    why: 'The largest model here keeps more context, but it is slow on CPU.',
+  },
+  {
     task: 'Explain simply',
     modelId: 'HuggingFaceTB/SmolLM2-360M-Instruct',
     prompt: 'Explain what a token is to a five year old, in two sentences.',
