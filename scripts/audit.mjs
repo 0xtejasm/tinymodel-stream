@@ -33,6 +33,7 @@ const targets = [
   ['/about', 'dark'],
   ['/cookbook', 'dark'],
   ['/changelog', 'dark'],
+  ['/does-not-exist', 'dark'],
 ];
 const runTags = { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'best-practice'] } };
 
