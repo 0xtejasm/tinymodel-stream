@@ -12,7 +12,7 @@ export interface LandingApi {
   readBenchmarks: () => BenchmarkEntry[];
   readEvals: () => EvalEntry[];
   ratingFor: (modelId: string) => 'up' | 'down' | null;
-  scoreFor: (modelId: string) => { score: number; tokPerSec: number; at: number } | null;
+  scoreFor: (modelId: string) => { score: number; tokPerSec: number; at: number; device?: string } | null;
   cachedModelState: (modelId: string) => Promise<{ runtime: boolean; weights: boolean }>;
   relativeTime: (at: number) => string;
 }
@@ -74,6 +74,15 @@ function Catalog(props: { api: LandingApi }) {
     return best;
   });
 
+  const ranking = createMemo(() =>
+    MODELS.flatMap((model) => {
+      const entry = props.api.scoreFor(model.id);
+      return entry
+        ? [{ id: model.id, name: model.name, score: entry.score, speed: entry.tokPerSec, device: entry.device ?? '?' }]
+        : [];
+    }).sort((a, b) => b.score - a.score),
+  );
+
   const stats = createMemo(() => {
     const cachedCount = Object.values(cached()).filter((state) => state.weights).length;
     const rated = Object.values(ratings()).filter(Boolean).length;
@@ -131,7 +140,7 @@ function Catalog(props: { api: LandingApi }) {
         {(top) => (
           <p class="catalog-ranking" id="catalog-ranking">
             Top score: <a href={`/models/${top().id}`}>{top().name}</a> · {top().score}/100 ·{' '}
-            {top().speed.toFixed(1)} tok/s
+            {top().speed.toFixed(1)} tok/s · <a href="#ranking">ranking ↓</a>
           </p>
         )}
       </Show>
@@ -189,6 +198,33 @@ function Catalog(props: { api: LandingApi }) {
       <p class="catalog-stats" id="catalog-stats" hidden={stats() === ''}>
         {stats()}
       </p>
+      <div class="table-wrap" id="ranking">
+        <table class="compare-table ranking-table">
+          <caption class="mono-label">Ranking · measured on this device</caption>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Score</th>
+              <th scope="col">Speed</th>
+              <th scope="col">Backend</th>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={ranking()}>
+              {(entry) => (
+                <tr>
+                  <th scope="row">
+                    <a href={`/models/${entry.id}`}>{entry.name}</a>
+                  </th>
+                  <td>{entry.score}/100</td>
+                  <td>{entry.speed.toFixed(1)} tok/s</td>
+                  <td>{entry.device.toUpperCase()}</td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </div>
       <div class="table-wrap">
         <table class="compare-table catalog-compare">
           <caption class="mono-label">Compare</caption>

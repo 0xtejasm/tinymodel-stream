@@ -2163,3 +2163,14 @@ textarea::placeholder {
   text-decoration: none;
   border-bottom: 1px solid var(--line-strong);
 }
+
+@media (max-width: 560px) {
+  .ranking-table {
+    min-width: 0;
+  }
+
+  .ranking-table tr > *:nth-child(3),
+  .ranking-table tr > *:nth-child(4) {
+    display: none;
+  }
+}
