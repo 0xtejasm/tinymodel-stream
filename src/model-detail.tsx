@@ -1,6 +1,7 @@
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import { MODELS, REFERENCE_SCORES } from './models';
+import { RECIPES } from './recipes';
 import type { BenchmarkEntry, EvalEntry } from './types';
 
 export interface ModelDetailApi {
@@ -250,6 +251,21 @@ const samples = createMemo(() =>
             {(example) => (
               <a class="suggestion" href={withTheme(`/playground?model=${encodeURIComponent(current.id)}&prompt=${encodeURIComponent(example)}`)}>
                 {example}
+              </a>
+            )}
+          </For>
+        </div>
+      </div>
+      <div class="detail-examples" id="detail-recipes">
+        <p class="mono-label">Cookbook recipes for this model</p>
+        <div class="suggestions">
+          <For each={RECIPES.filter((recipe) => recipe.modelId === current.id)}>
+            {(recipe) => (
+              <a
+                class="suggestion"
+                href={`/playground?model=${encodeURIComponent(current.id)}&prompt=${encodeURIComponent(recipe.prompt)}`}
+              >
+                {recipe.task}
               </a>
             )}
           </For>
