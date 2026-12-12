@@ -118,6 +118,17 @@ function Catalog(props: { api: LandingApi }) {
                   <span class="catalog-size">{model.approxSize}</span>
                 </span>
               </div>
+              <Show
+                when={props.api.scoreFor(model.id)}
+                fallback={<p class="catalog-score muted small">not scored yet</p>}
+              >
+                {(entry) => (
+                  <p class="catalog-score">
+                    <span class="score-value">{entry().score}</span>
+                    <span class="score-unit">/100</span>
+                  </p>
+                )}
+              </Show>
               <p class="catalog-desc">{model.note}</p>
               <div class="catalog-specs">
                 <p class="catalog-spec">
@@ -132,9 +143,7 @@ function Catalog(props: { api: LandingApi }) {
               <p class="catalog-used">
                 Last used: {latestUse().get(model.id) ? props.api.relativeTime(latestUse().get(model.id)!.at) : 'never'}
               </p>
-              <Show when={props.api.scoreFor(model.id)}>
-                {(entry) => <p class="catalog-used catalog-score">Score: {entry().score}/100</p>}
-              </Show>
+
               <div class="catalog-foot">
                 <span>
                   {model.params} · {model.license}
