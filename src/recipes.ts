@@ -53,6 +53,12 @@ export const RECIPES: Recipe[] = [
     why: 'The largest model here keeps more context, but it is slow on CPU.',
   },
   {
+    task: 'Explain a term',
+    modelId: 'onnx-community/Apertus-v1.1-0.5B-Instruct-QAD-INT4-ONNX',
+    prompt: 'Explain "quantization" to a beginner in two sentences.',
+    why: 'Scored 90 overall here; short, concrete questions fit its style.',
+  },
+  {
     task: 'Explain simply',
     modelId: 'HuggingFaceTB/SmolLM2-360M-Instruct',
     prompt: 'Explain what a token is to a five year old, in two sentences.',

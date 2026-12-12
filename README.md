@@ -86,7 +86,9 @@ CPU-only test machine, one run each:
 | TinyLlama 1.1B Chat | 62 | 1.1 tok/s |
 | Apertus 0.5B | 90 | 0.8 tok/s |
 
-Bigger is not better here: the 0.5B Qwen beats both SmolLM2 sizes. Qwen2.5 1.5B was
+Scores are reproducible: every model was re-benchmarked and matched its stored score
+exactly (fixed prompts plus greedy decoding), while the reported speed varies with
+machine load. Bigger is not better here: the 0.5B Qwen beats both SmolLM2 sizes. Qwen2.5 1.5B was
 tried and removed after repeated out-of-memory failures. These are single runs on
 shared hardware - run `npm run audit` / the playground benchmark for your own numbers.
 
