@@ -124,6 +124,21 @@ export const MODELS: ModelInfo[] = [
       'Turn these notes into a to-do list: buy milk, call Ada, ship the report.',
     ],
   },
+  {
+    id: 'onnx-community/Apertus-v1.1-0.5B-Instruct-QAD-INT4-ONNX',
+    name: 'Apertus 0.5B',
+    params: '0.5B',
+    license: 'Apache-2.0',
+    approxSize: '~517 MB',
+    note: 'Open European model from Swiss AI; wants short prompts.',
+    goodAt: 'Short answers, multilingual snippets, tidy rewrites.',
+    notFor: 'Precise facts, math, long context.',
+    examples: [
+      'Explain what a token is in one sentence.',
+      'Rewrite politely: send me the file.',
+      'Translate to French: The model runs in your browser.',
+    ],
+  },
 ];
 
 /** Measured grounded scores (CPU-only test machine, one run each). */
