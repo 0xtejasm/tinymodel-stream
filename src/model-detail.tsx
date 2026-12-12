@@ -167,6 +167,7 @@ const samples = createMemo(() =>
   }
 
   const current = model()!;
+  const referenceResult = REFERENCE_SCORES.find(([name]) => name === current.name);
 
   return (
     <>
@@ -185,11 +186,13 @@ const samples = createMemo(() =>
         <div><dt>License</dt><dd id="detail-license">{current.license}</dd></div>
         <div><dt>Your device</dt><dd id="detail-bench">{best() === null ? 'not measured yet' : `${best()!.toFixed(1)} tok/s best`}</dd></div>
         <div>
-          <dt>Benchmark score</dt>
+          <dt>Measured score</dt>
           <dd id="detail-score">
             {scoreEntry()
-              ? `${scoreEntry()!.score}/100 · ${scoreEntry()!.tokPerSec.toFixed(1)} tok/s · ${props.api.relativeTime(scoreEntry()!.at)}`
-              : 'not scored yet'}
+              ? `${scoreEntry()!.score}/100 at ${scoreEntry()!.tokPerSec.toFixed(1)} tok/s, ${props.api.relativeTime(scoreEntry()!.at)}`
+              : referenceResult
+                ? `${referenceResult[1]}/100 on the reference run`
+                : 'not scored yet'}
             <Show when={(scoreEntry()?.prompts ?? []).length > 0}>
               <ul class="score-breakdown">
                 <For each={scoreEntry()!.prompts}>

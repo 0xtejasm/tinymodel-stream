@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, For, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
-import { MODELS, type ModelInfo } from './models';
+import { MODELS, REFERENCE_SCORES, type ModelInfo } from './models';
 import type { BenchmarkEntry, EvalEntry } from './types';
 
 export interface ActivityApi {
@@ -17,6 +17,21 @@ export interface LandingApi {
   relativeTime: (at: number) => string;
 }
 
+const referenceScore = (name: string): number | null => {
+  const row = REFERENCE_SCORES.find(([label]) => label === name);
+  return row ? Number(row[1]) : null;
+};
+
+const scoreBand = (score: number): 'high' | 'mid' | 'low' =>
+  score >= 90 ? 'high' : score >= 60 ? 'mid' : 'low';
+
+type EffectiveScore = {
+  score: number;
+  speed: number | null;
+  source: 'yours' | 'reference';
+  device: string | null;
+};
+
 const sizeMb = (model: ModelInfo): number => parseFloat(model.approxSize.replace(/[^\d.]/g, ''));
 const paramCount = (params: string): number => {
   const value = parseFloat(params);
@@ -24,13 +39,28 @@ const paramCount = (params: string): number => {
 };
 
 function Catalog(props: { api: LandingApi }) {
-  const [sort, setSort] = createSignal<'size' | 'params' | 'score'>('size');
+  const [sort, setSort] = createSignal<'size' | 'params' | 'score'>('score');
   const [filter, setFilter] = createSignal<'all' | 'rated'>('all');
   const [cached, setCached] = createSignal<Record<string, { runtime: boolean; weights: boolean }>>({});
   const [ratings, setRatings] = createSignal<Record<string, 'up' | 'down' | null>>({});
 
+  const effective = (model: ModelInfo): EffectiveScore | null => {
+    const local = props.api.scoreFor(model.id);
+    if (local) {
+      return {
+        score: local.score,
+        speed: local.tokPerSec,
+        source: 'yours',
+        device: local.device ?? null,
+      };
+    }
+    const reference = referenceScore(model.name);
+    return reference === null
+      ? null
+      : { score: reference, speed: null, source: 'reference', device: null };
+  };
+
   onMount(() => {
-    if (MODELS.some((model) => props.api.scoreFor(model.id))) setSort('score');
     void (async () => {
       const entries: Record<string, { runtime: boolean; weights: boolean }> = {};
       for (const model of MODELS) entries[model.id] = await props.api.cachedModelState(model.id);
@@ -43,7 +73,7 @@ function Catalog(props: { api: LandingApi }) {
 
   const sorted = createMemo(() => {
     const list = MODELS.filter((model) => filter() === 'all' || ratings()[model.id]);
-    const score = (model: ModelInfo): number => props.api.scoreFor(model.id)?.score ?? -1;
+    const score = (model: ModelInfo): number => effective(model)?.score ?? -1;
     return [...list].sort((a, b) =>
       sort() === 'score'
         ? score(b) - score(a)
@@ -63,12 +93,12 @@ function Catalog(props: { api: LandingApi }) {
   });
 
   const topModel = createMemo(() => {
-    let best: { id: string; name: string; score: number; speed: number } | null = null;
+    let best: { id: string; name: string; score: number; speed: number | null } | null = null;
     for (const model of MODELS) {
-      const entry = props.api.scoreFor(model.id);
+      const entry = effective(model);
       if (!entry) continue;
       if (!best || entry.score > best.score) {
-        best = { id: model.id, name: model.name, score: entry.score, speed: entry.tokPerSec };
+        best = { id: model.id, name: model.name, score: entry.score, speed: entry.speed };
       }
     }
     return best;
@@ -76,10 +106,8 @@ function Catalog(props: { api: LandingApi }) {
 
   const ranking = createMemo(() =>
     MODELS.flatMap((model) => {
-      const entry = props.api.scoreFor(model.id);
-      return entry
-        ? [{ id: model.id, name: model.name, score: entry.score, speed: entry.tokPerSec, device: entry.device ?? '?' }]
-        : [];
+      const entry = effective(model);
+      return entry ? [{ id: model.id, name: model.name, ...entry }] : [];
     }).sort((a, b) => b.score - a.score),
   );
 
@@ -107,11 +135,14 @@ function Catalog(props: { api: LandingApi }) {
   return (
     <>
       <div class="section-head reveal">
-        <span class="section-index">01</span>
         <div class="section-head-body">
           <div>
             <h2>Models</h2>
-            <p>Open weights, ONNX-ready, cached by your browser. Pick one to run it.</p>
+            <p>Open weights, ONNX-ready, cached by your browser. Sorted by measured score.</p>
+            <p class="legend">
+              0-100 on three fixed prompts. "yours" is this device; otherwise the project's
+              reference run on the same bench.
+            </p>
           </div>
           <div class="catalog-controls">
             <button
@@ -139,57 +170,68 @@ function Catalog(props: { api: LandingApi }) {
       <Show when={topModel()}>
         {(top) => (
           <p class="catalog-ranking" id="catalog-ranking">
-            Top score: <a href={`/models/${top().id}`}>{top().name}</a> · {top().score}/100 ·{' '}
-            {top().speed.toFixed(1)} tok/s · <a href="#ranking">ranking ↓</a>
+            Highest score: <a href={`/models/${top().id}`}>{top().name}</a>, {top().score}/100
+            {top().speed === null
+              ? ' on the reference run.'
+              : ` at ${top().speed!.toFixed(1)} tok/s on this device.`}{' '}
+            <a href="#ranking">See the full ranking</a>.
           </p>
         )}
       </Show>
       <div class="catalog-grid" id="model-grid" data-sort={sort()}>
         <For each={sorted()}>
-          {(model) => (
-            <a class="catalog-card" href={`/models/${model.id}`}>
-              <div class="catalog-top">
-                <h3>{model.name}</h3>
-                <span class="catalog-top-right">
-                  {badgeText(model.id) && <span class="catalog-cache">{badgeText(model.id)}</span>}
-                  <span class="catalog-size">{model.approxSize}</span>
-                </span>
-              </div>
-              <Show
-                when={props.api.scoreFor(model.id)}
-                fallback={<p class="catalog-score muted small">not scored yet</p>}
-              >
-                {(entry) => (
-                  <p class="catalog-score">
-                    <span class="score-value">{entry().score}</span>
-                    <span class="score-unit">/100</span>
-                    <span class="score-speed">{entry().tokPerSec.toFixed(1)} tok/s</span>
-                  </p>
-                )}
-              </Show>
-              <p class="catalog-desc">{model.note}</p>
-              <div class="catalog-specs">
-                <p class="catalog-spec">
-                  <span class="spec-label">Good at</span>
-                  <span>{model.goodAt}</span>
+          {(model) => {
+            const entry = () => effective(model);
+            return (
+              <a class="catalog-card" href={`/models/${model.id}`}>
+                <div class="catalog-top">
+                  <h3>{model.name}</h3>
+                  <span class="catalog-top-right">
+                    {badgeText(model.id) && <span class="catalog-cache">{badgeText(model.id)}</span>}
+                    <span class="catalog-size">{model.approxSize}</span>
+                  </span>
+                </div>
+                <Show
+                  when={entry()}
+                  fallback={<p class="catalog-score muted small">not scored yet</p>}
+                >
+                  {(data) => (
+                    <>
+                      <p class="catalog-score">
+                        <span class="score-value">{data().score}</span>
+                        <span class="score-unit">/100</span>
+                        <span class="score-source">{data().source}</span>
+                        <Show when={data().speed !== null}>
+                          <span class="score-speed">{data().speed!.toFixed(1)} tok/s</span>
+                        </Show>
+                      </p>
+                      <div class="score-meter" data-band={scoreBand(data().score)} aria-hidden="true">
+                        <span style={{ width: `${data().score}%` }} />
+                      </div>
+                    </>
+                  )}
+                </Show>
+                <p class="catalog-desc">{model.note}</p>
+                <dl class="catalog-specs">
+                  <div class="catalog-spec">
+                    <dt>Good at</dt>
+                    <dd>{model.goodAt}</dd>
+                  </div>
+                  <div class="catalog-spec">
+                    <dt>Not for</dt>
+                    <dd>{model.notFor}</dd>
+                  </div>
+                </dl>
+                <p class="catalog-used">
+                  Last used: {latestUse().get(model.id) ? props.api.relativeTime(latestUse().get(model.id)!.at) : 'never'}
                 </p>
-                <p class="catalog-spec">
-                  <span class="spec-label">Not for</span>
-                  <span>{model.notFor}</span>
-                </p>
-              </div>
-              <p class="catalog-used">
-                Last used: {latestUse().get(model.id) ? props.api.relativeTime(latestUse().get(model.id)!.at) : 'never'}
-              </p>
-
-              <div class="catalog-foot">
-                <span>
-                  {model.params} · {model.license}
-                </span>
-                <span class="catalog-arrow">→</span>
-              </div>
-            </a>
-          )}
+                <div class="catalog-foot">
+                  <span>{model.params} · {model.license}</span>
+                  <span class="catalog-arrow">→</span>
+                </div>
+              </a>
+            );
+          }}
         </For>
       </div>
       <p class="muted small" id="catalog-empty" hidden={sorted().length > 0}>
@@ -208,13 +250,13 @@ function Catalog(props: { api: LandingApi }) {
           }
         >
         <table class="compare-table ranking-table">
-          <caption class="mono-label">Ranking · measured on this device</caption>
+          <caption class="mono-label">Ranking, highest score first</caption>
           <thead>
             <tr>
               <th scope="col">Model</th>
               <th scope="col">Score</th>
               <th scope="col">Speed</th>
-              <th scope="col">Backend</th>
+              <th scope="col">Ran on</th>
             </tr>
           </thead>
           <tbody>
@@ -225,8 +267,12 @@ function Catalog(props: { api: LandingApi }) {
                     <a href={`/models/${entry.id}`}>{entry.name}</a>
                   </th>
                   <td>{entry.score}/100</td>
-                  <td>{entry.speed.toFixed(1)} tok/s</td>
-                  <td>{entry.device.toUpperCase()}</td>
+                  <td>{entry.speed === null ? '-' : `${entry.speed.toFixed(1)} tok/s`}</td>
+                  <td>
+                    {entry.source === 'yours'
+                      ? `${entry.device ?? 'this device'} (yours)`
+                      : 'reference run'}
+                  </td>
                 </tr>
               )}
             </For>
@@ -260,7 +306,7 @@ function Catalog(props: { api: LandingApi }) {
                   <td>{model.license}</td>
                   <td>{model.goodAt}</td>
                   <td>{model.notFor}</td>
-                  <td>{props.api.scoreFor(model.id)?.score ?? '-'}</td>
+                  <td>{effective(model)?.score ?? '-'}</td>
                 </tr>
               )}
             </For>
@@ -269,6 +315,57 @@ function Catalog(props: { api: LandingApi }) {
       </div>
     </>
   );
+}
+
+function HeroBoard(props: { api: LandingApi }) {
+  const rows = createMemo(() =>
+    MODELS.flatMap((model) => {
+      const local = props.api.scoreFor(model.id);
+      if (local) {
+        return [{ id: model.id, name: model.name, score: local.score }];
+      }
+      const reference = referenceScore(model.name);
+      return reference === null ? [] : [{ id: model.id, name: model.name, score: reference }];
+    })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 4),
+  );
+
+  return (
+    <>
+      <div class="hero-board-head">
+        <span>Top scores</span>
+        <a href="#ranking">Full ranking</a>
+      </div>
+      <ol class="hero-board-list">
+        <For each={rows()}>
+          {(row, index) => (
+            <li>
+              <span class="board-rank">{index() + 1}</span>
+              <span class="board-model">
+                <span class="board-name">
+                  <a href={`/models/${row.id}`}>{row.name}</a>
+                </span>
+                <span class="board-meter" data-band={scoreBand(row.score)} aria-hidden="true">
+                  <span style={{ width: `${row.score}%` }} />
+                </span>
+              </span>
+              <span class="board-score">{row.score}</span>
+            </li>
+          )}
+        </For>
+      </ol>
+      <p class="hero-board-foot">
+        Reference runs from the project's test machine. Benchmark a model and your score replaces
+        it here.
+      </p>
+    </>
+  );
+}
+
+export function mountHeroBoard(root: HTMLElement, api: LandingApi): void {
+  root.replaceChildren();
+  render(() => <HeroBoard api={api} />, root);
 }
 
 export function mountCatalog(root: HTMLElement, api: LandingApi): void {

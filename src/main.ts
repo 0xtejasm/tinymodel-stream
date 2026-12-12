@@ -6,7 +6,7 @@ import { renderChangelogPage } from './changelog';
 import { renderModelDetailPage } from './model-detail';
 import { mountChat } from './chat';
 import { mountCacheRow } from './cache-row';
-import { mountActivity, mountCatalog } from './landing';
+import { mountActivity, mountCatalog, mountHeroBoard } from './landing';
 import { mountInstall, mountPalette } from './palette';
 import { mountChatTop, mountModelTools } from './chat-controls';
 import { mountModelCard, type ModelOption } from './model-card';
@@ -170,10 +170,19 @@ const THEME_KEY = 'tinymodel.theme';
 const lightMedia = window.matchMedia('(prefers-color-scheme: light)');
 const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
 
+const ICON_SUN =
+  '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const ICON_MOON =
+  '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>';
+const ICON_LINK =
+  '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1L10.6 5"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.4-1.4"/></svg>';
+const ICON_CHECK =
+  '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>';
+
 function applyTheme(theme: 'light' | 'dark' | null): void {
   const resolved = theme ?? (lightMedia.matches ? 'light' : 'dark');
   document.documentElement.dataset.theme = resolved;
-  themeBtn.textContent = resolved === 'dark' ? '☀' : '☾';
+  themeBtn.innerHTML = resolved === 'dark' ? ICON_SUN : ICON_MOON;
   themeBtn.setAttribute(
     'aria-label',
     resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
@@ -212,13 +221,13 @@ shareBtn.addEventListener('click', () => {
   void (async () => {
     try {
       await navigator.clipboard.writeText(shareUrl());
-      shareBtn.textContent = '✓';
+      shareBtn.innerHTML = ICON_CHECK;
       shareStatus.textContent = 'Link copied';
     } catch {
       shareStatus.textContent = 'Copy failed';
     }
     window.setTimeout(() => {
-      shareBtn.textContent = '⧉';
+      shareBtn.innerHTML = ICON_LINK;
     }, 1500);
   })();
 });
@@ -983,6 +992,14 @@ function autoGrow(): void {
 }
 
 mountCatalog(document.querySelector<HTMLElement>('#models')!, {
+  readBenchmarks,
+  readEvals,
+  ratingFor,
+  scoreFor,
+  cachedModelState,
+  relativeTime,
+});
+mountHeroBoard(document.querySelector<HTMLElement>('#hero-board-root')!, {
   readBenchmarks,
   readEvals,
   ratingFor,

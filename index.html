@@ -45,29 +45,33 @@
       </header>
 
       <section class="hero" id="top">
-        <img class="hero-mark" src="/tinymodels-logo.svg" alt="tinymodels.stream logo" width="64" height="64" />
-        <p class="eyebrow reveal"><span class="dot"></span>100% on-device · no server · no API key</p>
-        <h1 class="reveal">
-          Tiny models.<br />
-          <span class="accent-word">Zero servers.</span><span class="caret" aria-hidden="true">_</span>
-        </h1>
-        <p class="hero-sub reveal">
-          Open-weight language models that run entirely in your browser - measured, scored,
-          and honest about their limits. Nothing you type is sent anywhere.
-        </p>
-        <div class="hero-actions reveal">
-          <a class="btn primary" href="#models">Browse the models</a>
-          <a class="btn ghost" href="/playground">Open the playground</a>
+        <div class="hero-copy">
+          <p class="hero-kicker reveal">A benchmark for language models that run in your browser</p>
+          <h1 class="reveal">
+            Tiny models.
+            <span class="accent-word">Zero servers.</span>
+          </h1>
+          <p class="hero-sub reveal">
+            Eight open-weight models, run in this tab, measured on the same machine and scored on
+            the same prompts. Nothing you type is sent anywhere.
+          </p>
+          <div class="hero-actions reveal">
+            <a class="btn primary" href="/playground">Run a model</a>
+            <a class="btn ghost" href="#ranking">See the ranking</a>
+          </div>
+          <ul class="hero-facts reveal" aria-label="At a glance">
+            <li><strong>135M–1.1B</strong> parameters</li>
+            <li><strong>0</strong> servers</li>
+            <li><strong>0</strong> API keys</li>
+            <li>works offline after first load</li>
+          </ul>
+          <p class="latest-update reveal" id="latest-update" hidden></p>
         </div>
-        <p class="hero-meta reveal">
-          135M–1.1B params · Apache-2.0 · 0 servers · 0 API keys · offline after first load
-        </p>
-        <p class="latest-update reveal" id="latest-update" hidden></p>
+        <aside class="hero-board reveal" id="hero-board-root" aria-label="Top measured scores"></aside>
       </section>
 
       <section class="playground" id="playground" hidden>
         <div class="section-head reveal">
-          <span class="section-index">01</span>
           <div>
             <h1>Playground</h1>
             <p>The first load downloads and caches the weights. After that, it runs locally.</p>
@@ -244,7 +248,6 @@
 
       <section class="models" id="models">
         <div class="section-head reveal">
-          <span class="section-index">01</span>
           <div class="section-head-body">
             <div>
               <h2>Models</h2>
@@ -284,7 +287,6 @@
 
       <section class="why" id="why">
         <div class="section-head reveal">
-          <span class="section-index">02</span>
           <div>
             <h2>Why on-device?</h2>
             <p>Because the best way to keep a secret is to never send it anywhere.</p>
@@ -292,22 +294,18 @@
         </div>
         <div class="features">
           <article class="feature reveal">
-            <span class="feature-num">01</span>
             <h3>Runs on your hardware</h3>
             <p>WebGPU when your browser has it, CPU fallback when it doesn't. The model lives in your tab, not in a datacenter.</p>
           </article>
           <article class="feature reveal">
-            <span class="feature-num">02</span>
             <h3>Nothing is uploaded</h3>
             <p>There is no backend and no API key. Open DevTools while it answers: zero network requests carry your text.</p>
           </article>
           <article class="feature reveal">
-            <span class="feature-num">03</span>
             <h3>Cached once, fast after</h3>
             <p>Weights download once and stay in your browser cache. After that it works offline - and costs us nothing to serve.</p>
           </article>
           <article class="feature reveal">
-            <span class="feature-num">04</span>
             <h3>Measured, not promised</h3>
             <p>Every listed model was load-tested here before it shipped, and the benchmark scores come from real runs - not vibes.</p>
           </article>
@@ -316,10 +314,9 @@
 
       <section class="limits" id="limits">
         <div class="section-head reveal">
-          <span class="section-index">03</span>
           <div>
             <h2>What tiny models can't do</h2>
-            <p>Honesty is part of the product. These are 135M–500M parameter models, not frontier systems.</p>
+            <p>Honesty is part of the product. These are 135M–1.1B parameter models, not frontier systems.</p>
           </div>
         </div>
         <div class="limits-grid">
