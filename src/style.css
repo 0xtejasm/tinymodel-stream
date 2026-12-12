@@ -2194,3 +2194,18 @@ textarea::placeholder {
     animation: none !important;
   }
 }
+
+/* Interactive affordances where rows and summaries are clickable. */
+.compare-table tbody tr:hover td,
+.compare-table tbody tr:hover th {
+  color: var(--text);
+}
+
+#eval-list summary:hover,
+.changelog-list li:hover .changelog-hash {
+  color: var(--accent);
+}
+
+.recipe-last {
+  transition: color 0.2s ease;
+}
