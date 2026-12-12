@@ -24,17 +24,17 @@ if (!executablePath) {
   process.exit(2);
 }
 
-const targets = [
-  ['/', 'dark'],
-  ['/', 'light'],
-  ['/playground', 'dark'],
-  ['/playground', 'light'],
-  ['/models/HuggingFaceTB/SmolLM2-135M-Instruct', 'dark'],
-  ['/about', 'dark'],
-  ['/cookbook', 'dark'],
-  ['/changelog', 'dark'],
-  ['/does-not-exist', 'dark'],
+const routes = [
+  '/',
+  '/playground',
+  '/models/HuggingFaceTB/SmolLM2-135M-Instruct',
+  '/about',
+  '/cookbook',
+  '/changelog',
+  '/does-not-exist',
 ];
+const themes = ['dark', 'light'];
+const targets = themes.flatMap((theme) => routes.map((route) => [route, theme]));
 const runTags = { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'best-practice'] } };
 
 const browser = await chromium.launch({ executablePath, headless: true });
