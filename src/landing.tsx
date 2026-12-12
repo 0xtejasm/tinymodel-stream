@@ -266,7 +266,7 @@ function Catalog(props: { api: LandingApi }) {
                   <th scope="row">
                     <a href={`/models/${entry.id}`}>{entry.name}</a>
                   </th>
-                  <td>{entry.score}/100</td>
+                  <td class="table-score" data-band={scoreBand(entry.score)}>{entry.score}/100</td>
                   <td>{entry.speed === null ? '-' : `${entry.speed.toFixed(1)} tok/s`}</td>
                   <td>
                     {entry.source === 'yours'
@@ -306,7 +306,7 @@ function Catalog(props: { api: LandingApi }) {
                   <td>{model.license}</td>
                   <td>{model.goodAt}</td>
                   <td>{model.notFor}</td>
-                  <td>{effective(model)?.score ?? '-'}</td>
+                  <td class="table-score" data-band={effective(model) ? scoreBand(effective(model)!.score) : undefined}>{effective(model)?.score ?? '-'}</td>
                 </tr>
               )}
             </For>

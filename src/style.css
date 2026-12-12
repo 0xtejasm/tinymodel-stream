@@ -2334,6 +2334,29 @@ textarea::placeholder {
   color: var(--brand-red);
 }
 
+.table-score {
+  font-variant-numeric: tabular-nums;
+}
+
+.table-score[data-band='high'] {
+  color: var(--brand-green);
+}
+
+.table-score[data-band='mid'] {
+  color: var(--brand-blue);
+}
+
+.table-score[data-band='low'] {
+  color: var(--brand-red);
+}
+
+/* Small green text needs the darker light-theme emerald for 4.5:1. */
+[data-theme='light'] .catalog-score[data-band='high'] .score-value,
+[data-theme='light'] .board-score[data-band='high'],
+[data-theme='light'] .table-score[data-band='high'] {
+  color: var(--accent);
+}
+
 .catalog-ranking {
   margin: 0.65rem 0 0;
   font-size: 0.76rem;
