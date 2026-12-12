@@ -240,6 +240,9 @@ let currentModel = localStorage.getItem('tinymodel.model') ?? DEFAULT_MODEL;
 // Tiny models have small context windows; send only the last few turns.
 const MAX_CONTEXT_MESSAGES = 10;
 
+// A single huge paste would overflow a tiny model's context.
+const MAX_PROMPT_CHARS = 12000;
+
 // Fixed prompt set for the benchmark: same prompts on every device keeps
 // tok/s numbers comparable. Greedy decoding, fixed output length.
 interface BenchTask {
@@ -1043,11 +1046,23 @@ const chat = mountChat(document.querySelector<HTMLElement>('#chat')!, {
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  const text = promptEl.value.trim();
+  let text = promptEl.value.trim();
   if (!text || !ready || busy || !worker) return;
+
+  let trimmed = false;
+  if (text.length > MAX_PROMPT_CHARS) {
+    text = text.slice(0, MAX_PROMPT_CHARS);
+    trimmed = true;
+  }
 
   promptEl.value = '';
   autoGrow();
+  updateExampleHelper();
+  if (trimmed) {
+    modelCard.setStatus(
+      `Prompt trimmed to ${MAX_PROMPT_CHARS} characters so it fits the model context.`,
+    );
+  }
   messages.push({ role: 'user', content: text });
   chat.addUser(text);
   chat.startAssistant();
