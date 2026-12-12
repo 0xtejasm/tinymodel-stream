@@ -199,6 +199,14 @@ function Catalog(props: { api: LandingApi }) {
         {stats()}
       </p>
       <div class="table-wrap" id="ranking">
+        <Show
+          when={ranking().length > 0}
+          fallback={
+            <p class="muted small" id="ranking-empty">
+              No scores yet - run a benchmark in the playground.
+            </p>
+          }
+        >
         <table class="compare-table ranking-table">
           <caption class="mono-label">Ranking · measured on this device</caption>
           <thead>
@@ -224,6 +232,7 @@ function Catalog(props: { api: LandingApi }) {
             </For>
           </tbody>
         </table>
+        </Show>
       </div>
       <div class="table-wrap">
         <table class="compare-table catalog-compare">
