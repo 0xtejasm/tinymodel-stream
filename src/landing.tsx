@@ -62,6 +62,18 @@ function Catalog(props: { api: LandingApi }) {
     return map;
   });
 
+  const topModel = createMemo(() => {
+    let best: { id: string; name: string; score: number; speed: number } | null = null;
+    for (const model of MODELS) {
+      const entry = props.api.scoreFor(model.id);
+      if (!entry) continue;
+      if (!best || entry.score > best.score) {
+        best = { id: model.id, name: model.name, score: entry.score, speed: entry.tokPerSec };
+      }
+    }
+    return best;
+  });
+
   const stats = createMemo(() => {
     const cachedCount = Object.values(cached()).filter((state) => state.weights).length;
     const rated = Object.values(ratings()).filter(Boolean).length;
@@ -115,6 +127,14 @@ function Catalog(props: { api: LandingApi }) {
           </div>
         </div>
       </div>
+      <Show when={topModel()}>
+        {(top) => (
+          <p class="catalog-ranking" id="catalog-ranking">
+            Top score: <a href={`/models/${top().id}`}>{top().name}</a> · {top().score}/100 ·{' '}
+            {top().speed.toFixed(1)} tok/s
+          </p>
+        )}
+      </Show>
       <div class="catalog-grid" id="model-grid" data-sort={sort()}>
         <For each={sorted()}>
           {(model) => (
