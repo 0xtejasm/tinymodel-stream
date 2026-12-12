@@ -39,7 +39,9 @@ and weights.
 | Qwen2.5 0.5B Instruct | 0.5B | ~483 MB | Apache-2.0 |
 
 Only ONNX-converted weights from the Hugging Face Hub are used. Add a model in
-`src/models.ts` after checking that its repo has `onnx/` weights and a permissive license.
+`src/models.ts` after checking that its repo has `onnx/` weights and a permissive license. Every entry must also be load-tested in a browser first - the catalog
+ceiling is what the maintainer machine can actually run (~1.1B parameters), so bigger
+models are deliberately not listed even when they exist on the Hub.
 
 ## How it works
 
