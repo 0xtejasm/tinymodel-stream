@@ -84,6 +84,7 @@ CPU-only test machine, one run each:
 | Qwen2.5 Coder 0.5B | 90 | 1.2 tok/s |
 | Qwen1.5 0.5B Chat | 90 | 1.2 tok/s |
 | TinyLlama 1.1B Chat | 62 | 1.1 tok/s |
+| Apertus 0.5B | 90 | 0.8 tok/s |
 
 Bigger is not better here: the 0.5B Qwen beats both SmolLM2 sizes. Qwen2.5 1.5B was
 tried and removed after repeated out-of-memory failures. These are single runs on
