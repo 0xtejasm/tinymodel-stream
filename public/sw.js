@@ -2,7 +2,7 @@
 // Navigations stay fresh (network first, cache fallback when offline).
 // Same-origin assets, the R2 runtime and model weights are cached after
 // first use (status-200, non-Range responses only).
-const CACHE = 'tinymodel-v2';
+const CACHE = 'tinymodel-v3';
 // Hashed entry assets are injected by scripts/postbuild.mjs.
 const BUILD_ASSETS = [];
 const SHELL = [
@@ -10,6 +10,9 @@ const SHELL = [
   '/manifest.webmanifest',
   '/tinymodels-logo.svg',
   '/icon-192.png',
+  '/fonts/ibm-plex-sans-400.woff2',
+  '/fonts/ibm-plex-sans-700.woff2',
+  '/fonts/ibm-plex-mono-500.woff2',
   ...BUILD_ASSETS,
 ];
 

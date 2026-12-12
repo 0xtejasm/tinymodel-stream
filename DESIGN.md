@@ -20,8 +20,8 @@ Sampled directly from the logo's ribbon and cube:
 | `--brand-green` | `#34d399` | `#059669` | cube right / ribbon end |
 | `--ribbon` | red → blue → green | same | the logo's ribbon gradient |
 
-The ribbon appears in exactly three places: the 3px line at the top of the
-viewport, the top edge of the hero score board, and the score meters. Score
+The ribbon appears in exactly four places: the kicker tick, the 3px line at the
+top of the viewport, the top edge of the hero score sheet, and the score meters. Score
 bands reuse the same three signal colours — **green ≥ 90, blue 60–89, red < 60** —
 so a lower score is not a warning tint invented for the UI, it is the logo's
 red doing its job.
@@ -31,27 +31,34 @@ Background atmosphere is the ribbon blurred into the field with `color-mix`, at
 
 ## Type
 
-- Display: **Instrument Serif**, self-hosted (`public/fonts/`), used for the
-  hero, section titles, model names and article headings.
-- UI: **Inter**, self-hosted variable Latin subset.
+- Display and UI: **IBM Plex Sans**, self-hosted in four cuts (400/500/600/700).
+  Deliberately not Inter or a system stack: the page should read as an
+  instrument, not a template.
+- Figures: **IBM Plex Mono** (400/500), tabular, for scores, ranks, sizes and
+  speeds. Mono carries measurement, so it never becomes decoration.
 - No tracked-uppercase monospace labels. Labels are sentence case in the body
-  face, one step smaller. Monospace is reserved for code and file paths.
+  face, one step smaller.
 - Display heads use `text-wrap: balance`.
 
 ## Signature
 
-`Zero servers.` in the hero is the one accented word: italic Instrument Serif in
-the ribbon's emerald. It appears once, above the first `<h2>`. Everything else
-gets emphasis from size, weight and spacing instead of colour.
+The hero is one sentence in one ink: **“Tiny models, real numbers.”** There is
+no italic accent word and no gradient text. Colour is reserved for data — the
+ribbon at the edges, and the green/blue/red score bands. The leaderboard is a
+score sheet (a rule, ranks, hairlines, mono figures), not a floating widget.
 
 ## Components
 
-- **Controls** are 30–34px tall, 999px radius, `--line` border; pressed state
+- **Controls** are 30–34px tall, 4px radius, `--line` border; pressed state
   swaps the border and ink to `--accent`. Buttons only.
-- **Cards** are 12–16px radius with a 1px `--line` edge and no decorative
-  gradient. Height is content-driven, and grids stretch cards to equal height.
-- **Score meters** are 3px tracks; the fill is the band colour, so the catalog
-  reads as a measurement, not decoration.
+- **Primary buttons** are ink on paper (near-white on obsidian, near-black on
+  paper) and square at 4px; accent green is feedback on hover, not the resting
+  fill. There are no rounded pills.
+- **Cards** are 4px radius with a 1px `--line` edge, no decorative gradient and
+  no lift-on-hover. Height is content-driven, and grids stretch cards to equal
+  height.
+- **Score meters** are 3px tracks with 1px ends; the fill is the band colour, so
+  the catalog reads as a measurement, not decoration.
 - **Icons** are inline SVG with a single 1.7px stroke. No emoji as icons.
 - **No pure white.** Light surfaces are tinted (`#fcfdfd`), and accent ink is
   `#f7fffb`.

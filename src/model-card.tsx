@@ -1,4 +1,4 @@
-import { createSignal, For, Show } from 'solid-js';
+import { createEffect, createSignal, For, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 
 export interface ModelOption {
@@ -37,6 +37,19 @@ export function mountModelCard(root: HTMLElement, callbacks: ModelCardCallbacks)
   const [gate, setGate] = createSignal<{ label: string; note: string } | null>(null);
   const [retry, setRetry] = createSignal(false);
 
+  let selectEl: HTMLSelectElement | undefined;
+
+  // A select's value is applied before <For> inserts its options, so the
+  // browser falls back to the first one. Re-assert the selected model once
+  // the options exist, otherwise the download gate disagrees with the picker.
+  createEffect(() => {
+    const list = options();
+    const id = selected();
+    if (selectEl && list.some((option) => option.id === id) && selectEl.value !== id) {
+      selectEl.value = id;
+    }
+  });
+
   const Card = () => (
     <>
       <div class="model-head">
@@ -44,7 +57,12 @@ export function mountModelCard(root: HTMLElement, callbacks: ModelCardCallbacks)
           <label class="mono-label" for="model">
             Model
           </label>
-          <select id="model" value={selected()} onChange={(event) => callbacks.onModelChange(event.currentTarget.value)}>
+          <select
+            id="model"
+            ref={(el) => (selectEl = el)}
+            value={selected()}
+            onChange={(event) => callbacks.onModelChange(event.currentTarget.value)}
+          >
             <For each={options()}>{(option) => <option value={option.id}>{option.text}</option>}</For>
           </select>
           <p id="model-meta" class="muted small">

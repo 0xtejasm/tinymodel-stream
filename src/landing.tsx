@@ -328,7 +328,7 @@ function HeroBoard(props: { api: LandingApi }) {
       return reference === null ? [] : [{ id: model.id, name: model.name, score: reference }];
     })
       .sort((a, b) => b.score - a.score)
-      .slice(0, 4),
+      .slice(0, 6),
   );
 
   return (
