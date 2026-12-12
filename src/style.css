@@ -2144,3 +2144,9 @@ textarea::placeholder {
   font-size: 0.7rem;
   color: var(--faint);
 }
+
+.score-speed {
+  margin-left: 0.35rem;
+  font-size: 0.64rem;
+  color: var(--faint);
+}

@@ -134,6 +134,7 @@ function Catalog(props: { api: LandingApi }) {
                   <p class="catalog-score">
                     <span class="score-value">{entry().score}</span>
                     <span class="score-unit">/100</span>
+                    <span class="score-speed">{entry().tokPerSec.toFixed(1)} tok/s</span>
                   </p>
                 )}
               </Show>
