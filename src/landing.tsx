@@ -140,7 +140,7 @@ function Catalog(props: { api: LandingApi }) {
             <h2>Models</h2>
             <p>Open weights, ONNX-ready, cached by your browser. Sorted by measured score.</p>
             <p class="legend">
-              0-100 on three fixed prompts. "yours" is this device; otherwise the project's
+              0-100 on three fixed prompts. “yours” is this device; otherwise the project's
               reference run on the same bench.
             </p>
           </div>
@@ -197,7 +197,7 @@ function Catalog(props: { api: LandingApi }) {
                 >
                   {(data) => (
                     <>
-                      <p class="catalog-score">
+                      <p class="catalog-score" data-band={scoreBand(data().score)}>
                         <span class="score-value">{data().score}</span>
                         <span class="score-unit">/100</span>
                         <span class="score-source">{data().source}</span>
@@ -350,13 +350,13 @@ function HeroBoard(props: { api: LandingApi }) {
                   <span style={{ width: `${row.score}%` }} />
                 </span>
               </span>
-              <span class="board-score">{row.score}</span>
+              <span class="board-score" data-band={scoreBand(row.score)}>{row.score}</span>
             </li>
           )}
         </For>
       </ol>
       <p class="hero-board-foot">
-        Reference runs from the project's test machine. Benchmark a model and your score replaces
+        Reference runs from the project’s test machine. Benchmark a model and your score replaces
         it here.
       </p>
     </>

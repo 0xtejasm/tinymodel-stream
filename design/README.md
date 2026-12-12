@@ -1,17 +1,17 @@
 # Design
 
-Source of truth: `landing.html` (a static mock of the landing page).
+The live design system is documented in [`../DESIGN.md`](../DESIGN.md). Its
+palette, type and signature rules come from the hand-drawn logo
+(`tinymodels-logo.svg`), which is the source of truth.
 
-It is converted into an editable OpenPencil document and rendered for review:
+This folder keeps the original exploration files:
 
-```sh
-# HTML -> editable design file (.fig opens in the OpenPencil app)
-openpencil import design/landing.html -o design/landing.fig
+- `tinymodels-logo.svg` — the canonical logo, mirrored at `public/tinymodels-logo.svg`.
+- `landing.html` — the early static mock. It predates the SolidJS implementation
+  and is kept for history only; it is **not** the source of truth.
+- `landing.fig` — editable OpenPencil document imported from that mock.
+- `landing.png` — preview render of the `.fig`.
 
-# design file -> preview image
-openpencil export design/landing.fig -f png -o design/landing.png
-```
-
-`landing.fig` is the editable design; `landing.png` is the rendered preview.
-Gradients and `background-clip: text` effects do not survive the HTML import -
-refine them in the OpenPencil editor if needed.
+The mock used gradient text and other effects the shipped site intentionally
+dropped. Change the code (`src/style.css`, `src/*.tsx`) and this folder's logo
+instead of editing the mock.

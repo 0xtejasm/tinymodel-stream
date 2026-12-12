@@ -13,7 +13,7 @@ function About() {
         <div>
           <dt>Tokens</dt>
           <dd>
-            Models don't read words, they read <em>tokens</em> - chunks of text a few characters
+            Models don’t read words, they read <em>tokens</em> - chunks of text a few characters
             long. A reply is generated one token at a time, which is why answers stream in.
           </dd>
         </div>
@@ -53,7 +53,7 @@ function About() {
           <dt>Limits</dt>
           <dd>
             These are 135M-1.1B parameter models, not frontier systems. They invent facts, are
-            weak at math and long documents, and don't know recent events. The
+            weak at math and long documents, and don’t know recent events. The
             <a href="/#limits">honest limits</a> section spells this out.
           </dd>
         </div>

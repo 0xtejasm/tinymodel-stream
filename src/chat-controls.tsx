@@ -1,4 +1,5 @@
 import { createSignal } from 'solid-js';
+import { ThumbDown, ThumbUp } from './icons';
 import { render } from 'solid-js/web';
 
 export interface ChatTopHandle {
@@ -112,7 +113,7 @@ export function mountModelTools(
           aria-label="Thumbs up"
           onClick={() => callbacks.onRate('up')}
         >
-          👍
+          <ThumbUp />
         </button>
         <button
           id="rate-down"
@@ -122,7 +123,7 @@ export function mountModelTools(
           aria-label="Thumbs down"
           onClick={() => callbacks.onRate('down')}
         >
-          👎
+          <ThumbDown />
         </button>
       </div>
     </>

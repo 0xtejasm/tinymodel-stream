@@ -11,6 +11,7 @@ import { mountInstall, mountPalette } from './palette';
 import { mountChatTop, mountModelTools } from './chat-controls';
 import { mountModelCard, type ModelOption } from './model-card';
 import { loadChangelog } from './changelog-data';
+import { mountLatestUpdate } from './latest-update';
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -563,19 +564,6 @@ dismissOnboardingBtn.addEventListener('click', () => {
 
 
 
-
-/** Latest commit subject on the landing page, from the build-time changelog. */
-async function renderLatestUpdate(): Promise<void> {
-  const el = document.querySelector<HTMLParagraphElement>('#latest-update')!;
-  const commits = await loadChangelog();
-  if (commits.length === 0) return;
-  el.replaceChildren(`Latest: ${commits[0].subject} `);
-  const link = document.createElement('a');
-  link.href = '/changelog';
-  link.textContent = 'changelog →';
-  el.append(link);
-  el.hidden = false;
-}
 
 /* ---------- local cache readout ---------- */
 
@@ -1277,7 +1265,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 // initialised before the first render.
 applyRoute();
 renderCookbook(document.querySelector<HTMLElement>('#cookbook-page')!);
-void renderLatestUpdate();
+mountLatestUpdate(document.querySelector<HTMLParagraphElement>('#latest-update')!);
 void renderWhatsNew();
 
 if (isPlayground) {

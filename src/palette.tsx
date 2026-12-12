@@ -100,7 +100,7 @@ export function mountPalette(root: HTMLElement, onChoose: (modelId: string) => v
               )}
             </For>
           </ul>
-          <p class="palette-hint muted small">↑↓ to move · Enter to open · Esc to close</p>
+          <p class="palette-hint muted small">↑↓ move, Enter opens, Esc closes.</p>
         </div>
       </div>
     </Show>

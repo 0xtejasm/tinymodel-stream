@@ -4,6 +4,12 @@ Tiny AI models, running entirely in your browser. Nothing you type leaves your d
 
 Live at [tinymodel.stream](https://tinymodel.stream).
 
+The UI is **SolidJS** (`solid-js` + `vite-plugin-solid`): every surface is a
+`.tsx` component rendered with `render()` from `solid-js/web`, and lists, tables,
+scores and cache state are reactive signals and memos. No React and no
+string-built UI. The design system, including the palette sampled from the logo,
+is documented in [`DESIGN.md`](DESIGN.md).
+
 ## What it is
 
 A small playground where open, tiny language models are downloaded once, cached by the

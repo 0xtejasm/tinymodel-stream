@@ -1,4 +1,5 @@
 import { createSignal, For, Show } from 'solid-js';
+import { ThumbDown, ThumbUp } from './icons';
 import { render } from 'solid-js/web';
 
 interface Message {
@@ -112,7 +113,7 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
                     callbacks.onEvaluate(lastUserPrompt(), message.text, 'up');
                   }}
                 >
-                  👍
+                  <ThumbUp />
                 </button>
                 <button
                   class="text-btn"
@@ -124,7 +125,7 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
                     callbacks.onEvaluate(lastUserPrompt(), message.text, 'down');
                   }}
                 >
-                  👎
+                  <ThumbDown />
                 </button>
               </div>
             </Show>

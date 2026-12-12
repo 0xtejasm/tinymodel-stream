@@ -1,4 +1,5 @@
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js';
+import { ThumbDown, ThumbUp } from './icons';
 import { render } from 'solid-js/web';
 import { MODELS, REFERENCE_SCORES } from './models';
 import { RECIPES } from './recipes';
@@ -52,7 +53,7 @@ function Sparkline(props: { samples: BenchmarkEntry[] }) {
             <polyline points={data().path} />
           </svg>
           <span class="sparkline-label">
-            {data().min.toFixed(1)}–{data().max.toFixed(1)} tok/s · last {data().count} runs
+            {data().min.toFixed(1)} to {data().max.toFixed(1)} tok/s · last {data().count} runs
           </span>
         </div>
       )}
@@ -359,7 +360,9 @@ const samples = createMemo(() =>
         </ul>
         <p class="history-note" id="history-note" hidden={!note() && !rating()}>
           <Show when={note()}>Note: {note()} </Show>
-          <Show when={rating()}>· Rating: {rating() === 'up' ? '👍' : '👎'}</Show>
+          <Show when={rating()}>
+            <span>Rating: {rating() === 'up' ? <ThumbUp /> : <ThumbDown />}</span>
+          </Show>
         </p>
         <Sparkline samples={samples()} />
         <div class="detail-history-head">
@@ -371,10 +374,17 @@ const samples = createMemo(() =>
                   id={filter === 'all' ? 'eval-all' : `eval-${filter}`}
                   class="text-btn"
                   type="button"
+                  aria-label={
+                    filter === 'all'
+                      ? 'Show all evaluated replies'
+                      : filter === 'up'
+                        ? 'Show upvoted replies'
+                        : 'Show downvoted replies'
+                  }
                   aria-pressed={evalFilter() === filter ? 'true' : 'false'}
                   onClick={() => setEvalFilter(filter)}
                 >
-                  {filter === 'all' ? 'All' : filter === 'up' ? '👍' : '👎'}
+                  {filter === 'all' ? 'All' : filter === 'up' ? <ThumbUp /> : <ThumbDown />}
                 </button>
               )}
             </For>
@@ -386,7 +396,7 @@ const samples = createMemo(() =>
               <li>
                 <details>
                   <summary>
-                    {entry.vote === 'up' ? '👍' : '👎'}{' '}
+                    {entry.vote === 'up' ? <ThumbUp /> : <ThumbDown />}{' '}
                     {entry.prompt.replace(/\s+/g, ' ').slice(0, 60)} · {props.api.relativeTime(entry.at)}
                   </summary>
                   <p class="eval-reply">{entry.reply}</p>

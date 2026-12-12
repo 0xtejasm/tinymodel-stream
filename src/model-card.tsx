@@ -65,7 +65,7 @@ export function mountModelCard(root: HTMLElement, callbacks: ModelCardCallbacks)
         aria-valuenow={progress().toFixed(0)}
         hidden={!progressVisible()}
       >
-        <div class="progress-bar" id="progress-bar" style={{ width: `${progress().toFixed(0)}%` }}></div>
+        <div class="progress-bar" id="progress-bar" style={{ transform: `scaleX(${(progress() / 100).toFixed(3)})` }}></div>
       </div>
       <p class="muted small" id="status" role="status">
         {status()}
