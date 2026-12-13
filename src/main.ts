@@ -279,6 +279,9 @@ let chatStreaming = false;
 let stopRequested = false;
 // A stop on CPU terminates the worker; the next load should not re-announce itself.
 let quietReload = false;
+// WebGPU gets a short grace period to honour the stop message before the same
+// terminate-and-reload fallback is used.
+let stopWatchdog: number | null = null;
 let loadedModel: string | null = null;
 let loadedDevice: Device | null = null;
 let messages: ChatMessage[] = [];
@@ -842,6 +845,7 @@ function showGate(): void {
 }
 
 function clearChat(): void {
+  clearStopWatchdog();
   messages = [];
   assistantText = '';
   chatStreaming = false;
@@ -948,7 +952,8 @@ function handleWorkerMessage(message: any): void {
         chat.pushToken(message.text);
       }
       break;
-    case 'done':
+    case 'done': {
+      clearStopWatchdog();
       if (benchmark) {
         benchmark.tokens += message.tokens;
         benchmark.ms += message.ms;
@@ -987,7 +992,9 @@ function handleWorkerMessage(message: any): void {
       assistantText = '';
       promptEl.focus();
       break;
+    }
     case 'error':
+      clearStopWatchdog();
       if (benchmark) {
         benchmark = null;
         chatTop.setBenchmarkEnabled(true);
@@ -1020,18 +1027,17 @@ function setSendMode(): void {
   chatWrapEl?.classList.toggle('is-streaming', chatStreaming);
 }
 
-function stopGeneration(): void {
-  if (!worker || !busy || benchmark) return;
-  if (loadedDevice === 'webgpu') {
-    stopRequested = true;
-    worker.postMessage({ type: 'stop' });
-    statsEl.textContent = 'Stopping…';
-    return;
+function clearStopWatchdog(): void {
+  if (stopWatchdog !== null) {
+    clearTimeout(stopWatchdog);
+    stopWatchdog = null;
   }
-  // On CPU the decoder runs as a microtask chain inside the worker, so a stop
-  // message is only read after the answer has already finished. Terminating
-  // the worker is the only honest stop: it frees the CPU now, keeps the
-  // partial answer on this side, and reloads the cached model in a new worker.
+}
+
+/** Terminate the run, keep what was written, reload the model from cache. */
+function hardStop(): void {
+  if (!worker || !busy) return;
+  clearStopWatchdog();
   worker.terminate();
   worker = null;
   ready = false;
@@ -1045,6 +1051,23 @@ function stopGeneration(): void {
   chatTop.setClearEnabled(messages.length > 0);
   statsEl.textContent = 'Stopped · partial answer kept';
   restartWorker('stop');
+}
+
+function stopGeneration(): void {
+  if (!worker || !busy || benchmark) return;
+  if (loadedDevice === 'webgpu') {
+    stopRequested = true;
+    worker.postMessage({ type: 'stop' });
+    statsEl.textContent = 'Stopping…';
+    stopWatchdog = window.setTimeout(() => {
+      stopWatchdog = null;
+      if (chatStreaming) hardStop();
+    }, 1500);
+    return;
+  }
+  // On CPU the decoder runs as a microtask chain inside the worker, so a stop
+  // message is only read after the answer has already finished.
+  hardStop();
 }
 
 function shortFile(file: string | undefined): string {
