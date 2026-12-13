@@ -23,7 +23,7 @@ const ROWS: { what: string; where: string; why: string; keep: string }[] = [
   },
   {
     what: 'PDF engine (optional)',
-    where: 'Browser Cache Storage: a 23 MB parser from this domain, a 7 MB OCR model from huggingface.co',
+    where: 'Browser Cache Storage: a 23 MB parser from this domain (about 8 MB over the network, zstd/Brotli-compressed), a 7 MB OCR model from huggingface.co',
     why: 'To read a PDF locally, including scanned pages. Only after you press download on the PDF page.',
     keep: 'Until you turn it off; the OCR model licence is shown before download',
   },

@@ -265,8 +265,9 @@ function Consent() {
               <div>
                 <p class="consent-row-title">PDF engine</p>
                 <p class="consent-row-note">
-                  The 23 MB parser and the 7 MB OCR model, kept so a PDF opens without downloading
-                  again. It only arrives after you press download on the PDF page.
+                  The parser (23 MB on disk, about 8 MB compressed) and the 7 MB OCR
+                  model, kept so a PDF opens without downloading again. It only arrives
+                  after you press download on the PDF page.
                 </p>
               </div>
               <Toggle

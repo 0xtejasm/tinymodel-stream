@@ -88,3 +88,18 @@ make us a distributor of weights we do not audit, and break the static,
 no-backend promise.
 _Reopen only if_ a model is unavailable from its publisher and the licence
 explicitly permits redistribution — and then from R2, never a Worker.
+
+## 2026-12-13 — Compression belongs to the CDN, not to a zip layer
+
+Cloudflare already negotiates zstd/Brotli for text, wasm, and JSON. Measured
+2026-12-13: the 23.16 MB PDF parser arrives as 7.70 MB (zstd) or 7.74 MB
+(Brotli) and occupies 23.16 MB in Cache Storage; the 26.86 MB ORT runtime
+arrives as 5.75 MB (zstd). The UI now states both the wire and the disk size.
+
+The LiteRT-ML model bundles are a flatbuffer of already-quantized tensors and
+Hugging Face serves them with no `Content-Encoding`: best-case Brotli-11 on a
+4 MB sample saves ~13%, at full CPU cost. Wrapping a 2.6 GB file in a zip would
+also break HTTP Range resume and add a repacking step on the phone, so we do
+not. The Android app streams the raw `.litertlm` directly.
+_Reopen only if_ a publisher ships a `.zst` artifact with a published checksum,
+or a model format adds real internal compression.

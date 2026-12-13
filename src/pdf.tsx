@@ -193,7 +193,7 @@ function PdfStudio() {
       const data = event.data as Record<string, unknown>;
       if (data.type === 'stage') {
         const labels: Record<string, string> = {
-          engine: 'Downloading the parser (23 MB)…',
+          engine: 'Downloading the parser (~8 MB compressed)…',
           models: 'Downloading the OCR model (7 MB)…',
           parsing: 'Reading the text layer…',
           ocr: 'Reading scanned pages…',
@@ -1042,10 +1042,11 @@ function PdfStudio() {
                               when={engineStored() > 0}
                               fallback={
                                 <>
-                                  A 23 MB WebAssembly parser runs in a worker. If a page turns out
-                                  to be a scan, the 7 MB Latin OCR model is offered as a separate
-                                  download. Both are kept on this device and can be deleted any
-                                  time.
+                                  A 23 MB WebAssembly parser runs in a worker. Cloudflare sends it
+                                  compressed (zstd or Brotli), about 8 MB over the network, and
+                                  it takes 23 MB on disk. If a page turns out to be a scan, the 7 MB Latin
+                                  OCR model is offered as a separate download. Both are kept on
+                                  this device and can be deleted any time.
                                 </>
                               }
                             >
@@ -1056,8 +1057,8 @@ function PdfStudio() {
                           </p>
                           <Show when={saveData}>
                             <p class="pdf-note">
-                              Your browser reports Save-Data mode. This 30 MB download only starts
-                              if you press the button.
+                              Your browser reports Save-Data mode. This ~15 MB download (30 MB on disk)
+                              only starts if you press the button.
                             </p>
                           </Show>
                           <p class="pdf-licence">
@@ -1082,7 +1083,7 @@ function PdfStudio() {
                               ? 'Starting…'
                               : engineStored() > 0
                                 ? 'Use the stored engine'
-                                : 'Download engine · 30 MB'}
+                                : 'Download engine · ~15 MB'}
                           </button>
                           <p class="pdf-gate-foot">
                             Editing pages below works without it. Your file is never uploaded.{' '}

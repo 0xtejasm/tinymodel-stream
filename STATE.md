@@ -9,10 +9,10 @@ _Last updated: 2026-12-13._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `17f8dfad-ac40-4011-b105-e14f30dece0a`
+- Last verified live version: `c57d5633-5da3-4828-b556-261fba5a3282`
   (fast suite: 79/79 against https://tinymodel.stream)
-- Previous check: `f7a87357-1c5e-4be2-a640-2fce0f2f5d81` (75/75), then
-  `e117058e-abe0-4dfa-aef5-47bd9c230ed1`.
+- Previous check: `17f8dfad-ac40-4011-b105-e14f30dece0a` (79/79), then
+  `f7a87357-1c5e-4be2-a640-2fce0f2f5d81` (75/75).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
@@ -35,6 +35,10 @@ _Last updated: 2026-12-13._
   lives in a Local sheet; the consent bar's measured height shrinks the
   conversation so it never covers the composer. `verify:full` passed with it
   (model load, Stop, reload, follow-up, OCRia) and live fast is 75/75.
+- **Transfer sizes are stated honestly** — Cloudflare negotiates zstd/Brotli:
+  the 23.16 MB parser arrives as 7.70 MB and occupies 23.16 MB in Cache Storage;
+  the 26.86 MB ORT runtime arrives as 5.75 MB. The PDF gate now shows
+  "~15 MB" to download and "30 MB on disk" instead of calling 30 MB a download.
 - **Android catalog** — `/android/models.json` is live (2 KB, JSON, revalidated
   at the edge) and validated at build time; 4 fast checks cover it. The Aether
   app's `feat/tinymodel-catalog` branch reads it, re-validates every field, and
