@@ -9,7 +9,8 @@ _Last updated: 2026-12-13._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `pending this deploy`
+- Last verified live version: `e117058e-abe0-4dfa-aef5-47bd9c230ed1`
+  (fast suite: 75/75 against https://tinymodel.stream)
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
