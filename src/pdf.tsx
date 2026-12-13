@@ -1037,9 +1037,20 @@ function PdfStudio() {
                         <>
                           <p class="pdf-gate-title">Reading needs a local engine</p>
                           <p class="pdf-gate-note">
-                            A 23 MB WebAssembly parser runs in a worker. The 7 MB Latin OCR model
-                            downloads only if a page turns out to be a scan. Both are kept on this
-                            device and can be deleted any time.
+                            <Show
+                              when={engineStored() > 0}
+                              fallback={
+                                <>
+                                  A 23 MB WebAssembly parser runs in a worker. The 7 MB Latin OCR
+                                  model downloads only if a page turns out to be a scan. Both are
+                                  kept on this device and can be deleted any time.
+                                </>
+                              }
+                            >
+                              {formatBytes(engineStored())} of engine files are already stored on
+                              this device. Your storage choice was reset; nothing new downloads
+                              unless a page needs OCR.
+                            </Show>
                           </p>
                           <p class="pdf-licence">
                             OCR model: OCRia-nano by LlamaIndex, modified Open RAIL-M. Free for
@@ -1059,7 +1070,11 @@ function PdfStudio() {
                             disabled={textLoading()}
                             onClick={acceptEngine}
                           >
-                            {textLoading() ? 'Starting…' : 'Download engine · 30 MB'}
+                            {textLoading()
+                              ? 'Starting…'
+                              : engineStored() > 0
+                                ? 'Use the stored engine'
+                                : 'Download engine · 30 MB'}
                           </button>
                           <p class="pdf-gate-foot">
                             Editing pages below works without it. Your file is never uploaded.{' '}
