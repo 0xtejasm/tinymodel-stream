@@ -9,9 +9,10 @@ _Last updated: 2026-12-13._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `e117058e-abe0-4dfa-aef5-47bd9c230ed1`
+- Last verified live version: `f7a87357-1c5e-4be2-a640-2fce0f2f5d81`
   (fast suite: 75/75 against https://tinymodel.stream)
-- `24d71061-1134-4e88-b723-88397e08ff76` — documentation-only deploy after that check.
+- Previous check: `e117058e-abe0-4dfa-aef5-47bd9c230ed1`, then two
+  documentation-only deploys.
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
@@ -30,6 +31,10 @@ _Last updated: 2026-12-13._
   posts stop with a 1.5 s watchdog. Covered by `npm run verify:full`.
 - Service worker registration failure is now non-fatal (private modes, embedded
   webviews).
+- **Conversation surface** — `/playground` is one 48rem column; the model card
+  lives in a Local sheet; the consent bar's measured height shrinks the
+  conversation so it never covers the composer. `verify:full` passed with it
+  (model load, Stop, reload, follow-up, OCRia) and live fast is 75/75.
 - `npm audit` and `npm audit --omit=dev`: 0 vulnerabilities (2026-12-13).
 
 ## Known gaps
@@ -42,7 +47,8 @@ _Last updated: 2026-12-13._
 - **No deploy secret in CI.** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
   are not GitHub secrets; `deploy.yml` skips automatic deploys until they are.
 - **No task pages yet** — the growth engine from `PLAN.md` is not built.
-- **No metrics snapshot** — the ladder is at M0; `METRICS.md` does not exist.
+- **No metrics snapshot yet** — `METRICS.md` exists with the M0 baseline, but
+  the engine-download and Search Console numbers have not been read.
 - `scripts/connect-domain.sh` still describes the old Pages project and is
   unused. The domain is attached by `wrangler.jsonc`.
 
@@ -58,9 +64,9 @@ Logs: `.wake/`. The repo remains the memory if a run is missed.
 
 ## Next three
 
-1. Five task pages (see `BACKLOG.md`).
-2. Push the workflows and set the two Cloudflare secrets.
-3. First `METRICS.md` entry.
+1. On-device history rail (Mon 21 Dec).
+2. Run inspector with real stages and the tok/s chip (Mon 28 Dec).
+3. Push the workflows and set the two Cloudflare secrets.
 
 ## Commands
 
