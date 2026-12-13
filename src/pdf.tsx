@@ -142,6 +142,7 @@ function PdfStudio() {
   const [textView, setTextView] = createSignal<'page' | 'document'>('page');
   const [engineStored, setEngineStored] = createSignal(0);
   const [engineCached, setEngineCached] = createSignal(false);
+  const saveData = (navigator as any).connection?.saveData === true;
 
   let canvas!: HTMLCanvasElement;
   let gateCard!: HTMLDivElement;
@@ -1041,9 +1042,10 @@ function PdfStudio() {
                               when={engineStored() > 0}
                               fallback={
                                 <>
-                                  A 23 MB WebAssembly parser runs in a worker. The 7 MB Latin OCR
-                                  model downloads only if a page turns out to be a scan. Both are
-                                  kept on this device and can be deleted any time.
+                                  A 23 MB WebAssembly parser runs in a worker. If a page turns out
+                                  to be a scan, the 7 MB Latin OCR model is offered as a separate
+                                  download. Both are kept on this device and can be deleted any
+                                  time.
                                 </>
                               }
                             >
@@ -1052,6 +1054,12 @@ function PdfStudio() {
                               unless a page needs OCR.
                             </Show>
                           </p>
+                          <Show when={saveData}>
+                            <p class="pdf-note">
+                              Your browser reports Save-Data mode. This 30 MB download only starts
+                              if you press the button.
+                            </p>
+                          </Show>
                           <p class="pdf-licence">
                             OCR model: OCRia-nano by LlamaIndex, modified Open RAIL-M. Free for
                             projects under $2M revenue or funding; not for building a competing
