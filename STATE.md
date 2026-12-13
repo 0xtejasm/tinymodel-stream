@@ -11,6 +11,7 @@ _Last updated: 2026-12-13._
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
 - Last verified live version: `e117058e-abe0-4dfa-aef5-47bd9c230ed1`
   (fast suite: 75/75 against https://tinymodel.stream)
+- `24d71061-1134-4e88-b723-88397e08ff76` — documentation-only deploy after that check.
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
