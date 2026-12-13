@@ -65,6 +65,7 @@ if (!Array.isArray(catalog.models) || catalog.models.length < 1 || catalog.model
   problems.push('models must contain 1 to 50 entries');
 }
 const ids = new Set();
+const fileNames = new Set();
 for (const [index, model] of (catalog.models ?? []).entries()) {
   const at = `models[${index}]`;
   if (!/^[a-z0-9_]{3,64}$/.test(model.id ?? '')) problems.push(`${at}.id is invalid`);
@@ -74,6 +75,8 @@ for (const [index, model] of (catalog.models ?? []).entries()) {
   if (!/^[A-Za-z0-9._-]{1,120}\.litertlm$/.test(model.fileName ?? '')) {
     problems.push(`${at}.fileName must be a safe .litertlm name`);
   }
+  if (fileNames.has(model.fileName)) problems.push(`${at}.fileName is duplicated`);
+  fileNames.add(model.fileName);
   let url;
   try {
     url = new URL(model.downloadUrl);
