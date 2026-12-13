@@ -5,20 +5,32 @@
 //   2. npm run audit              (or BASE_URL=... CHROME_PATH=... npm run audit)
 //
 // Exits non-zero when any violation is found, so it can gate a release.
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
 
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const baseUrl = process.env.BASE_URL ?? 'http://127.0.0.1:4173';
-const chromeCandidates = [
-  process.env.CHROME_PATH,
+const chromeCandidates = [process.env.CHROME_PATH];
+// Any revision Playwright installed, not just the one on this machine.
+const cache = `${process.env.HOME}/.cache/ms-playwright`;
+if (existsSync(cache)) {
+  for (const entry of readdirSync(cache).sort().reverse()) {
+    if (!entry.startsWith('chromium-')) continue;
+    chromeCandidates.push(
+      `${cache}/${entry}/chrome-linux64/chrome`,
+      `${cache}/${entry}/chrome-linux/chrome`,
+      `${cache}/${entry}/chrome-mac/Chromium.app/Contents/MacOS/Chromium`,
+    );
+  }
+}
+chromeCandidates.push(
   '/usr/bin/chromium',
   '/usr/bin/chromium-browser',
   '/usr/bin/google-chrome',
-  `${process.env.HOME}/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome`,
-].filter(Boolean);
-const executablePath = chromeCandidates.find((candidate) => existsSync(candidate));
+  '/usr/bin/google-chrome-stable',
+);
+const executablePath = chromeCandidates.filter(Boolean).find((candidate) => existsSync(candidate));
 if (!executablePath) {
   console.error('No Chrome/Chromium found. Set CHROME_PATH to a browser executable.');
   process.exit(2);
