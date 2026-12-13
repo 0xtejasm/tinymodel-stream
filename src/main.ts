@@ -1357,25 +1357,35 @@ updateOnlineState();
 // Offline support: cache the shell and model files after first use.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((registration) => {
-      const offerUpdate = (worker: ServiceWorker | null): void => {
-        if (!worker) return;
-        updateToast.hidden = false;
-        updateReload.onclick = () => {
-          worker.postMessage({ type: 'SKIP_WAITING' });
-          window.location.reload();
+    void navigator.serviceWorker
+      .register('/sw.js', { updateViaCache: 'none' })
+      .then((registration) => {
+        // Some privacy modes and embedded webviews expose the API but resolve
+        // register() with no registration. Offline support is optional; the
+        // page must keep working.
+        if (!registration) return;
+        const offerUpdate = (worker: ServiceWorker | null): void => {
+          if (!worker) return;
+          updateToast.hidden = false;
+          updateReload.onclick = () => {
+            worker.postMessage({ type: 'SKIP_WAITING' });
+            window.location.reload();
+          };
         };
-      };
-      if (registration.waiting) offerUpdate(registration.waiting);
-      registration.addEventListener('updatefound', () => {
-        const installing = registration.installing;
-        installing?.addEventListener('statechange', () => {
-          if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-            offerUpdate(installing);
-          }
+        if (registration.waiting) offerUpdate(registration.waiting);
+        registration.addEventListener('updatefound', () => {
+          const installing = registration.installing;
+          installing?.addEventListener('statechange', () => {
+            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+              offerUpdate(installing);
+            }
+          });
         });
+      })
+      .catch(() => {
+        // Registration can fail in private windows or with storage disabled.
+        // The site is still fully usable without the offline cache.
       });
-    });
   });
 }
 

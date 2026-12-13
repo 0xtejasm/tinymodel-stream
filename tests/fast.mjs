@@ -1,0 +1,268 @@
+// Fast browser suite: no model weights, no OCR engine.
+//
+// Covers the promises that can be broken by ordinary edits: routes render,
+// consent is explicit and reversible, the download gate blocks before consent,
+// PDF page ops work, and redaction removes text instead of covering it.
+//
+//   BASE_URL=http://127.0.0.1:4173 node tests/fast.mjs
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import zlib from 'node:zlib';
+import { chromium } from 'playwright-core';
+import { BASE, chromePath, ok, eq, atLeast, includes, finish } from './lib.mjs';
+
+const require = createRequire(import.meta.url);
+const { PDFDocument } = require('pdf-lib');
+const fixture = (name) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
+
+const executablePath = chromePath();
+if (!executablePath) {
+  console.error('No Chromium found. Set CHROME_PATH or run: npx playwright install chromium');
+  process.exit(2);
+}
+
+const browser = await chromium.launch({
+  executablePath,
+  headless: true,
+  args: ['--no-sandbox', '--disable-dev-shm-usage'],
+});
+
+async function open({ width = 1440, height = 900, colorScheme = 'dark' } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console: ${message.text()}`);
+  });
+  return { context, page, errors };
+}
+
+async function visit(page, path, errors) {
+  errors.length = 0;
+  const response = await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(450);
+  return response;
+}
+
+/* ---------- routes ---------- */
+
+const routes = [
+  ['/', 'Tiny models, real numbers.'],
+  ['/playground', 'Playground'],
+  ['/models/HuggingFaceTB/SmolLM2-135M-Instruct', 'SmolLM2'],
+  ['/about', 'How it works'],
+  ['/cookbook', 'Prompt cookbook'],
+  ['/changelog', 'Changelog'],
+  ['/pdf', 'Your PDFs stay on your device.'],
+  ['/privacy', 'Privacy, in plain words'],
+  ['/does-not-exist', 'not found'],
+];
+
+for (const [route, expected] of routes) {
+  const { context, page, errors } = await open();
+  const response = await visit(page, route, errors);
+  eq(`${route} returns 200`, response?.status(), 200);
+  const heading = (await page.locator('h1:visible').first().textContent().catch(() => '')) ?? '';
+  includes(`${route} heading`, heading.toLowerCase(), expected.toLowerCase());
+  eq(`${route} has no console errors`, errors, []);
+  await context.close();
+}
+
+/* ---------- landing contract ---------- */
+
+{
+  const { context, page, errors } = await open();
+  const weightRequests = [];
+  page.on('request', (request) => {
+    if (/huggingface\.co|\.wasm|cdn\.jsdelivr/.test(request.url())) weightRequests.push(request.url());
+  });
+  await visit(page, '/', errors);
+  eq('landing: catalog cards', await page.locator('.catalog-card').count(), 8);
+  eq('landing: playground hidden', await page.isVisible('#playground'), false);
+  eq('landing: no weights fetched', weightRequests, []);
+  await context.close();
+}
+
+/* ---------- consent ---------- */
+
+{
+  const { context, page, errors } = await open();
+  await visit(page, '/', errors);
+  ok('consent: bar shown before any choice', await page.locator('.consent-bar').isVisible());
+  eq('consent: no record before choice', await page.evaluate(() => localStorage.getItem('tinymodel.consent')), null);
+
+  await page.getByRole('button', { name: 'Essential only' }).click();
+  await page.waitForTimeout(250);
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('tinymodel.consent') ?? 'null'));
+  eq('consent: essential choice recorded', record?.choice, 'essential');
+  eq('consent: essential writes no history', record?.activity, false);
+  eq('consent: essential keeps no models', record?.models, false);
+  eq('consent: bar gone after choice', await page.locator('.consent-bar').count(), 0);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(300);
+  eq('consent: bar stays gone after reload', await page.locator('.consent-bar').count(), 0);
+  await context.close();
+}
+
+{
+  const { context, page, errors } = await open();
+  await visit(page, '/', errors);
+  await page.getByRole('button', { name: 'Details' }).click();
+  await page.waitForTimeout(200);
+  const dialog = page.locator('dialog.consent-dialog');
+  ok('consent: details dialog opens', await dialog.isVisible());
+  includes('consent: details names the PDF engine', await dialog.textContent(), 'PDF engine');
+  includes('consent: details offers erasure', await dialog.textContent(), 'Delete everything');
+  ok('consent: details links the notice', (await dialog.locator('a[href="/privacy"]').count()) > 0);
+  await page.getByRole('button', { name: 'Close privacy settings' }).click();
+  await page.waitForTimeout(250);
+  ok('consent: details dialog closes', !(await dialog.isVisible()));
+  await context.close();
+}
+
+/* ---------- model download gate ---------- */
+
+{
+  const { context, page, errors } = await open();
+  const weightRequests = [];
+  page.on('request', (request) => {
+    if (/huggingface\.co/.test(request.url())) weightRequests.push(request.url());
+  });
+  await visit(page, '/playground', errors);
+  await page.waitForSelector('#load-gate', { state: 'visible', timeout: 15000 });
+  ok('gate: download button disabled before consent', await page.locator('#load').isDisabled());
+  const gateText = (await page.locator('#load-gate').textContent()) ?? '';
+  includes('gate: states the size', gateText, 'MB');
+  eq('gate: no weights fetched before consent', weightRequests, []);
+
+  await page.locator('#store-consent').check();
+  await page.waitForTimeout(200);
+  ok('gate: checking storage enables the download', !(await page.locator('#load').isDisabled()));
+  eq('gate: still nothing fetched until pressed', weightRequests, []);
+  await context.close();
+}
+
+/* ---------- PDF page ops and real redaction ---------- */
+
+{
+  const { context, page, errors } = await open({ acceptDownloads: true });
+  const engineRequests = [];
+  page.on('request', (request) => {
+    if (/liteparse|huggingface\.co|\.wasm/.test(request.url())) engineRequests.push(request.url());
+  });
+
+  const response = await visit(page, '/pdf', errors);
+  eq('/pdf returns 200', response?.status(), 200);
+  await page.locator('input[type=file]').setInputFiles(fixture('text.pdf'));
+  await page.waitForFunction(() => document.querySelectorAll('.pdf-page-card').length === 3, null, { timeout: 20000 });
+  eq('pdf: three thumbnails', await page.locator('.pdf-page-card').count(), 3);
+  includes('pdf: file summary shows page count', await page.locator('.pdf-file').textContent(), '3 pages');
+  eq('pdf: engine not fetched before consent', engineRequests, []);
+
+  await page.getByRole('button', { name: 'Rotate page right' }).click();
+  await page.getByRole('button', { name: 'Redact' }).click();
+  const layer = page.locator('.pdf-redact-layer');
+  const box = await layer.boundingBox();
+  ok('pdf: redaction layer is present', Boolean(box));
+  if (box) {
+    await page.mouse.move(box.x + box.width * 0.15, box.y + box.height * 0.2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.3, { steps: 6 });
+    await page.mouse.up();
+  }
+  eq('pdf: one redaction box drawn', await page.locator('.pdf-redact-box').count(), 1);
+
+  const downloadEvent = page.waitForEvent('download', { timeout: 30000 });
+  await page.getByRole('button', { name: /^Export 3 pages$/ }).click();
+  const download = await downloadEvent;
+  const out = join(tmpdir(), 'tinymodel-export.pdf');
+  await download.saveAs(out);
+  eq('pdf: export filename', download.suggestedFilename().endsWith('.pdf'), true);
+
+  const bytes = await readFile(out);
+  const exported = await PDFDocument.load(bytes);
+  eq('pdf: exported page count', exported.getPageCount(), 3);
+  const first = exported.getPage(0);
+  // A redacted page is rasterised, so rotation shows up in the raster's
+  // dimensions rather than as a page /Rotate flag.
+  ok('pdf: rotation changes the raster orientation', first.getWidth() > first.getHeight(), `${Math.round(first.getWidth())}×${Math.round(first.getHeight())}`);
+
+  const parts = (() => {
+    const contents = first.node.Contents();
+    const resolved = exported.context.lookup(contents);
+    return resolved?.asArray ? resolved.asArray() : [contents];
+  })();
+  let ops = '';
+  for (const ref of parts) {
+    const stream = exported.context.lookup(ref);
+    if (!stream) continue;
+    const raw = stream.getContents ? stream.getContents() : stream.contents;
+    const buffer = raw instanceof Uint8Array ? raw : raw?.contents;
+    if (!buffer) continue;
+    try {
+      ops += zlib.inflateSync(Buffer.from(buffer)).toString('latin1');
+    } catch {
+      ops += Buffer.from(buffer).toString('latin1');
+    }
+  }
+  eq('pdf: redacted page has no text operators', (ops.match(/\bTj\b|\bTJ\b/g) ?? []).length, 0);
+  atLeast('pdf: redacted page is an image', (ops.match(/\bDo\b/g) ?? []).length, 1);
+
+  const second = exported.getPage(1);
+  const secondContents = exported.context.lookup(second.node.Contents());
+  const secondParts = secondContents?.asArray ? secondContents.asArray() : [second.node.Contents()];
+  let secondOps = '';
+  for (const ref of secondParts) {
+    const stream = exported.context.lookup(ref);
+    if (!stream) continue;
+    const raw = stream.getContents ? stream.getContents() : stream.contents;
+    const buffer = raw instanceof Uint8Array ? raw : raw?.contents;
+    if (!buffer) continue;
+    try {
+      secondOps += zlib.inflateSync(Buffer.from(buffer)).toString('latin1');
+    } catch {
+      secondOps += Buffer.from(buffer).toString('latin1');
+    }
+  }
+  atLeast('pdf: unmarked page keeps its text', (secondOps.match(/\bTj\b|\bTJ\b/g) ?? []).length, 1);
+  eq('pdf: no engine fetched during editing', engineRequests, []);
+  await context.close();
+}
+
+/* ---------- no horizontal overflow ---------- */
+
+for (const width of [320, 360, 768]) {
+  for (const route of ['/', '/pdf', '/playground']) {
+    const { context, page, errors } = await open({ width, height: 900 });
+    await visit(page, route, errors);
+    const overflow = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    ok(`${width}px ${route} has no horizontal overflow`, overflow.scroll <= overflow.client + 1, JSON.stringify(overflow));
+    await context.close();
+  }
+}
+
+/* ---------- static contract ---------- */
+
+{
+  const shell = await fetch(`${BASE}/`);
+  eq('static: shell is HTML', shell.headers.get('content-type')?.includes('text/html'), true);
+  ok('static: no cookie is set', !shell.headers.get('set-cookie'));
+
+  const sw = await fetch(`${BASE}/sw.js`);
+  eq('static: service worker served', sw.status, 200);
+  includes('static: cache version is current', await sw.text(), "const CACHE = 'tinymodel-v5'");
+
+  eq('static: manifest served', (await fetch(`${BASE}/manifest.webmanifest`)).status, 200);
+  eq('static: social image served', (await fetch(`${BASE}/og.png`)).status, 200);
+}
+
+await browser.close();
+finish();
