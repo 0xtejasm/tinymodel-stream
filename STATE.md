@@ -34,10 +34,11 @@ _Last updated: 2026-12-13._
 
 ## Known gaps
 
-- **Workflows authored but not pushed.** `.github/workflows/` contains `verify`,
-  `nightly`, `security` and `deploy`, but the `gh` OAuth token lacks the
-  `workflow` scope, so the push is rejected. One-time fix:
-  `gh auth refresh -s workflow`. Until then the local timer is the active clock.
+- **Workflows are authored but not on `main`.** They live in the local branch
+  `ci/workflows` (`verify`, `nightly`, `security`, `deploy`). The `gh` OAuth
+  token lacks the `workflow` scope, so pushing them is rejected. One-time fix:
+  `gh auth refresh -s workflow`, then `git merge ci/workflows && git push`.
+  Until then the local timer is the active clock.
 - **No deploy secret in CI.** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
   are not GitHub secrets; `deploy.yml` skips automatic deploys until they are.
 - **No task pages yet** — the growth engine from `PLAN.md` is not built.

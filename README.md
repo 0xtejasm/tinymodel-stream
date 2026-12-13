@@ -101,9 +101,12 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-check + production build into dist/
 npm run preview  # serve the production build
+npm run verify   # build + fast browser suite + axe (starts its own preview)
+npm run verify:full  # + real model load/Stop + OCRia
 ```
 
-Requires Node 20+.
+Requires Node 20+. `verify` is the gate: it exits non-zero if a route, a consent
+promise, the download gate, PDF redaction, or accessibility regresses.
 
 ## Measured scores
 
@@ -141,29 +144,35 @@ Set `BASE_URL` or `CHROME_PATH` to point at another server or browser.
 
 ## Deploy
 
-Hosted on Cloudflare Pages, at `tinymodel.stream`.
-
-### From the dashboard
-
-Connect the GitHub repo in **Workers & Pages → Pages → Connect to Git**:
-
-- Build command: `npm run build`
-- Output directory: `dist`
+Hosted on a Cloudflare **Worker with static assets**, at `tinymodel.stream`.
 
 ### From the CLI
 
-Create an API token once: **My Profile → API Tokens → Create Token → "Edit Cloudflare Workers"**
-(add *Zone:Read* and *DNS:Edit* if you also want to attach the domain). Then:
+`npm run deploy` runs `npx wrangler deploy` and publishes `dist/` with the routes
+in `wrangler.jsonc`. Locally, `npx wrangler login` is enough.
 
-```sh
-export CLOUDFLARE_API_TOKEN=...
-export CLOUDFLARE_ACCOUNT_ID=...
-
-npm run deploy                  # build, create the Pages project if needed, deploy
-npm run domain -- tinymodel.stream   # attach the custom domain + DNS record
-```
+For CI, create an API token once: **My Profile → API Tokens → Create Token →
+"Edit Cloudflare Workers"**, then add `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` as repository secrets. `.github/workflows/deploy.yml`
+deploys automatically after `verify` passes on `main`, and skips the deploy with a
+warning when the token is absent.
 
 The token is a credential: don't commit it, and revoke it when you're done.
+
+## Operation
+
+The project is run from four files in the repo, not from memory:
+
+- [`PLAN.md`](PLAN.md) — the 1,000,000 engine-download goal, the ladder, the funnel,
+  the non-negotiables.
+- [`STATE.md`](STATE.md) — what is deployed, what is green, what is broken.
+- [`BACKLOG.md`](BACKLOG.md) — at most three `next` items.
+- [`DECISIONS.md`](DECISIONS.md) — the "no" log.
+
+`METRICS.md` gets a dated snapshot, never an estimate presented as a measurement.
+`scripts/wake.sh daily|weekly|monthly` runs the same loop locally: daily health,
+one shipped backlog item, or a benchmark and milestone review. The standing prompt
+is [`scripts/MAINTAINER_PROMPT.md`](scripts/MAINTAINER_PROMPT.md).
 
 
 ## Roadmap
