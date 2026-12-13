@@ -91,6 +91,12 @@ The ONNX Runtime WASM binary exceeds Cloudflare's 25 MiB per-asset limit, so it
 (and its JS glue) is served from the R2 bucket `tinymodel-assets` at
 `assets.tinymodel.stream`. `scripts/r2-cors.json` holds the bucket CORS rules.
 
+`public/android/models.json` is the curated LiteRT-LM catalog the Aether Android
+app reads at launch. It carries metadata and publisher URLs only — weights are
+downloaded from Hugging Face, never proxied through this site. The build
+validates the file and the app re-validates every field; see
+[`ANDROID.md`](ANDROID.md).
+
 The first visit downloads the weights (the browser caches them). The first answer is
 slower because the runtime compiles the model; later answers are faster.
 

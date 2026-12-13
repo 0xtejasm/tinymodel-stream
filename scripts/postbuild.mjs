@@ -53,3 +53,63 @@ const commits = log
   });
 await writeFile(join('dist', 'changelog.json'), JSON.stringify(commits, null, 2));
 console.log(`postbuild: wrote ${commits.length} changelog entries.`);
+
+// /android/models.json is a public contract with the Aether Android app. A bad
+// entry is worse than no update, so the build fails before it ships.
+const catalog = JSON.parse(await readFile(join('dist', 'android', 'models.json'), 'utf8'));
+const allowedHosts = new Set(['huggingface.co', 'assets.tinymodel.stream']);
+const allowedBackends = new Set(['CPU', 'GPU', 'NPU']);
+const problems = [];
+if (catalog.schema !== 1) problems.push('schema must be 1');
+if (!Array.isArray(catalog.models) || catalog.models.length < 1 || catalog.models.length > 50) {
+  problems.push('models must contain 1 to 50 entries');
+}
+const ids = new Set();
+for (const [index, model] of (catalog.models ?? []).entries()) {
+  const at = `models[${index}]`;
+  if (!/^[a-z0-9_]{3,64}$/.test(model.id ?? '')) problems.push(`${at}.id is invalid`);
+  if (ids.has(model.id)) problems.push(`${at}.id is duplicated`);
+  ids.add(model.id);
+  if (!model.name || model.name.length > 60) problems.push(`${at}.name is invalid`);
+  if (!/^[A-Za-z0-9._-]{1,120}\.litertlm$/.test(model.fileName ?? '')) {
+    problems.push(`${at}.fileName must be a safe .litertlm name`);
+  }
+  let url;
+  try {
+    url = new URL(model.downloadUrl);
+  } catch {
+    problems.push(`${at}.downloadUrl is not a URL`);
+  }
+  if (url && (url.protocol !== 'https:' || !allowedHosts.has(url.hostname))) {
+    problems.push(`${at}.downloadUrl host is not allowed`);
+  }
+  const min = model.minValidSizeBytes;
+  const expected = model.expectedSizeBytes;
+  if (
+    !Number.isInteger(min) ||
+    !Number.isInteger(expected) ||
+    min < 10_000_000 ||
+    expected < min ||
+    expected > 8_000_000_000
+  ) {
+    problems.push(`${at} sizes are out of range`);
+  }
+  if (
+    !Array.isArray(model.supportedBackends) ||
+    model.supportedBackends.length === 0 ||
+    !model.supportedBackends.every((backend) => allowedBackends.has(backend))
+  ) {
+    problems.push(`${at}.supportedBackends is invalid`);
+  }
+  if (typeof model.supportsVision !== 'boolean' || typeof model.supportsAudio !== 'boolean') {
+    problems.push(`${at} capability flags must be booleans`);
+  }
+  if (!model.description || model.description.length > 400) {
+    problems.push(`${at}.description is invalid`);
+  }
+}
+if (problems.length > 0) {
+  console.error(`postbuild: android catalog is invalid:\n  - ${problems.join('\n  - ')}`);
+  process.exit(1);
+}
+console.log(`postbuild: validated ${catalog.models.length} Android catalog models.`);

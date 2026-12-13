@@ -260,6 +260,17 @@ for (const width of [320, 360, 768]) {
   eq('static: service worker served', sw.status, 200);
   includes('static: cache version is current', await sw.text(), "const CACHE = 'tinymodel-v6'");
 
+  const catalogResponse = await fetch(`${BASE}/android/models.json`);
+  eq('static: android catalog is served', catalogResponse.status, 200);
+  const catalog = await catalogResponse.json();
+  eq('static: android catalog schema', catalog.schema, 1);
+  atLeast('static: android catalog has models', catalog.models?.length ?? 0, 1);
+  eq(
+    'static: android catalog urls are publisher https',
+    catalog.models.every((model) => model.downloadUrl.startsWith('https://huggingface.co/')),
+    true,
+  );
+
   eq('static: manifest served', (await fetch(`${BASE}/manifest.webmanifest`)).status, 200);
   eq('static: social image served', (await fetch(`${BASE}/og.png`)).status, 200);
 }

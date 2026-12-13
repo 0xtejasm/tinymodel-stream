@@ -78,3 +78,13 @@ revenue/funding, no competing OCR product. Licence and SHA-256 check shown befor
 download.
 _Reopen if_ the licence changes or a smaller Latin OCR model with a clearer licence
 matches its accuracy.
+
+## 2026-12-13 — The Android app gets a catalog, not a mirror
+
+`/android/models.json` lets the Aether Android app update its model list without
+an APK release. It carries metadata and publisher URLs; the phone downloads from
+Hugging Face, never through this site. Mirroring gigabytes would cost egress,
+make us a distributor of weights we do not audit, and break the static,
+no-backend promise.
+_Reopen only if_ a model is unavailable from its publisher and the licence
+explicitly permits redistribution — and then from R2, never a Worker.
