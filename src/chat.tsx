@@ -1,5 +1,5 @@
 import { createSignal, For, Show } from 'solid-js';
-import { ThumbDown, ThumbUp } from './icons';
+import { Check, Copy, Regenerate, ThumbDown, ThumbUp } from './icons';
 import { render } from 'solid-js/web';
 
 interface Message {
@@ -11,6 +11,7 @@ export interface ChatCallbacks {
   onSuggestion: (text: string) => void;
   onCopy: (text: string) => void;
   onEvaluate: (prompt: string, reply: string, vote: 'up' | 'down') => void;
+  onRegenerate: () => void;
 }
 
 export interface ChatHandle {
@@ -21,19 +22,21 @@ export interface ChatHandle {
   endAssistant: () => void;
   fail: (message: string) => void;
   clear: () => void;
+  rewindAssistant: () => string;
 }
 
 const SUGGESTIONS: [string, string][] = [
-  ['Explain what a token is', 'Explain what a token is, in two sentences.'],
-  ['Haiku about tiny models', 'Write a haiku about tiny models running on a laptop.'],
-  ['Why browser models are private', 'Summarize why running models in the browser is private.'],
+  ['Explain a token', 'Explain what a token is, in two sentences.'],
+  ['Write a haiku', 'Write a haiku about tiny models running on a laptop.'],
+  ['Why this is private', 'Summarize why running models in the browser is private.'],
+  ['Draft a short email', 'Draft a two-sentence email asking a teammate for a code review.'],
 ];
 
 export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHandle {
   const [messages, setMessages] = createSignal<Message[]>([]);
   const [streaming, setStreaming] = createSignal(false);
   const [actionsFor, setActionsFor] = createSignal<number | null>(null);
-  const [copyLabel, setCopyLabel] = createSignal('copy');
+  const [copiedFor, setCopiedFor] = createSignal<number | null>(null);
   const [votes, setVotes] = createSignal<Record<number, 'up' | 'down'>>({});
   const jump = document.querySelector<HTMLButtonElement>('#jump');
 
@@ -62,13 +65,27 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
     <>
       <Show when={messages().length === 0}>
         <div class="chat-empty" id="chat-empty">
-          <p class="chat-empty-title">Nothing leaves this tab.</p>
-          <p class="muted small">Load a model, then try one of these:</p>
+          <p class="chat-empty-title">Ask something small.</p>
+          <p class="chat-empty-sub">It runs in this tab. Nothing is uploaded.</p>
           <div class="suggestions">
             <For each={SUGGESTIONS}>
               {([label, prompt]) => (
                 <button type="button" class="suggestion" onClick={() => callbacks.onSuggestion(prompt)}>
-                  {label}
+                  <span>{label}</span>
+                  <svg
+                    class="suggestion-arrow"
+                    viewBox="0 0 24 24"
+                    width="12"
+                    height="12"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h13M12 5.5 18.5 12 12 18.5" />
+                  </svg>
                 </button>
               )}
             </For>
@@ -78,9 +95,6 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
       <For each={messages()}>
         {(message, index) => (
           <div class={`msg ${message.role}`}>
-            <Show when={message.role !== 'system'}>
-              <span class="msg-who">{message.role === 'user' ? 'You' : 'Model'}</span>
-            </Show>
             <div
               class={`bubble ${message.role}`}
               classList={{
@@ -93,18 +107,21 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
             <Show when={actionsFor() === index() && message.role === 'assistant'}>
               <div class="reply-actions">
                 <button
-                  class="copy-btn"
+                  class="icon-btn"
                   type="button"
+                  aria-label={copiedFor() === index() ? 'Copied' : 'Copy reply'}
                   onClick={() => {
                     callbacks.onCopy(message.text);
-                    setCopyLabel('copied');
-                    window.setTimeout(() => setCopyLabel('copy'), 1500);
+                    setCopiedFor(index());
+                    window.setTimeout(() => setCopiedFor(null), 1500);
                   }}
                 >
-                  {copyLabel()}
+                  <Show when={copiedFor() === index()} fallback={<Copy />}>
+                    <Check />
+                  </Show>
                 </button>
                 <button
-                  class="text-btn"
+                  class="icon-btn"
                   type="button"
                   aria-label="Good reply"
                   aria-pressed={votes()[index()] === 'up' ? 'true' : 'false'}
@@ -116,7 +133,7 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
                   <ThumbUp />
                 </button>
                 <button
-                  class="text-btn"
+                  class="icon-btn"
                   type="button"
                   aria-label="Bad reply"
                   aria-pressed={votes()[index()] === 'down' ? 'true' : 'false'}
@@ -126,6 +143,14 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
                   }}
                 >
                   <ThumbDown />
+                </button>
+                <button
+                  class="icon-btn"
+                  type="button"
+                  aria-label="Regenerate reply"
+                  onClick={() => callbacks.onRegenerate()}
+                >
+                  <Regenerate />
                 </button>
               </div>
             </Show>
@@ -150,6 +175,8 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
       append({ role: 'assistant', text: '' });
       setStreaming(true);
       root.setAttribute('aria-busy', 'true');
+      // Do not announce every token; announce the finished answer once.
+      root.setAttribute('aria-live', 'off');
     },
     pushToken: (text) => {
       setMessages((list) =>
@@ -163,6 +190,7 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
       setStreaming(false);
       setActionsFor(messages().length - 1);
       root.setAttribute('aria-busy', 'false');
+      root.setAttribute('aria-live', 'polite');
     },
     fail: (message) => {
       setStreaming(false);
@@ -174,14 +202,28 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
         ),
       );
       root.setAttribute('aria-busy', 'false');
+      root.setAttribute('aria-live', 'polite');
     },
     clear: () => {
       setMessages([]);
       setStreaming(false);
       setActionsFor(null);
+      setCopiedFor(null);
       setVotes({});
       if (jump) jump.hidden = true;
       root.setAttribute('aria-busy', 'false');
+      root.setAttribute('aria-live', 'polite');
+    },
+    rewindAssistant: () => {
+      const list = messages();
+      const trimmed =
+        list.length > 0 && list[list.length - 1].role === 'assistant' ? list.slice(0, -1) : list;
+      setMessages(trimmed);
+      setStreaming(false);
+      setActionsFor(null);
+      setCopiedFor(null);
+      const prompt = [...trimmed].reverse().find((entry) => entry.role === 'user')?.text ?? '';
+      return prompt;
     },
   };
 }

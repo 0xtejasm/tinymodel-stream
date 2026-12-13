@@ -2,7 +2,7 @@
 // Navigations stay fresh (network first, cache fallback when offline).
 // Same-origin assets, the R2 runtime and model weights are cached after
 // first use (status-200, non-Range responses only).
-const CACHE = 'tinymodel-v3';
+const CACHE = 'tinymodel-v4';
 // Hashed entry assets are injected by scripts/postbuild.mjs.
 const BUILD_ASSETS = [];
 const SHELL = [

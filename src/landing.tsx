@@ -222,9 +222,14 @@ function Catalog(props: { api: LandingApi }) {
                     <dd>{model.notFor}</dd>
                   </div>
                 </dl>
-                <p class="catalog-used">
-                  Last used: {latestUse().get(model.id) ? props.api.relativeTime(latestUse().get(model.id)!.at) : 'never'}
-                </p>
+                <Show
+                  when={latestUse().get(model.id)}
+                  fallback={<p class="catalog-used">Not run here yet</p>}
+                >
+                  {(use) => (
+                    <p class="catalog-used">Last run {props.api.relativeTime(use().at)}</p>
+                  )}
+                </Show>
                 <div class="catalog-foot">
                   <span>{model.params} · {model.license}</span>
                   <span class="catalog-arrow">→</span>

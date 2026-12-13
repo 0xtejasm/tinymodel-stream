@@ -27,6 +27,7 @@ const copyPromptsBtn = document.querySelector<HTMLButtonElement>('#copy-prompts'
 const form = document.querySelector<HTMLFormElement>('#composer')!;
 const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
 const sendBtn = document.querySelector<HTMLButtonElement>('#send')!;
+const chatWrapEl = document.querySelector<HTMLDivElement>('.chat-wrap');
 const statsEl = document.querySelector<HTMLDivElement>('#stats')!;
 const themeBtn = document.querySelector<HTMLButtonElement>('#theme')!;
 const shareBtn = document.querySelector<HTMLButtonElement>('#share')!;
@@ -234,13 +235,12 @@ shareBtn.addEventListener('click', () => {
 });
 
 
-
-
-
 let preferredDevice: Device = 'wasm';
 let worker: Worker | null = null;
 let ready = false;
 let busy = false;
+let chatStreaming = false;
+let stopRequested = false;
 let loadedModel: string | null = null;
 let loadedDevice: Device | null = null;
 let messages: ChatMessage[] = [];
@@ -328,10 +328,6 @@ const requestedPrompt = new URLSearchParams(location.search).get('prompt');
 // /playground?benchmark=1 starts the benchmark once the model is loaded
 // (the download consent gate still comes first).
 let benchmarkRequested = new URLSearchParams(location.search).get('benchmark') === '1';
-
-
-
-
 
 
 function modelInfo() {
@@ -484,7 +480,6 @@ function persistNote(modelId: string, value: string): void {
 }
 
 
-
 function updateUsage(): void {
   chatTop.setUsage(`session: ${sessionTurns} turns · ${sessionTokens} tok`);
 }
@@ -561,8 +556,6 @@ dismissOnboardingBtn.addEventListener('click', () => {
   localStorage.setItem(ONBOARD_KEY, '1');
   onboardingEl.hidden = true;
 });
-
-
 
 
 /* ---------- local cache readout ---------- */
@@ -666,9 +659,6 @@ async function cachedModelState(modelId: string): Promise<{ runtime: boolean; we
 /** What is already stored for a given model: runtime, weights, both or none. */
 
 
-
-
-
 document.querySelector<HTMLButtonElement>('#dismiss-whats-new')!.addEventListener('click', () => {
   const el = document.querySelector<HTMLDivElement>('#whats-new')!;
   localStorage.setItem(WHATS_NEW_KEY, el.dataset.hash ?? '');
@@ -729,7 +719,8 @@ function startBenchmark(): void {
 }
 
 
-function renderSparkline(target: HTMLElement, modelId: string): void {  const entries = readBenchmarks()
+function renderSparkline(target: HTMLElement, modelId: string): void {
+  const entries = readBenchmarks()
     .filter((entry) => entry.model === modelId)
     .sort((a, b) => a.at - b.at)
     .slice(-10);
@@ -769,7 +760,6 @@ function renderSparkline(target: HTMLElement, modelId: string): void {  const en
 }
 
 /** Recent thumbs up/down for a model, with the prompt that produced them. */
-
 
 
 /** Side-by-side benchmark samples for this model and another one. */
@@ -815,11 +805,31 @@ function showGate(): void {
 function clearChat(): void {
   messages = [];
   assistantText = '';
+  chatStreaming = false;
+  stopRequested = false;
+  setSendMode();
   chat.clear();
   chatTop.setClearEnabled(false);
   benchResult.hidden = true;
   lastBenchSummary = '';
   statsEl.textContent = 'First answer is slower: the browser compiles the model on load.';
+}
+
+/** Re-run the last turn in place, without duplicating the user's message. */
+function regenerateLast(): void {
+  if (!ready || busy || !worker) return;
+  const prompt = chat.rewindAssistant();
+  if (!prompt) return;
+  while (messages.length > 0 && messages[messages.length - 1].role === 'assistant') messages.pop();
+  chat.startAssistant();
+  assistantText = '';
+  busy = true;
+  chatStreaming = true;
+  setSendMode();
+  chatTop.setClearEnabled(false);
+  const context = messages.slice(-MAX_CONTEXT_MESSAGES);
+  while (context.length > 0 && context[0].role !== 'user') context.shift();
+  worker.postMessage({ type: 'generate', messages: context, maxNewTokens: 256 });
 }
 
 function startWorker(): void {
@@ -903,7 +913,10 @@ function handleWorkerMessage(message: any): void {
         }
         break;
       }
+      const stopped = stopRequested;
+      stopRequested = false;
       busy = false;
+      chatStreaming = false;
       setComposerEnabled(true);
       chat.endAssistant();
       if (assistantText) messages.push({ role: 'assistant', content: assistantText });
@@ -911,7 +924,9 @@ function handleWorkerMessage(message: any): void {
       recordBenchmark(loadedModel ?? currentModel, message.tokensPerSec, message.tokens, loadedDevice ?? preferredDevice);
       updateBench();
       cacheRow.refresh();
-      statsEl.textContent = `${message.tokens} tokens · ${message.tokensPerSec.toFixed(1)} tok/s · ${(message.ms / 1000).toFixed(1)}s`;
+      statsEl.textContent = stopped
+        ? `Stopped · ${message.tokens} tokens · ${(message.ms / 1000).toFixed(1)}s`
+        : `${message.tokens} tokens · ${message.tokensPerSec.toFixed(1)} tok/s · ${(message.ms / 1000).toFixed(1)}s`;
       sessionTurns += 1;
       sessionTokens += message.tokens;
       updateUsage();
@@ -924,25 +939,38 @@ function handleWorkerMessage(message: any): void {
         chatTop.setBenchmarkEnabled(true);
       }
       busy = false;
+      chatStreaming = false;
+      stopRequested = false;
       if (ready) setComposerEnabled(true);
       else modelCard.showRetry();
       chat.fail(message.message);
       modelCard.setStatus(`Error: ${message.message}`);
+      setSendMode();
       assistantText = '';
       break;
   }
 }
 
 
-
-/** Thumbs up/down for one specific answer, stored with its prompt. */
-
-
-
 function setComposerEnabled(enabled: boolean): void {
   promptEl.disabled = !enabled;
-  sendBtn.disabled = !enabled || busy;
+  sendBtn.disabled = !enabled && !chatStreaming;
+  setSendMode();
   if (enabled) promptEl.focus();
+}
+
+/** One button, two jobs: send while idle, stop while tokens are arriving. */
+function setSendMode(): void {
+  sendBtn.classList.toggle('is-streaming', chatStreaming);
+  sendBtn.setAttribute('aria-label', chatStreaming ? 'Stop generating' : 'Send message');
+  chatWrapEl?.classList.toggle('is-streaming', chatStreaming);
+}
+
+function stopGeneration(): void {
+  if (!worker || !busy || benchmark) return;
+  stopRequested = true;
+  worker.postMessage({ type: 'stop' });
+  statsEl.textContent = 'Stopping…';
 }
 
 function shortFile(file: string | undefined): string {
@@ -1047,12 +1075,22 @@ const chat = mountChat(document.querySelector<HTMLElement>('#chat')!, {
     entries.push({ model: loadedModel ?? currentModel, prompt, reply, vote, at: Date.now() });
     localStorage.setItem(EVALS_KEY, JSON.stringify(entries.slice(-20)));
   },
+  onRegenerate: () => regenerateLast(),
 });
 
 /* ---------- events ---------- */
 
+// While tokens arrive, Enter keeps typing a next question; only the round
+// button stops the run. Sending mid-stream would silently swallow the draft.
+sendBtn.addEventListener('click', (event) => {
+  if (!chatStreaming) return;
+  event.preventDefault();
+  stopGeneration();
+});
+
 form.addEventListener('submit', (event) => {
   event.preventDefault();
+  if (busy) return;
   let text = promptEl.value.trim();
   if (!text || !ready || busy || !worker) return;
 
@@ -1075,7 +1113,8 @@ form.addEventListener('submit', (event) => {
   chat.startAssistant();
   assistantText = '';
   busy = true;
-  setComposerEnabled(false);
+  chatStreaming = true;
+  setSendMode();
   chatTop.setClearEnabled(false);
 
   const context = messages.slice(-MAX_CONTEXT_MESSAGES);
@@ -1129,10 +1168,6 @@ copyPromptLinkBtn.addEventListener('click', () => {
 });
 
 
-
-
-
-
 copyPromptsBtn.addEventListener('click', () => {
   void (async () => {
     try {
@@ -1179,21 +1214,6 @@ function changeModel(modelId: string): void {
 // Run the benchmark from a model page without leaving it: reveal the
 // playground below the details, then let the consent gate come first.
 
-
-
-
-
-
-
-
-
-document.querySelectorAll<HTMLButtonElement>('.suggestion').forEach((chip) => {
-  chip.addEventListener('click', () => {
-    promptEl.value = chip.dataset.prompt ?? '';
-    autoGrow();
-    promptEl.focus();
-  });
-});
 
 /* ---------- motion ---------- */
 

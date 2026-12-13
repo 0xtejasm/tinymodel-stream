@@ -93,54 +93,64 @@
           <button id="dismiss-onboarding" class="text-btn" type="button">Got it</button>
         </div>
 
-        <div class="model-card reveal">
-          <div id="model-card-root"></div>
-          <p class="muted small" id="bench">Your device: not measured yet.</p>
-          <div class="sparkline" id="bench-spark" hidden></div>
-          <div id="cache-row-root"></div>
-          <div id="model-tools-root"></div>
-        </div>
-
-        <div class="chat-wrap reveal">
-          <div class="chat-top">
-            <span class="mono-label">Chat</span>
-            <div class="chat-top-actions" id="chat-top-root"></div>
+        <div class="playground-grid">
+          <div class="model-card reveal">
+            <div id="model-card-root"></div>
+            <p class="muted small" id="bench">Your device: not measured yet.</p>
+            <div class="sparkline" id="bench-spark" hidden></div>
+            <div id="cache-row-root"></div>
+            <div id="model-tools-root"></div>
           </div>
 
-          <section class="chat" id="chat" role="log" aria-label="Chat messages" aria-live="polite" aria-busy="false"></section>
+          <div class="chat-wrap reveal">
+            <div class="chat-top">
+              <div class="chat-top-actions" id="chat-top-root"></div>
+            </div>
 
-          <button id="jump" class="jump" type="button" hidden>↓ Latest</button>
+            <section class="chat" id="chat" role="log" aria-label="Chat messages" aria-live="polite" aria-busy="false"></section>
 
-          <div class="example-row" id="example-row" hidden>
-            <button id="insert-example" class="text-btn" type="button"></button>
-            <button id="copy-prompt-link" class="text-btn" type="button">Copy link</button>
-            <button id="reset-prompt" class="text-btn" type="button">Reset prompt</button>
-          </div>
+            <button id="jump" class="jump" type="button" hidden>↓ Latest</button>
 
-          <form class="composer" id="composer">
-            <textarea
-              id="prompt"
-              rows="1"
-              aria-label="Message"
-              placeholder="Ask something small… (Enter to send, Shift+Enter for a new line)"
-              autocomplete="off"
-              disabled
-            ></textarea>
-            <button id="send" type="submit" disabled>
-              <span>Send</span>
-              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                <path d="M4 12 20 4l-8 16-2-6-6-2Z" fill="currentColor" />
-              </svg>
-            </button>
-          </form>
+            <div class="example-row" id="example-row" hidden>
+              <button id="insert-example" class="text-btn" type="button"></button>
+              <button id="copy-prompt-link" class="text-btn" type="button">Copy link</button>
+              <button id="reset-prompt" class="text-btn" type="button">Reset prompt</button>
+            </div>
 
-          <footer class="stats" id="stats">
-            First answer is slower: the browser compiles the model on load.
-          </footer>
+            <form class="composer" id="composer">
+              <div class="composer-field">
+                <textarea
+                  id="prompt"
+                  rows="1"
+                  aria-label="Message"
+                  aria-describedby="composer-hint"
+                  placeholder="Message the model…"
+                  autocomplete="off"
+                  disabled
+                ></textarea>
+                <button id="send" class="composer-send" type="submit" aria-label="Send message" disabled>
+                  <svg class="send-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 19V5" />
+                    <path d="m5.5 11.5 6.5-6.5 6.5 6.5" />
+                  </svg>
+                  <svg class="stop-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <rect x="7.5" y="7.5" width="9" height="9" rx="1.2" fill="currentColor" />
+                  </svg>
+                </button>
+              </div>
+              <p class="composer-hint" id="composer-hint">
+                <kbd>Enter</kbd> to send · <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line
+              </p>
+            </form>
 
-          <div class="bench-result" id="bench-result" hidden>
-            <span class="bench-result-text" id="bench-result-text"></span>
-            <button id="copy-bench" class="text-btn" type="button">Copy result</button>
+            <footer class="stats" id="stats">
+              First answer is slower: the browser compiles the model on load.
+            </footer>
+
+            <div class="bench-result" id="bench-result" hidden>
+              <span class="bench-result-text" id="bench-result-text"></span>
+              <button id="copy-bench" class="text-btn" type="button">Copy result</button>
+            </div>
           </div>
         </div>
       </section>

@@ -1,4 +1,4 @@
-import { env, pipeline, TextStreamer } from '@huggingface/transformers';
+import { env, InterruptableStoppingCriteria, pipeline, TextStreamer } from '@huggingface/transformers';
 
 // We only ship pre-converted ONNX weights from the Hub.
 env.allowLocalModels = false;
@@ -25,7 +25,8 @@ type GenerateMessage = {
   /** Benchmark runs use greedy decoding so numbers are comparable. */
   deterministic?: boolean;
 };
-type IncomingMessage = LoadMessage | GenerateMessage;
+type StopMessage = { type: 'stop' };
+type IncomingMessage = LoadMessage | GenerateMessage | StopMessage;
 
 const ctx = self as unknown as {
   onmessage: ((event: MessageEvent<IncomingMessage>) => void) | null;
@@ -34,11 +35,14 @@ const ctx = self as unknown as {
 
 // The pipeline type is a union in transformers.js; keep it loose in the worker.
 let generator: any = null;
+// Set while a generation is running so the UI can actually stop it.
+let stopper: InterruptableStoppingCriteria | null = null;
 
 ctx.onmessage = (event) => {
   const message = event.data;
   if (message.type === 'load') void load(message);
   else if (message.type === 'generate') void generate(message);
+  else if (message.type === 'stop') stopper?.interrupt();
 };
 
 async function load(message: LoadMessage): Promise<void> {
@@ -102,11 +106,13 @@ async function generate(message: GenerateMessage): Promise<void> {
     callback_function: (text: string) => ctx.postMessage({ type: 'token', text }),
   });
 
+  stopper = new InterruptableStoppingCriteria();
   const started = performance.now();
   try {
     const options: Record<string, unknown> = {
       max_new_tokens: message.maxNewTokens,
       streamer,
+      stopping_criteria: stopper,
     };
     if (message.deterministic) {
       options.do_sample = false;
@@ -132,6 +138,8 @@ async function generate(message: GenerateMessage): Promise<void> {
     });
   } catch (error) {
     ctx.postMessage({ type: 'error', message: describe(error) });
+  } finally {
+    stopper = null;
   }
 }
 

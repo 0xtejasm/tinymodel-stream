@@ -20,30 +20,30 @@ export function mountChatTop(
 
   const View = () => (
     <>
-      <span class="mono-label" id="chat-model">
+      <span class="chat-model" id="chat-model">
         {model()}
       </span>
-      <span class="mono-label" id="usage">
-        {usage()}
+      <span class="chat-meta">
+        <span id="usage">{usage()}</span>
+        <button
+          id="benchmark"
+          class="chat-action"
+          type="button"
+          disabled={!benchmarkEnabled()}
+          onClick={callbacks.onBenchmark}
+        >
+          Benchmark
+        </button>
+        <button
+          id="clear"
+          class="chat-action"
+          type="button"
+          disabled={!clearEnabled()}
+          onClick={callbacks.onClear}
+        >
+          Clear
+        </button>
       </span>
-      <button
-        id="benchmark"
-        class="text-btn"
-        type="button"
-        disabled={!benchmarkEnabled()}
-        onClick={callbacks.onBenchmark}
-      >
-        Benchmark
-      </button>
-      <button
-        id="clear"
-        class="text-btn"
-        type="button"
-        disabled={!clearEnabled()}
-        onClick={callbacks.onClear}
-      >
-        Clear
-      </button>
     </>
   );
 
