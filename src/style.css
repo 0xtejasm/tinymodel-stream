@@ -1190,29 +1190,39 @@ select:focus-visible {
 }
 
 /* ---------- playground layout ---------- */
+/* The page is the conversation. There is no bordered chat panel and no model
+   card competing with the transcript: the model card lives in the Local sheet,
+   opened from the pill or the button in the bar. */
 
-.playground-grid {
-  display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
-  gap: clamp(1rem, 2vw, 1.75rem);
-  align-items: start;
-  margin-top: 1.1rem;
+.playground {
+  margin-top: 0.5rem;
+  scroll-margin-top: 0.5rem;
 }
 
-.playground-grid > .model-card {
-  position: sticky;
-  top: 4.75rem;
-  margin: 0;
+/* The conversation owns the screen. An app surface does not need the marketing
+   footer below it, and the transcript should end at the viewport edge. */
+body:has(#playground:not([hidden])) .foot {
+  display: none;
 }
 
-@media (max-width: 1080px) {
-  .playground-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+body:has(#playground:not([hidden])) #app {
+  padding-bottom: 0;
+}
 
-  .playground-grid > .model-card {
-    position: static;
-  }
+body:has(#playground:not([hidden])) .playground {
+  margin-bottom: 0;
+}
+
+.playground .chat {
+  max-width: var(--measure);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.playground .convo-dock {
+  max-width: calc(var(--measure) + 1.8rem);
+  width: 100%;
+  margin-inline: auto;
 }
 
 /* ---------- chat ---------- */
@@ -1225,28 +1235,28 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: calc(var(--measure) + 2rem);
-  height: clamp(24rem, 62vh, 42rem);
+  height: calc(100dvh - 4.6875rem - var(--consent-h, 0px));
+  min-height: 28rem;
+  max-height: 60rem;
   margin-inline: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  overflow: hidden;
-  box-shadow: var(--shadow-card);
+  background: transparent;
+  overflow: visible;
 }
 
-/* The logo's ribbon, as the panel's top edge. */
-.chat-wrap::before {
+/* The logo's ribbon, used as a live state: it only appears while tokens are
+   arriving, never as decoration. */
+.chat-wrap::after {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
+  inset: auto 0 0;
   height: 2px;
   background: var(--ribbon);
-  opacity: 0.85;
+  opacity: 0;
   transition: opacity var(--motion-base) var(--ease-out);
 }
 
-.chat-wrap.is-streaming::before {
+.chat-wrap.is-streaming::after {
+  opacity: 0.85;
   animation: ribbon-breathe 1.6s ease-in-out infinite;
 }
 
@@ -1254,6 +1264,152 @@ select:focus-visible {
   50% {
     opacity: 0.4;
   }
+}
+
+/* ---------- conversation bar ---------- */
+
+.convo-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+  min-height: 2.85rem;
+  padding: 0.3rem 0 0.5rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.convo-new,
+.convo-local {
+  flex: none;
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.72rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    background var(--motion-fast) var(--ease-out);
+}
+
+.convo-new:hover,
+.convo-local:hover,
+.convo-local[aria-expanded='true'] {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--state-hover);
+}
+
+.model-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 20rem;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.28rem 0.5rem;
+  cursor: pointer;
+  transition: background var(--motion-fast) var(--ease-out);
+}
+
+.model-pill:hover {
+  background: var(--state-hover);
+}
+
+.model-pill:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.model-pill-caret {
+  flex: none;
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.convo-transcript {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.convo-dock {
+  flex: none;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--hairline);
+  background: linear-gradient(to bottom, transparent, var(--surface-floor) 0.9rem);
+}
+
+/* ---------- the Local sheet ---------- */
+
+.model-sheet {
+  position: fixed;
+  z-index: 40;
+  top: 4.5rem;
+  right: max(1rem, calc((100vw - 88rem) / 2 + 1rem));
+  width: min(23rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.15rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-popover);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition:
+    opacity var(--motion-base) var(--ease-out),
+    transform var(--motion-base) var(--ease-out),
+    visibility 0s linear var(--motion-base);
+}
+
+.model-sheet.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--motion-base) var(--ease-out),
+    transform var(--motion-base) var(--ease-out),
+    visibility 0s;
+}
+
+.model-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.model-sheet-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.model-sheet-head p {
+  margin: 0.15rem 0 0;
+}
+
+.model-sheet .model-card {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
 }
 
 .chat-top {
@@ -1348,7 +1504,7 @@ select:focus-visible {
   display: grid;
   gap: 0.35rem;
   width: 100%;
-  margin: auto 0;
+  margin: auto 0 0;
 }
 
 .chat-empty-title {
@@ -1537,7 +1693,7 @@ select:focus-visible {
 .jump {
   position: absolute;
   left: 50%;
-  bottom: 6.4rem;
+  bottom: 1rem;
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
@@ -1554,10 +1710,51 @@ select:focus-visible {
   animation: msg-in var(--motion-slow-exit) var(--ease-out) both;
 }
 
-/* Phones: the token counter goes, so the model name keeps its room. */
+/* Phones: the token counter and the duplicate Clear go, so the model name
+   keeps its room. The pill opens the same sheet as the Local button. */
 @media (max-width: 640px) {
-  #usage {
+  #usage,
+  #clear {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .convo-local {
+    display: none;
+  }
+
+  .convo-new {
+    padding: 0.26rem 0.55rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .chat-wrap {
+    height: calc(100dvh - 7rem - var(--consent-h, 0px));
+    min-height: 24rem;
+  }
+
+  .model-sheet {
+    top: auto;
+    bottom: calc(var(--consent-h, 0px) + 0.35rem);
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: calc(100dvh - var(--consent-h, 0px) - 7.4rem);
+    border-radius: 14px;
+    transform: translateY(14px);
+  }
+
+  .model-sheet.is-open {
+    transform: none;
+  }
+}
+
+@media (max-height: 560px) {
+  .chat-wrap {
+    height: auto;
+    min-height: 24rem;
   }
 }
 
@@ -1568,6 +1765,12 @@ select:focus-visible {
   padding: 0.7rem 0.9rem 0.5rem;
   border-top: 1px solid var(--hairline);
   background: var(--surface);
+}
+
+.convo-dock .composer {
+  padding: 0.35rem 0 0.45rem;
+  border-top: 0;
+  background: transparent;
 }
 
 .composer-field {
@@ -2474,6 +2677,16 @@ select:focus-visible {
   margin: 0;
   flex: 1;
   min-width: 12rem;
+}
+
+/* Inside the conversation these strips belong to the 48rem column, not the
+   whole page. */
+.playground .whats-new,
+.playground .onboarding {
+  width: 100%;
+  max-width: var(--measure);
+  margin-inline: auto;
+  margin-bottom: 0.6rem;
 }
 
 .detail-bench-result {

@@ -31,6 +31,23 @@ const form = document.querySelector<HTMLFormElement>('#composer')!;
 const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
 const sendBtn = document.querySelector<HTMLButtonElement>('#send')!;
 const chatWrapEl = document.querySelector<HTMLDivElement>('.chat-wrap');
+const modelSheetEl = document.querySelector<HTMLElement>('#model-sheet');
+const openLocalBtn = document.querySelector<HTMLButtonElement>('#open-local');
+const closeLocalBtn = document.querySelector<HTMLButtonElement>('#close-model-sheet');
+const newChatBtn = document.querySelector<HTMLButtonElement>('#new-chat');
+
+// The Local sheet is the model card, moved off the conversation so the page can
+// be the conversation. It is a panel, not a modal: the composer stays usable.
+function setSheet(open: boolean): void {
+  if (!modelSheetEl) return;
+  modelSheetEl.classList.toggle('is-open', open);
+  modelSheetEl.setAttribute('aria-hidden', String(!open));
+  openLocalBtn?.setAttribute('aria-expanded', String(open));
+}
+
+function openSheet(): void {
+  setSheet(true);
+}
 const statsEl = document.querySelector<HTMLDivElement>('#stats')!;
 const themeBtn = document.querySelector<HTMLButtonElement>('#theme')!;
 const shareBtn = document.querySelector<HTMLButtonElement>('#share')!;
@@ -825,6 +842,7 @@ async function pickDevice(): Promise<Device> {
 function showGate(): void {
   const model = modelInfo();
   const saveData = (navigator as any).connection?.saveData === true;
+  openSheet();
   modelCard.showGate(
     model ? `Download & run · ${model.approxSize}` : 'Download & run model',
     saveData
@@ -927,6 +945,7 @@ function handleWorkerMessage(message: any): void {
       ready = true;
       loadedModel = currentModel;
       loadedDevice = message.device;
+      setSheet(false);
       modelCard.hideProgress();
       modelCard.setBadge(message.device === 'webgpu' ? 'WebGPU' : 'WASM (CPU)');
       modelCard.setStatus(`Ready in ${(message.loadMs / 1000).toFixed(1)}s · runs entirely on your device.`);
@@ -1146,6 +1165,7 @@ const chatTop = mountChatTop(document.querySelector<HTMLElement>('#chat-top-root
   onClear: () => {
     if (!busy) clearChat();
   },
+  onModel: () => openSheet(),
 });
 const modelTools = mountModelTools(document.querySelector<HTMLElement>('#model-tools-root')!, {
   onSaveNote: (value) => persistNote(currentModel, value),
@@ -1177,6 +1197,56 @@ const chat = mountChat(document.querySelector<HTMLElement>('#chat')!, {
 });
 
 /* ---------- events ---------- */
+
+newChatBtn?.addEventListener('click', () => {
+  if (!busy) clearChat();
+  promptEl.focus();
+});
+
+openLocalBtn?.addEventListener('click', () => {
+  setSheet(!modelSheetEl?.classList.contains('is-open'));
+});
+
+closeLocalBtn?.addEventListener('click', () => {
+  setSheet(false);
+  openLocalBtn?.focus();
+});
+
+document.addEventListener('pointerdown', (event) => {
+  if (!modelSheetEl?.classList.contains('is-open')) return;
+  const target = event.target as Element | null;
+  if (target?.closest('#model-sheet, #open-local, #model-pill')) return;
+  setSheet(false);
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && modelSheetEl?.classList.contains('is-open')) {
+    setSheet(false);
+    openLocalBtn?.focus();
+    return;
+  }
+
+  // `/` focuses the composer, the way every chat product does. It must not
+  // steal the key while typing or while a dialog is open.
+  if (event.key !== '/' || !isPlayground || event.metaKey || event.ctrlKey || event.altKey) return;
+  const target = event.target as HTMLElement | null;
+  const typing =
+    target?.tagName === 'INPUT' ||
+    target?.tagName === 'TEXTAREA' ||
+    target?.tagName === 'SELECT' ||
+    target?.isContentEditable === true;
+  if (typing || document.querySelector('dialog[open]') || modelSheetEl?.classList.contains('is-open')) {
+    return;
+  }
+  event.preventDefault();
+  if (promptEl.disabled) {
+    // Before a model is loaded the only useful target is the model panel.
+    openSheet();
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('#model')?.focus());
+    return;
+  }
+  promptEl.focus();
+});
 
 // While tokens arrive, Enter keeps typing a next question; only the round
 // button stops the run. Sending mid-stream would silently swallow the draft.

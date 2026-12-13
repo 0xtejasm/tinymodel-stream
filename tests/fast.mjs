@@ -258,7 +258,7 @@ for (const width of [320, 360, 768]) {
 
   const sw = await fetch(`${BASE}/sw.js`);
   eq('static: service worker served', sw.status, 200);
-  includes('static: cache version is current', await sw.text(), "const CACHE = 'tinymodel-v5'");
+  includes('static: cache version is current', await sw.text(), "const CACHE = 'tinymodel-v6'");
 
   eq('static: manifest served', (await fetch(`${BASE}/manifest.webmanifest`)).status, 200);
   eq('static: social image served', (await fetch(`${BASE}/og.png`)).status, 200);

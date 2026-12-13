@@ -1,4 +1,4 @@
-import { createSignal, Show } from 'solid-js';
+import { createEffect, createSignal, onCleanup, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import {
   allowPdfEngine,
@@ -106,10 +106,45 @@ function Consent() {
     return `Storage used: ${formatBytes(estimate.usage)} of ${formatBytes(estimate.quota)} available. Model weights: ${formatBytes(weights())}. PDF engine: ${formatBytes(engine())}.`;
   };
 
+  // The conversation shrinks by exactly the bar's height while the bar is on
+  // screen, so the composer is never covered. style.css reads --consent-h.
+  let barEl: HTMLElement | undefined;
+  const syncConsentHeight = (): void => {
+    // Distance from the bar's top edge to the viewport bottom, not just its
+    // height: the bar floats above the bottom edge.
+    const height =
+      barEl?.isConnected === true
+        ? Math.round(window.innerHeight - barEl.getBoundingClientRect().top)
+        : 0;
+    document.documentElement.style.setProperty('--consent-h', `${height}px`);
+  };
+
+  createEffect(() => {
+    void hasChosen();
+    queueMicrotask(syncConsentHeight);
+  });
+
+  onMount(() => {
+    // The bar slides in, so its first measured top is 8px off; re-measure when
+    // the entrance animation ends.
+    barEl?.addEventListener('animationend', syncConsentHeight);
+    window.addEventListener('resize', syncConsentHeight);
+    onCleanup(() => {
+      barEl?.removeEventListener('animationend', syncConsentHeight);
+      window.removeEventListener('resize', syncConsentHeight);
+      document.documentElement.style.setProperty('--consent-h', '0px');
+    });
+  });
+
   return (
     <>
       <Show when={!hasChosen()}>
-        <section class="consent-bar" aria-labelledby="consent-title" aria-describedby="consent-text">
+        <section
+          class="consent-bar"
+          ref={(el) => (barEl = el)}
+          aria-labelledby="consent-title"
+          aria-describedby="consent-text"
+        >
           <div class="consent-copy">
             <p class="consent-title" id="consent-title">
               No cookies. No tracking.

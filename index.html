@@ -73,45 +73,37 @@
       </section>
 
       <section class="playground" id="playground" hidden>
-        <div class="section-head reveal">
-          <div>
-            <h1>Playground</h1>
-            <p>The first load downloads and caches the weights. After that, it runs locally.</p>
-          </div>
-        </div>
+        <h1 class="visually-hidden">Playground</h1>
 
-        <div class="whats-new" id="whats-new" hidden>
-          <span class="whats-new-text" id="whats-new-text"></span>
-          <a class="text-btn" href="/changelog">All updates</a>
-          <button id="dismiss-whats-new" class="text-btn" type="button" aria-label="Dismiss">✕</button>
-        </div>
-
-        <div class="onboarding" id="onboarding" hidden>
-          <p>
-            <strong>First time here?</strong> Pick a model, press download, then type below.
-            Nothing leaves this tab.
-          </p>
-          <button id="dismiss-onboarding" class="text-btn" type="button">Got it</button>
-        </div>
-
-        <div class="playground-grid">
-          <div class="model-card reveal">
-            <div id="model-card-root"></div>
-            <p class="muted small" id="bench">Your device: not measured yet.</p>
-            <div class="sparkline" id="bench-spark" hidden></div>
-            <div id="cache-row-root"></div>
-            <div id="model-tools-root"></div>
+        <div class="chat-wrap reveal" id="conversation">
+          <div class="convo-bar">
+            <button id="new-chat" class="convo-new" type="button">New chat</button>
+            <div class="chat-top-actions" id="chat-top-root"></div>
+            <button id="open-local" class="convo-local" type="button" aria-controls="model-sheet" aria-expanded="false">
+              Local
+            </button>
           </div>
 
-          <div class="chat-wrap reveal">
-            <div class="chat-top">
-              <div class="chat-top-actions" id="chat-top-root"></div>
-            </div>
+          <div class="whats-new" id="whats-new" hidden>
+            <span class="whats-new-text" id="whats-new-text"></span>
+            <a class="text-btn" href="/changelog">All updates</a>
+            <button id="dismiss-whats-new" class="text-btn" type="button" aria-label="Dismiss">✕</button>
+          </div>
 
+          <div class="onboarding" id="onboarding" hidden>
+            <p>
+              <strong>First time here?</strong> Pick a model, press download, then type below.
+              Nothing leaves this tab.
+            </p>
+            <button id="dismiss-onboarding" class="text-btn" type="button">Got it</button>
+          </div>
+
+          <div class="convo-transcript">
             <section class="chat" id="chat" role="log" aria-label="Chat messages" aria-live="polite" aria-busy="false"></section>
-
             <button id="jump" class="jump" type="button" hidden>↓ Latest</button>
+          </div>
 
+          <div class="convo-dock">
             <div class="example-row" id="example-row" hidden>
               <button id="insert-example" class="text-btn" type="button"></button>
               <button id="copy-prompt-link" class="text-btn" type="button">Copy link</button>
@@ -154,6 +146,23 @@
             </div>
           </div>
         </div>
+
+        <aside class="model-sheet" id="model-sheet" aria-labelledby="model-sheet-title">
+          <div class="model-sheet-head">
+            <div>
+              <h2 id="model-sheet-title">Model &amp; storage</h2>
+              <p class="muted small">Everything here stays on this device.</p>
+            </div>
+            <button id="close-model-sheet" class="icon-btn" type="button" aria-label="Close model panel">✕</button>
+          </div>
+          <div class="model-card">
+            <div id="model-card-root"></div>
+            <p class="muted small" id="bench">Your device: not measured yet.</p>
+            <div class="sparkline" id="bench-spark" hidden></div>
+            <div id="cache-row-root"></div>
+            <div id="model-tools-root"></div>
+          </div>
+        </aside>
       </section>
 
       <section class="changelog" id="changelog-page" hidden></section>

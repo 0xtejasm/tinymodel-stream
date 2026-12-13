@@ -82,6 +82,27 @@ Do not blur the two in one headline.
 - "Reference" and "yours" are never blurred.
 - No gradient text, emoji-as-icons, or generic generated-UI conventions.
 
+## Design sequence
+
+The conversation surface ships in weekly slices, each one visible and reversible.
+One slice per Monday run; no slice starts on a red build.
+
+| Date | Slice | Accepted when |
+| --- | --- | --- |
+| Mon 14 Dec | **Surface.** The page is the conversation: one 48rem column, top bar, docked composer, model pill opens a Local sheet. The two-column panel is deleted. | `/playground` at 1440 and 360 is one column; composer focuses with `/`; gate still blocks downloads; verify green |
+| Mon 21 Dec | **History.** On-device rail: Today / 7 days / Older, rename, delete, new chat. Chats survive reload, never leave the tab. | Two conversations survive reload; delete removes the record and the cache entry; rail is a drawer under 900px |
+| Mon 28 Dec | **Runs.** Answer chip (tok/s), hover actions, and a run inspector that shows real stages, durations and device for a generation or a PDF task. | The inspector matches the actual worker stages; no stage appears that did not run |
+| Mon 4 Jan | **Tasks.** Four honest task cards that execute local pipelines (summarise a PDF, extract JSON, rewrite, redact) with step timelines and a downloadable artifact. | Each card runs end-to-end locally; OCR/engine consent still precedes any download |
+| Mon 11 Jan | **Polish.** Mobile drawer gestures, keyboard map, 320/360 pass, Firefox/WebKit route run, motion budget. | No overflow, no console errors, axe clean on all routes |
+
+Status: the surface slice shipped early on **2026-12-13**: one column, the
+conversation bar, the docked composer, and the model card in a Local sheet.
+History is now the current item; the remaining dates stand.
+
+Task pages do not disappear: they resume the week after the surface lands, because
+search intent is the growth engine and the surface is what makes a first visit
+stick. Until then the surface is the only new construction.
+
 ## The loop
 
 | When | Job | Where |

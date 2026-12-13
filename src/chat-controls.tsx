@@ -12,7 +12,7 @@ export interface ChatTopHandle {
 
 export function mountChatTop(
   root: HTMLElement,
-  callbacks: { onBenchmark: () => void; onClear: () => void },
+  callbacks: { onBenchmark: () => void; onClear: () => void; onModel: () => void },
 ): ChatTopHandle {
   const [model, setModel] = createSignal('-');
   const [usage, setUsage] = createSignal('session: 0 turns · 0 tok');
@@ -21,9 +21,21 @@ export function mountChatTop(
 
   const View = () => (
     <>
-      <span class="chat-model" id="chat-model">
-        {model()}
-      </span>
+      <button
+        class="model-pill"
+        id="model-pill"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="model-sheet"
+        onClick={callbacks.onModel}
+      >
+        <span class="chat-model" id="chat-model">
+          {model()}
+        </span>
+        <span class="model-pill-caret" aria-hidden="true">
+          ⌄
+        </span>
+      </button>
       <span class="chat-meta">
         <span id="usage">{usage()}</span>
         <button

@@ -110,6 +110,78 @@ DeepSeek and MiniMax rather than inventing a chat look:
 - **Errors are messages.** A failed generation is text in the transcript with a
   retry path, not a toast or a modal.
 
+## Conversation surface (v2, scheduled)
+
+The current playground is a control panel beside a bordered chat. It reads as a
+benchmark tool. The v2 surface makes the page the conversation, the way ChatGPT,
+Claude and Gemini do — without copying their costume.
+
+**Target screen, top to bottom**
+
+- **Top bar.** `New chat` on the left, the model as a pill in the centre
+  (`SmolLM2 135M · 118 MB · 3.6 tok/s`), `Local` and `Benchmark` on the right. The
+  pill and `Local` open the same sheet.
+- **Transcript.** One 48rem column, no card border, no panel shadow, air on both
+  sides. The user turn is a filled bubble; the answer is plain text. Hovering an
+  answer reveals copy, good, bad, regenerate. A `· 3.6 tok/s` chip sits at the
+  end of a finished answer, not in a status bar.
+- **Composer.** Docked to the bottom of the viewport, 48rem, 1–6 rows, circular
+  send that becomes stop. A hairline fade separates it from the transcript. On
+  first visit the empty state's title sits above it; after the first message the
+  transcript owns the screen.
+- **Empty state.** One line of intent ("What should it do?") and four task
+  cards, not four chat prompts: `Summarize a PDF`, `Extract JSON`, `Rewrite
+  plainly`, `Redact a page`. Each says what will run and what will download.
+- **History rail.** Appears only once there are conversations: 15rem, on-device,
+  grouped Today / Previous 7 days / Older, with rename and delete. Collapsible;
+  a drawer under 900px. No account, no sync, no server.
+- **Local sheet.** The current model card, moved off the page: model picker and
+  size, download gate, cache and delete, benchmark, notes. Opened from the
+  model pill. It never blocks the composer.
+
+**Local agentic, not chatbot cosplay**
+
+A run is a first-class object with visible steps, not vibes:
+
+```
+Read report.pdf            parsed 3 pages · 1.2s
+Split into 6 sections      local
+Summarize each             SmolLM2 135M · WebGPU · 6.4s
+Merge + cite pages         done · artifact: summary.md
+```
+
+Steps appear as they happen, each with duration and device. The artifact
+(Markdown, exported PDF, JSON) is downloadable and stays in memory. No fake
+"thinking" animation, no invented tool calls, no autonomous loop that pretends to
+plan. If a step needs a 23 MB engine or a 7 MB OCR model, the step says so and
+waits for consent.
+
+**What we do not copy**
+
+- No avatars, name labels, or gradient glows.
+- No "thinking…" shimmer that hides latency; a real stage name is better.
+- No model picker that hides size, licence, or speed.
+- No account, sync, upgrade banner, or usage meter.
+- No assistant bubble: the answer is text on paper.
+
+**Acceptance for the first slice**
+
+- `/playground` at 1440×900 is one column; no bordered chat panel and no sticky
+  model card on the page.
+- The composer is reachable with one click from load and focused with `/`.
+- The model sheet shows size, licence, cache and the download gate; closing it
+  leaves the transcript intact.
+- 360px has no horizontal overflow; the composer stays above the keyboard in a
+  mobile viewport.
+- `npm run verify` stays green, axe stays clean.
+
+_Shipped 2026-12-13:_ one column, a bar with New chat / model pill / Local, the
+transcript as the page, the docked composer, and the model card in a
+non-modal Local sheet. The sheet opens on first visit, closes itself when the
+model is ready, and shrinks the conversation by the consent bar's measured
+height so the composer is never covered. `/` focuses the composer, or opens the
+sheet while no model is loaded.
+
 ## PDF surface
 
 - **The empty state is a promise, not a mockup.** A dashed field, three plain
