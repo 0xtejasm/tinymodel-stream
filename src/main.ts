@@ -12,6 +12,9 @@ import { mountChatTop, mountModelTools } from './chat-controls';
 import { mountModelCard, type ModelOption } from './model-card';
 import { loadChangelog } from './changelog-data';
 import { mountLatestUpdate } from './latest-update';
+import { mountConsent } from './consent';
+import { renderPrivacyPage } from './privacy';
+import { canStoreActivity, localCacheNames } from './consent-store';
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -45,11 +48,21 @@ const isPlayground = routePath === '/playground';
 const isAbout = routePath === '/about';
 const isCookbook = routePath === '/cookbook';
 const isChangelog = routePath === '/changelog';
+const isPrivacy = routePath === '/privacy';
+const isPdf = routePath === '/pdf';
 const modelDetailId = routePath.startsWith('/models/')
   ? decodeURIComponent(routePath.slice('/models/'.length))
   : null;
 const isNotFound =
-  !isPlayground && !isAbout && !isCookbook && !isChangelog && modelDetailId === null && routePath !== '' && routePath !== '/';
+  !isPlayground &&
+  !isAbout &&
+  !isCookbook &&
+  !isChangelog &&
+  !isPrivacy &&
+  !isPdf &&
+  modelDetailId === null &&
+  routePath !== '' &&
+  routePath !== '/';
 
 const heroEl = document.querySelector<HTMLElement>('.hero')!;
 const whyEl = document.querySelector<HTMLElement>('.why')!;
@@ -60,6 +73,8 @@ const detailEl = document.querySelector<HTMLElement>('#model-detail')!;
 const aboutEl = document.querySelector<HTMLElement>('#about-page')!;
 const cookbookEl = document.querySelector<HTMLElement>('#cookbook-page')!;
 const changelogEl = document.querySelector<HTMLElement>('#changelog-page')!;
+const privacyEl = document.querySelector<HTMLElement>('#privacy-page')!;
+const pdfEl = document.querySelector<HTMLElement>('#pdf-page')!;
 const notFoundEl = document.querySelector<HTMLElement>('#not-found')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
@@ -73,7 +88,14 @@ const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
 function applyRoute(): void {
   updateCanonical();
   const showLanding =
-    !isPlayground && !isAbout && !isCookbook && !isChangelog && !isNotFound && modelDetailId === null;
+    !isPlayground &&
+    !isAbout &&
+    !isCookbook &&
+    !isChangelog &&
+    !isPrivacy &&
+    !isPdf &&
+    !isNotFound &&
+    modelDetailId === null;
   landingSections.forEach((el) => {
     el.hidden = !showLanding;
   });
@@ -82,6 +104,8 @@ function applyRoute(): void {
   aboutEl.hidden = !isAbout;
   cookbookEl.hidden = !isCookbook;
   changelogEl.hidden = !isChangelog;
+  privacyEl.hidden = !isPrivacy;
+  pdfEl.hidden = !isPdf;
   notFoundEl.hidden = !isNotFound;
 
   if (isPlayground) {
@@ -99,6 +123,18 @@ function applyRoute(): void {
     setPageMeta(
       'Prompt cookbook · tinymodel.stream',
       'What tiny models are good for: six tasks with a recommended model and a starter prompt.',
+    );
+  } else if (isPdf) {
+    setPageMeta(
+      'PDF · tinymodel.stream',
+      'Read, redact and rearrange PDFs in your browser. OCRia-nano OCR runs locally; files are never uploaded.',
+    );
+    void import('./pdf').then((module) => module.renderPdfStudio(pdfEl));
+  } else if (isPrivacy) {
+    renderPrivacyPage(privacyEl);
+    setPageMeta(
+      'Privacy · tinymodel.stream',
+      'No cookies, no tracking, no server copy. What tinymodel.stream stores on your device, why, and how to erase it.',
     );
   } else if (isChangelog) {
     setPageMeta('Changelog · tinymodel.stream', 'What shipped on tinymodel.stream, from the repository history.');
@@ -241,6 +277,8 @@ let ready = false;
 let busy = false;
 let chatStreaming = false;
 let stopRequested = false;
+// A stop on CPU terminates the worker; the next load should not re-announce itself.
+let quietReload = false;
 let loadedModel: string | null = null;
 let loadedDevice: Device | null = null;
 let messages: ChatMessage[] = [];
@@ -394,6 +432,7 @@ function recordScore(
   device: string,
   prompts: { prompt: string; score: number }[],
 ): void {
+  if (!canStoreActivity()) return;
   const scores = readScores();
   scores[modelId] = { score, tokPerSec, at: Date.now(), device, prompts };
   localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
@@ -432,6 +471,7 @@ function recordBenchmark(
   kind: 'chat' | 'benchmark' = 'chat',
 ): void {
   if (!Number.isFinite(tokPerSec) || tokPerSec <= 0) return;
+  if (!canStoreActivity()) return;
   const entries = readBenchmarks();
   entries.push({ model: modelId, tokPerSec, tokens, device, kind, at: Date.now() });
   localStorage.setItem(BENCH_KEY, JSON.stringify(entries.slice(-20)));
@@ -472,6 +512,7 @@ function noteFor(modelId: string): string {
 }
 
 function persistNote(modelId: string, value: string): void {
+  if (!canStoreActivity()) return;
   const notes = readNotes();
   const trimmed = value.trim();
   if (trimmed) notes[modelId] = trimmed;
@@ -503,6 +544,7 @@ function ratingFor(modelId: string): 'up' | 'down' | null {
 
 
 function toggleRating(vote: 'up' | 'down'): void {
+  if (!canStoreActivity()) return;
   const ratings = readRatings();
   if (ratings[currentModel] === vote) delete ratings[currentModel];
   else ratings[currentModel] = vote;
@@ -560,8 +602,6 @@ dismissOnboardingBtn.addEventListener('click', () => {
 
 /* ---------- local cache readout ---------- */
 
-const CACHE_NAMES = ['tinymodel-v2', 'transformers-cache'];
-
 interface CacheBreakdown {
   shell: number;
   runtime: number;
@@ -573,8 +613,7 @@ const megabytes = (bytes: number): string => `${(bytes / 1048576).toFixed(1)} MB
 async function cachedBreakdown(): Promise<CacheBreakdown> {
   const breakdown: CacheBreakdown = { shell: 0, runtime: 0, weights: 0 };
   if (!('caches' in window)) return breakdown;
-  for (const name of CACHE_NAMES) {
-    if (!(await caches.has(name))) continue;
+  for (const name of await localCacheNames()) {
     const cache = await caches.open(name);
     for (const key of await cache.keys()) {
       const response = await cache.match(key);
@@ -641,8 +680,7 @@ async function cachedModelState(modelId: string): Promise<{ runtime: boolean; we
   let runtime = false;
   let weights = false;
   if ('caches' in window) {
-    for (const name of CACHE_NAMES) {
-      if (!(await caches.has(name))) continue;
+    for (const name of await localCacheNames()) {
       const cache = await caches.open(name);
       for (const key of await cache.keys()) {
         const host = new URL(key.url).hostname;
@@ -788,7 +826,8 @@ function showGate(): void {
     model ? `Download & run · ${model.approxSize}` : 'Download & run model',
     saveData
       ? 'Your browser reports Save-Data mode. This is a large download - it only starts if you press the button.'
-      : 'Nothing downloads until you press this. Weights are cached by your browser after the first load.',
+      : 'Nothing downloads until you press this. The weights are kept on this device and can be deleted any time.',
+    model?.approxSize ?? 'weights',
   );
   modelCard.setStatus(
     benchmarkRequested
@@ -832,22 +871,26 @@ function regenerateLast(): void {
   worker.postMessage({ type: 'generate', messages: context, maxNewTokens: 256 });
 }
 
-function startWorker(): void {
+/** Reload the model from cache in a fresh worker, leaving the chat alone. */
+function restartWorker(reason?: 'stop'): void {
+  quietReload = reason === 'stop';
   worker?.terminate();
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
   ready = false;
   busy = false;
   loadedModel = null;
   loadedDevice = null;
-  benchmark = null;
   modelCard.hideRetry();
   modelCard.hideGate();
-  clearChat();
   setComposerEnabled(false);
   chatTop.setBenchmarkEnabled(false);
   modelCard.hideProgress();
   modelCard.setBadge(preferredDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)');
-  modelCard.setStatus('Loading model… the first download is cached by the browser.');
+  modelCard.setStatus(
+    reason === 'stop'
+      ? 'Stopped. Reloading the model from this device…'
+      : 'Loading model… the first download is cached by the browser.',
+  );
 
   worker.onmessage = (event: MessageEvent) => handleWorkerMessage(event.data);
   worker.onerror = (event) => {
@@ -855,6 +898,13 @@ function startWorker(): void {
     setComposerEnabled(false);
   };
   worker.postMessage({ type: 'load', modelId: currentModel, device: preferredDevice });
+}
+
+function startWorker(): void {
+  benchmark = null;
+  clearChat();
+  chatTop.setBenchmarkEnabled(false);
+  restartWorker();
 }
 
 function handleWorkerMessage(message: any): void {
@@ -884,7 +934,11 @@ function handleWorkerMessage(message: any): void {
         benchmarkRequested = false;
         startBenchmark();
       }
-      chat.addSystem(`Model ready on ${message.device === 'webgpu' ? 'WebGPU' : 'CPU'}. Nothing you type leaves this tab.`);
+      if (quietReload) quietReload = false;
+      else
+        chat.addSystem(
+          `Model ready on ${message.device === 'webgpu' ? 'WebGPU' : 'CPU'}. Nothing you type leaves this tab.`,
+        );
       break;
     case 'token':
       if (benchmark) {
@@ -968,9 +1022,29 @@ function setSendMode(): void {
 
 function stopGeneration(): void {
   if (!worker || !busy || benchmark) return;
-  stopRequested = true;
-  worker.postMessage({ type: 'stop' });
-  statsEl.textContent = 'Stopping…';
+  if (loadedDevice === 'webgpu') {
+    stopRequested = true;
+    worker.postMessage({ type: 'stop' });
+    statsEl.textContent = 'Stopping…';
+    return;
+  }
+  // On CPU the decoder runs as a microtask chain inside the worker, so a stop
+  // message is only read after the answer has already finished. Terminating
+  // the worker is the only honest stop: it frees the CPU now, keeps the
+  // partial answer on this side, and reloads the cached model in a new worker.
+  worker.terminate();
+  worker = null;
+  ready = false;
+  busy = false;
+  chatStreaming = false;
+  stopRequested = false;
+  setSendMode();
+  chat.endAssistant();
+  if (assistantText) messages.push({ role: 'assistant', content: assistantText });
+  assistantText = '';
+  chatTop.setClearEnabled(messages.length > 0);
+  statsEl.textContent = 'Stopped · partial answer kept';
+  restartWorker('stop');
 }
 
 function shortFile(file: string | undefined): string {
@@ -1071,6 +1145,7 @@ const chat = mountChat(document.querySelector<HTMLElement>('#chat')!, {
     void navigator.clipboard.writeText(text);
   },
   onEvaluate: (prompt, reply, vote) => {
+    if (!canStoreActivity()) return;
     const entries = readEvals();
     entries.push({ model: loadedModel ?? currentModel, prompt, reply, vote, at: Date.now() });
     localStorage.setItem(EVALS_KEY, JSON.stringify(entries.slice(-20)));
@@ -1280,6 +1355,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     });
   });
 }
+
+// The consent banner and panel live outside the routed document.
+mountConsent(document.querySelector<HTMLElement>('#consent-root')!);
 
 // Routing runs last: everything above (storage keys, helpers) must be
 // initialised before the first render.

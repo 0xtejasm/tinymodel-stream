@@ -25,6 +25,8 @@ in a Web Worker inside your tab.
 | `/playground` | Chat with a model; consent gate before any download; benchmark, notes, ratings |
 | `/models/<id>` | Per-model page: size, license, strengths/limits, prompts, local cache hints, inline benchmark |
 | `/cookbook` | Tasks a tiny model can handle, with the best-fitting model and a starter prompt |
+| `/pdf` | Read, OCR, redact and rearrange PDFs locally, then export a new file |
+| `/privacy` | The itemised local-data notice, rights and processor list |
 | `/about` | How tokens, quantization, the R2 runtime and privacy work |
 | `/changelog` | What shipped, generated from git history at build time |
 
@@ -32,9 +34,36 @@ in a Web Worker inside your tab.
 
 Everything you type stays in the tab. The site stores only on your device: the selected
 model, theme, benchmark samples, reply evaluations, notes, ratings, recipe favorites and
-dismissal flags - all clearable with "Clear all local data" in the playground. Offline
-support comes from a service worker (app shell) plus the browser caches for the runtime
-and weights.
+dismissal flags - all clearable with "Clear all local data" in the playground.
+
+That storage is now itemised and opt-in under a first-run notice modelled on India's
+DPDP Act, 2023: settings and the offline shell are strictly necessary; local history and
+downloaded models are separate switches, and turning one off deletes what it held. The
+notice is versioned, the record shows when you chose, and `/privacy` lists every category,
+its purpose, retention and the two processors (Cloudflare for delivery, Hugging Face for
+weight downloads). No account, no analytics, no cookies set by this site.
+
+The PDF tool is stricter still: the file is held in memory for the life of the tab, never
+written to storage, and the reading engine has its own consent record and download button.
+
+## PDF tool
+
+`/pdf` is a local reading and page-editing surface, not an upload service:
+
+- **Read.** [LiteParse](https://github.com/run-llama/liteparse) (Apache-2.0) runs as a
+  23 MB WebAssembly worker; its text-layer pass returns per-page text and Markdown. Repeated
+  page headers and footers are dropped.
+- **OCR.** Scanned pages are routed to [OCRia-nano](https://huggingface.co/llamaindex/OCRia-nano)
+  by LlamaIndex: an 8.1M-parameter model that runs in the same worker. The browser build
+  downloads the Latin recognizer, router and detector (about 7 MB) on first use, verifies
+  their SHA-256, and reads one page in roughly 1–4 seconds. The weights use a modified
+  Open RAIL-M licence: free below $2M revenue or funding, and not for a competing OCR
+  product. That is disclosed before the download starts.
+- **Edit.** Reorder, rotate, delete and extract pages with `pdf-lib`. Redaction is real:
+  a marked page is rendered at 180 dpi, the boxes are painted over the pixels, and the
+  page is replaced by that image, so the text underneath is gone rather than covered.
+- **Never uploaded.** The PDF bytes only move from the file input into the tab's worker.
+  Export is a blob download. Closing the tab discards every change.
 
 ## Models
 

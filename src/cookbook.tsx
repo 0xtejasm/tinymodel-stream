@@ -2,11 +2,11 @@ import { createMemo, createSignal, For, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import { MODELS, REFERENCE_SCORES } from './models';
 import { RECIPES } from './recipes';
+import { localCacheNames } from './consent-store';
 
 // First slice of the SolidJS migration: the whole cookbook page lives here.
 const RECIPE_FAV_KEY = 'tinymodel.recipeFavorites';
 const LAST_RECIPE_KEY = 'tinymodel.lastRecipe';
-const CACHE_NAMES = ['tinymodel-v2', 'transformers-cache'];
 
 function readFavorites(): string[] {
   try {
@@ -20,8 +20,7 @@ function readFavorites(): string[] {
 async function cachedModelIds(): Promise<Set<string>> {
   const ids = new Set<string>();
   if (!('caches' in window)) return ids;
-  for (const name of CACHE_NAMES) {
-    if (!(await caches.has(name))) continue;
+  for (const name of await localCacheNames()) {
     const cache = await caches.open(name);
     for (const key of await cache.keys()) {
       if (!new URL(key.url).hostname.endsWith('huggingface.co')) continue;

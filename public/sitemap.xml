@@ -20,4 +20,12 @@
     <loc>https://tinymodel.stream/changelog</loc>
     <changefreq>weekly</changefreq>
   </url>
+  <url>
+    <loc>https://tinymodel.stream/pdf</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://tinymodel.stream/privacy</loc>
+    <changefreq>yearly</changefreq>
+  </url>
 </urlset>

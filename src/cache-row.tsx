@@ -1,7 +1,6 @@
 import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
-
-const CACHE_NAMES = ['tinymodel-v2', 'transformers-cache'];
+import { localCacheNames } from './consent-store';
 const CACHED_HOSTS = ['huggingface.co', 'assets.tinymodel.stream'];
 
 interface Breakdown {
@@ -15,8 +14,7 @@ const mb = (bytes: number): string => `${(bytes / 1048576).toFixed(1)} MB`;
 async function readBreakdown(): Promise<Breakdown> {
   const breakdown: Breakdown = { shell: 0, runtime: 0, weights: 0 };
   if (!('caches' in window)) return breakdown;
-  for (const name of CACHE_NAMES) {
-    if (!(await caches.has(name))) continue;
+  for (const name of await localCacheNames()) {
     const cache = await caches.open(name);
     for (const key of await cache.keys()) {
       const response = await cache.match(key);
@@ -64,8 +62,7 @@ export function mountCacheRow(
 
   const clearModels = (): void => {
     void (async () => {
-      for (const name of CACHE_NAMES) {
-        if (!(await caches.has(name))) continue;
+      for (const name of await localCacheNames()) {
         const cache = await caches.open(name);
         for (const key of await cache.keys()) {
           if (CACHED_HOSTS.includes(new URL(key.url).hostname)) await cache.delete(key);
@@ -96,9 +93,7 @@ export function mountCacheRow(
       for (const key of Object.keys(localStorage)) {
         if (key.startsWith('tinymodel.')) localStorage.removeItem(key);
       }
-      for (const name of CACHE_NAMES) {
-        if (await caches.has(name)) await caches.delete(name);
-      }
+      for (const name of await localCacheNames()) await caches.delete(name);
       location.reload();
     })();
   };

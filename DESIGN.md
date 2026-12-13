@@ -77,6 +77,11 @@ score sheet (a rule, ranks, hairlines, mono figures), not a floating widget.
 - The chat column, like every chat product, is `--measure` (48rem) wide and
   centred. A transcript wider than that is unreadable, and the space beside it
   is the cost of reading.
+- The PDF workbench is three columns: a 9.5rem page rail, the stage, and a
+  24rem read/export panel. Under 1180px the panels move below the stage; under
+  760px the rail becomes a horizontal strip and everything stacks. The stage
+  fits the page to both the available width and height, so a landscape page
+  never pushes the toolbar off-screen.
 
 ## Chat grammar
 
@@ -105,6 +110,48 @@ DeepSeek and MiniMax rather than inventing a chat look:
 - **Errors are messages.** A failed generation is text in the transcript with a
   retry path, not a toast or a modal.
 
+## PDF surface
+
+- **The empty state is a promise, not a mockup.** A dashed field, three plain
+  capabilities and one sentence: the file stays in the tab. No fake document
+  preview, no illustration.
+- **The stage is a sheet of paper on a grid**, not a browser chrome imitation.
+  The toolbar is icon-only with titles and labels; page count sits in mono.
+- **Redaction is a real operation.** The UI says the exported page becomes a
+  flat image and the text underneath is removed. The implementation paints the
+  boxes into a rasterized page instead of drawing a rectangle over live text.
+  Never soften that copy.
+- **The engine gate is a download, not a modal nag.** It names the 23 MB parser,
+  the 7 MB Latin OCR model, what each is for, and the OCRia licence. It offers
+  one affirmative button and states that editing works without it. No download
+  starts from opening a file.
+- **Text is shown as text.** The read panel renders Markdown in a `<pre>`, so a
+  hostile PDF cannot inject HTML. Copy and `.md`/`.txt` downloads act on the
+  same string.
+- **One panel, two jobs.** Read and Export share the card grammar; the export
+  button is ink on paper like every other primary action.
+
+## Consent and local data
+
+The first-run notice is a bar, not a modal wall: two equally weighted actions
+("Keep local history", "Essential only"), a details link, and no pre-ticked
+optional switch. The panel behind it is the real control surface.
+
+- **Itemised rows.** Settings, local history, downloaded models, PDF engine,
+  offline shell. Each row states what is stored, where, why and for how long.
+- **Off means deleted.** Switching off local history erases the keys it covers;
+  switching off models or the PDF engine deletes their cache entries. There is
+  no "off but still keep it" state.
+- **Versioned record.** The choice and its timestamp are stored under
+  `tinymodel.consent`; raising `CONSENT_VERSION` invalidates the old choice and
+  asks again. The panel shows the date.
+- **Erasure is one action.** "Delete everything" removes `tinymodel.*` keys,
+  every cache, IndexedDB databases and the service worker registration, then
+  reloads.
+- **No dark patterns.** No "accept all" emphasis, no nag on refusal, no
+  disabled decline, no cookie euphemism. The site sets no cookie of its own;
+  the notice says so and names Cloudflare's possible security cookie.
+
 ## Components
 
 - **Controls** are 30–34px tall, 4px radius, `--border` edge; pressed state
@@ -120,6 +167,8 @@ DeepSeek and MiniMax rather than inventing a chat look:
 - **Score meters** are 3px tracks (2px on the hero board) with 1px ends; the fill
   is the band colour and animates in with `scaleX`, so the catalog reads as a
   measurement landing, not decoration.
+- **Switches** are 36×21px, track `--surface-well`, knob `--ink-muted`; the on
+  state is accent. The whole 2.25rem control is the hit target.
 - **Icons** are inline SVG with a single 1.7px stroke. No emoji as icons.
 
 ## Motion
@@ -127,6 +176,9 @@ DeepSeek and MiniMax rather than inventing a chat look:
 - Three speeds with exits: `--motion-fast` 100ms, `--motion-base` 150ms,
   `--motion-slow` 220ms; exits 60/120/160ms. One curve, `--ease-out`.
 - Bigger things move slower; things leaving move faster than things arriving.
+- Download progress where the byte count is unknowable is an indeterminate
+  3px bar, not a fake percentage. The page rail shimmers while thumbnails
+  render; redaction boxes appear as they are drawn.
 - The ribbon draws across the top edge once on load, the meters fill once, and
   the chat ribbon breathes while tokens arrive. Nothing else loops.
 - Progress uses `transform: scaleX()`, never `width`.

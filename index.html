@@ -38,6 +38,7 @@
         <nav class="nav">
           <a href="/#models">Models</a>
           <a href="/playground">Playground</a>
+          <a href="/pdf">PDF</a>
           <a href="/cookbook">Cookbook</a>
           <a href="/about">About</a>
           <span id="install-root"></span>
@@ -164,11 +165,16 @@
         <h1 class="detail-name">Page not found</h1>
         <p class="detail-note">
           That page doesn’t exist. Try the <a href="/playground">playground</a>, the
-          <a href="/cookbook">cookbook</a> or the <a href="/#models">model catalog</a>.
+          <a href="/cookbook">cookbook</a>, the <a href="/pdf">PDF tool</a> or the
+          <a href="/#models">model catalog</a>.
         </p>
       </section>
 
       <section class="cookbook" id="cookbook-page" hidden></section>
+
+      <section class="privacy" id="privacy-page" hidden></section>
+
+      <section id="pdf-page" hidden></section>
 
       <section class="model-detail" id="model-detail" hidden>
         <a class="back-link" href="/#models">← All models</a>
@@ -373,6 +379,8 @@
         <span class="foot-dot">·</span>
         <a href="/changelog">changelog</a>
         <span class="foot-dot">·</span>
+        <a href="/privacy">privacy</a>
+        <span class="foot-dot">·</span>
         <span>Apache-2.0 models</span>
         <span class="foot-dot">·</span>
         <span>no cookies, no tracking</span>
@@ -386,6 +394,7 @@
       Offline - cached pages and models still work
     </div>
     <div id="palette-root"></div>
+    <div id="consent-root"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,5 +1,6 @@
 import { createEffect, createSignal, For, Show } from 'solid-js';
 import { render } from 'solid-js/web';
+import { allowModelStorage, canStoreModels } from './consent-store';
 
 export interface ModelOption {
   id: string;
@@ -14,7 +15,7 @@ export interface ModelCardHandle {
   setStatus: (text: string) => void;
   setProgress: (percent: number) => void;
   hideProgress: () => void;
-  showGate: (label: string, note: string) => void;
+  showGate: (label: string, note: string, size: string) => void;
   hideGate: () => void;
   showRetry: () => void;
   hideRetry: () => void;
@@ -34,7 +35,8 @@ export function mountModelCard(root: HTMLElement, callbacks: ModelCardCallbacks)
   const [status, setStatus] = createSignal('Preparing…');
   const [progress, setProgress] = createSignal(0);
   const [progressVisible, setProgressVisible] = createSignal(false);
-  const [gate, setGate] = createSignal<{ label: string; note: string } | null>(null);
+  const [gate, setGate] = createSignal<{ label: string; note: string; size: string } | null>(null);
+  const [storageTicked, setStorageTicked] = createSignal(false);
   const [retry, setRetry] = createSignal(false);
 
   let selectEl: HTMLSelectElement | undefined;
@@ -91,7 +93,32 @@ export function mountModelCard(root: HTMLElement, callbacks: ModelCardCallbacks)
       <Show when={gate()}>
         {(value) => (
           <div class="load-gate" id="load-gate">
-            <button id="load" class="btn primary" type="button" onClick={callbacks.onLoad}>
+            <Show when={!canStoreModels()}>
+              <div class="storage-consent">
+                <input
+                  id="store-consent"
+                  type="checkbox"
+                  checked={storageTicked()}
+                  onChange={(event) => setStorageTicked(event.currentTarget.checked)}
+                />
+                <label for="store-consent">
+                  Keep the {value().size} of weights on this device so the model opens offline.
+                </label>
+                <a href="/privacy" class="storage-consent-link" data-open-privacy>
+                  Details
+                </a>
+              </div>
+            </Show>
+            <button
+              id="load"
+              class="btn primary"
+              type="button"
+              disabled={!canStoreModels() && !storageTicked()}
+              onClick={() => {
+                if (!canStoreModels()) allowModelStorage();
+                callbacks.onLoad();
+              }}
+            >
               {value().label}
             </button>
             <p class="muted small" id="gate-note">
@@ -122,7 +149,7 @@ export function mountModelCard(root: HTMLElement, callbacks: ModelCardCallbacks)
       setProgressVisible(true);
     },
     hideProgress: () => setProgressVisible(false),
-    showGate: (label, note) => setGate({ label, note }),
+    showGate: (label, note, size) => setGate({ label, note, size }),
     hideGate: () => setGate(null),
     showRetry: () => setRetry(true),
     hideRetry: () => setRetry(false),

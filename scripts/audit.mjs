@@ -31,6 +31,8 @@ const routes = [
   '/about',
   '/cookbook',
   '/changelog',
+  '/pdf',
+  '/privacy',
   '/does-not-exist',
 ];
 const themes = ['dark', 'light'];

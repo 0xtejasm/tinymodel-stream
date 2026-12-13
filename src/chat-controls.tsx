@@ -1,6 +1,7 @@
-import { createSignal } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { ThumbDown, ThumbUp } from './icons';
 import { render } from 'solid-js/web';
+import { canStoreActivity, openPrivacy } from './consent-store';
 
 export interface ChatTopHandle {
   setModel: (text: string) => void;
@@ -76,7 +77,7 @@ export function mountModelTools(
 
   const save = (): void => {
     callbacks.onSaveNote(note());
-    setSaved('Saved');
+    setSaved(canStoreActivity() ? 'Saved' : 'Not saved');
     window.setTimeout(() => setSaved('Save note'), 1500);
   };
 
@@ -103,6 +104,14 @@ export function mountModelTools(
           {saved()}
         </button>
       </div>
+      <Show when={!canStoreActivity()}>
+        <p class="history-off">
+          Local history is off - notes and ratings are not saved.{' '}
+          <button class="link-btn" type="button" onClick={openPrivacy}>
+            Turn on
+          </button>
+        </p>
+      </Show>
       <div class="rate-row">
         <span class="mono-label">Rate</span>
         <button
