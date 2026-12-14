@@ -65,8 +65,50 @@ function table(rows, columns) {
   return [head, rule, ...body].join('\n');
 }
 
+const X_STATUS = /^https:\/\/(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+$/;
+
+/**
+ * X signals are written by a person, not fetched. The file is optional so a
+ * fresh checkout still builds the report. Every entry needs a public post URL,
+ * a date, and a handle; a malformed entry fails the run instead of quietly
+ * producing a broken table.
+ */
+async function loadSignals() {
+  let raw;
+  try {
+    raw = await readFile('scripts/signals.json', 'utf8');
+  } catch {
+    return [];
+  }
+  const data = JSON.parse(raw);
+  const signals = Array.isArray(data.signals) ? data.signals : [];
+  const problems = [];
+  for (const [index, signal] of signals.entries()) {
+    const at = `signals[${index}]`;
+    if (!signal.repo) problems.push(`${at}.repo is required`);
+    if (!X_STATUS.test(signal.url ?? '')) problems.push(`${at}.url must be a public x.com status link`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(signal.date ?? '')) problems.push(`${at}.date must be YYYY-MM-DD`);
+    if (!/^@[A-Za-z0-9_]{1,15}$/.test(signal.handle ?? '')) problems.push(`${at}.handle must start with @`);
+  }
+  if (problems.length > 0) {
+    throw new Error(`signals.json is invalid:\n  - ${problems.join('\n  - ')}`);
+  }
+  return signals;
+}
+
 async function main() {
   const [knownSite, knownApp] = await Promise.all([siteModelIds(), androidCatalogIds()]);
+  const signals = await loadSignals();
+  const signalsByRepo = new Map();
+  for (const signal of signals) {
+    const list = signalsByRepo.get(signal.repo) ?? [];
+    list.push(signal);
+    signalsByRepo.set(signal.repo, list);
+  }
+  const xCell = (repo) => {
+    const list = signalsByRepo.get(repo) ?? [];
+    return list.length === 0 ? '—' : `[${list.length}](${list[0].url})`;
+  };
 
   const [litert, onnx] = await Promise.all([
     api(`/api/models?sort=trendingScore&direction=-1&limit=${LIMIT}&filter=litert`),
@@ -146,6 +188,9 @@ async function main() {
     'Eligibility: ungated (anonymous download), a known licence, and a real',
     'artifact (a `.litertlm` bundle for Android, ONNX weights for the browser).',
     '',
+    'X signals are entered by hand in `scripts/signals.json` from public posts.',
+    'There is no X API call and no scraping in this script.',
+    '',
     '## Android / LiteRT-LM',
     '',
   ];
@@ -160,6 +205,7 @@ async function main() {
         { label: 'Downloads', value: (row) => row.downloads ?? 0 },
         { label: 'License', value: (row) => licenseOf(row) },
         { label: 'Bundles', value: (row) => row.bundles.length },
+        { label: 'Seen on X', value: (row) => xCell(row.id) },
       ]),
       '',
       'Why each one is worth a look:',
@@ -179,6 +225,24 @@ async function main() {
         { label: 'Downloads', value: (row) => row.downloads ?? 0 },
         { label: 'License', value: (row) => licenseOf(row) },
         { label: 'Pipeline', value: (row) => row.pipeline_tag ?? '-' },
+        { label: 'Seen on X', value: (row) => xCell(row.id) },
+      ]),
+    );
+  }
+
+  lines.push('', '## Seen on X (manual)', '');
+  if (signals.length === 0) {
+    lines.push('No X signals recorded.');
+  } else {
+    lines.push(
+      'Recorded by hand from public posts. The script makes no X API call and',
+      'does not scrape. Treat each link as a pointer to check, not as a ranking.',
+      '',
+      table(signals, [
+        { label: 'Repo', value: (row) => `\`${row.repo}\`` },
+        { label: 'Post', value: (row) => `[${row.handle}](${row.url})` },
+        { label: 'Date', value: (row) => row.date },
+        { label: 'Why it was noted', value: (row) => row.note ?? '—' },
       ]),
     );
   }
@@ -211,7 +275,7 @@ async function main() {
   await writeFile('TRENDING.md', `${lines.join('\n')}\n`);
   console.log(
     `trending: wrote TRENDING.md (${android.length} Android, ${web.length} browser, ` +
-      `${rejected.length} rejected).`,
+      `${rejected.length} rejected, ${signals.length} X signals).`,
   );
 }
 

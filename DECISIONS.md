@@ -178,3 +178,24 @@ put unmeasured models next to measured ones and blur the site's only claim. So
 trending stays outside the product, and every listed model is still one we ran.
 _Reopen only if_ the site starts publishing a clearly separate "unmeasured
 catalogue", which would need its own honesty rules.
+
+## 2026-12-14 — X is read by a person, not fetched by the build
+
+The trending report has a "Seen on X" column and a manual signals section. The
+entries live in `scripts/signals.json` and are written by hand from public
+posts: repo, handle, status URL, date, and why it was noted. The script validates
+the shape (x.com/twitter.com status link, ISO date, handle) and refuses to run on
+a malformed entry.
+
+This is how X is actually readable here: a one-off `webfetch` of a public
+profile returns the logged-out page, and search results surface individual
+posts with URLs and dates. That is fine for a person checking a lead. It is not
+a feed: there is no session, results vary, and automating it would mean either
+X's pay-per-request API (trends are $0.010 per request, with a bearer token) or
+scraping, which X is actively litigating against Nitter. So the build never
+calls X, and the report says so.
+
+The signal is a pointer, not a rank. It cannot promote a model into the catalog;
+eligibility and measurement still decide that.
+_Reopen only if_ X offers an anonymous, stable trends endpoint, or a paid token
+is approved for curation.

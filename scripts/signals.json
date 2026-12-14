@@ -1,0 +1,12 @@
+{
+  "note": "Human-curated X signals for the trending worksheet. This is not a feed and no script fetches X on its own: a person reads a public post and records it here. Only public x.com/twitter.com status links, one per line. The trending report lists these separately and never treats them as measurements.",
+  "signals": [
+    {
+      "repo": "litert-community/Qwen4-35B-A3B",
+      "handle": "@xiangxiang103",
+      "url": "https://x.com/xiangxiang103/status/2128741271187628188",
+      "date": "2026-12-04",
+      "note": "Qwen 4 open-weights thread; calls out the single-file LiteRT-LM bundle for on-device use."
+    }
+  ]
+}
