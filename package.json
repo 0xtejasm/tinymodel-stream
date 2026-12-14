@@ -12,7 +12,8 @@
     "audit": "node scripts/audit.mjs",
     "test": "node scripts/verify.mjs",
     "verify": "node scripts/verify.mjs",
-    "verify:full": "node scripts/verify.mjs --full"
+    "verify:full": "node scripts/verify.mjs --full",
+    "trending": "node scripts/trending.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

@@ -1,6 +1,14 @@
 import { createEffect, createMemo, createSignal, For, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import { MODELS, REFERENCE_SCORES, type ModelInfo } from './models';
+import { FilterBar } from './filter-bar';
+import {
+  EMPTY_FILTER,
+  activeFilterCount,
+  filterCounts,
+  matchesFilter,
+  type CatalogFilter,
+} from './filters';
 import type { BenchmarkEntry, EvalEntry } from './types';
 
 export interface ActivityApi {
@@ -40,7 +48,8 @@ const paramCount = (params: string): number => {
 
 function Catalog(props: { api: LandingApi }) {
   const [sort, setSort] = createSignal<'size' | 'params' | 'score'>('score');
-  const [filter, setFilter] = createSignal<'all' | 'rated'>('all');
+  const [ratedOnly, setRatedOnly] = createSignal(false);
+  const [filter, setFilter] = createSignal<CatalogFilter>({ ...EMPTY_FILTER });
   const [cached, setCached] = createSignal<Record<string, { runtime: boolean; weights: boolean }>>({});
   const [ratings, setRatings] = createSignal<Record<string, 'up' | 'down' | null>>({});
 
@@ -71,8 +80,20 @@ function Catalog(props: { api: LandingApi }) {
     setRatings(current);
   });
 
+  const onDevice = (model: { id: string }): boolean => cached()[model.id]?.weights ?? false;
+
+  const counts = createMemo(() => filterCounts(MODELS, filter(), onDevice));
+
+  const updateFilter = (patch: Partial<CatalogFilter>): void => {
+    setFilter((current) => ({ ...current, ...patch }));
+  };
+
   const sorted = createMemo(() => {
-    const list = MODELS.filter((model) => filter() === 'all' || ratings()[model.id]);
+    const list = MODELS.filter(
+      (model) =>
+        (!ratedOnly() || ratings()[model.id]) &&
+        matchesFilter(model, filter(), { onDevice: onDevice(model) }),
+    );
     const score = (model: ModelInfo): number => effective(model)?.score ?? -1;
     return [...list].sort((a, b) =>
       sort() === 'score'
@@ -149,10 +170,10 @@ function Catalog(props: { api: LandingApi }) {
               id="filter-rated"
               class="text-btn"
               type="button"
-              aria-pressed={filter() === 'rated' ? 'true' : 'false'}
-              onClick={() => setFilter(filter() === 'all' ? 'rated' : 'all')}
+              aria-pressed={ratedOnly() ? 'true' : 'false'}
+              onClick={() => setRatedOnly((value) => !value)}
             >
-              {filter() === 'all' ? 'All models' : 'Rated only'}
+              {ratedOnly() ? 'Rated only' : 'All models'}
             </button>
             <button
               id="sort-models"
@@ -167,6 +188,12 @@ function Catalog(props: { api: LandingApi }) {
           </div>
         </div>
       </div>
+      <FilterBar
+        filter={filter()}
+        counts={counts()}
+        onChange={updateFilter}
+        idPrefix="catalog"
+      />
       <Show when={topModel()}>
         {(top) => (
           <p class="catalog-ranking" id="catalog-ranking">
@@ -239,9 +266,13 @@ function Catalog(props: { api: LandingApi }) {
           }}
         </For>
       </div>
-      <p class="muted small" id="catalog-empty" hidden={sorted().length > 0}>
-        No rated models yet - rate one in the playground.
-      </p>
+      <Show when={sorted().length === 0}>
+        <p class="muted small" id="catalog-empty">
+          {activeFilterCount(filter()) > 0 || ratedOnly()
+            ? 'No models match these filters yet.'
+            : 'No rated models yet - rate one in the playground.'}
+        </p>
+      </Show>
       <p class="catalog-stats" id="catalog-stats" hidden={stats() === ''}>
         {stats()}
       </p>

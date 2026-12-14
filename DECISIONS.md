@@ -148,3 +148,31 @@ adding it to the site build allowlist and the app allowlist together, with a
 verified digest.
 _Reopen only if_ a chosen host starts requiring an account for public files, or
 if a model is only published somewhere outside the allowlist.
+
+## 2026-12-14 — One filter vocabulary, two surfaces
+
+The site's Models section and the Android Model Vault now share the same filter
+keys and labels: text, size band (≤500 MB, ≤1 GB, ≤3 GB, 3 GB+), license family
+(Apache, MIT, Gemma, Other), kind (Text, Vision, Audio, Code), and "on this
+device". The Android catalog gained a `license` field so the license filter can
+mean the same thing on both.
+
+A chip with zero matches stays visible but disabled. Hiding it would imply the
+catalog has no gap; showing it says "we do not have a vision model yet" without
+a sentence. The filters are view state only — nothing is stored remotely.
+_Reopen only if_ the vocabularies need to diverge because one surface gains data
+the other cannot express.
+
+## 2026-12-14 — Trending is a curation input, not a feed
+
+Hugging Face's public trending API is used by `npm run trending` to write
+`TRENDING.md`: ungated repos, known licenses, and a real artifact. That file is a
+worksheet for deciding what to benchmark next. It is never rendered on the site
+or shipped in the app.
+
+A live trending feed would mean a third-party request on every visit, which
+leaks visitor IPs and conflicts with the no-beacon rule. A build-time shelf would
+put unmeasured models next to measured ones and blur the site's only claim. So
+trending stays outside the product, and every listed model is still one we ran.
+_Reopen only if_ the site starts publishing a clearly separate "unmeasured
+catalogue", which would need its own honesty rules.

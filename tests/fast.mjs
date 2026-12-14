@@ -82,6 +82,57 @@ for (const [route, expected] of routes) {
   });
   await visit(page, '/', errors);
   eq('landing: catalog cards', await page.locator('.catalog-card').count(), 8);
+
+  const search = page.locator('#catalog-search');
+  await search.fill('qwen');
+  await page.waitForTimeout(150);
+  eq('landing: search narrows cards', await page.locator('.catalog-card').count(), 4);
+  await search.fill('');
+  await page.waitForTimeout(150);
+  eq('landing: clearing search restores cards', await page.locator('.catalog-card').count(), 8);
+
+  const sizeGroup = page.locator('#catalog-filters [aria-label="Model size"]');
+  await sizeGroup.getByRole('button', { name: /≤500 MB/ }).click();
+  await page.waitForTimeout(150);
+  eq('landing: size filter narrows cards', await page.locator('.catalog-card').count(), 4);
+  await sizeGroup.getByRole('button', { name: /^Any/ }).click();
+  await page.waitForTimeout(150);
+  eq('landing: size filter clears', await page.locator('.catalog-card').count(), 8);
+
+  const licenseGroup = page.locator('#catalog-filters [aria-label="Model license"]');
+  eq(
+    'landing: absent licence family is disabled, not hidden',
+    await licenseGroup.getByRole('button', { name: /Gemma/ }).isDisabled(),
+    true,
+  );
+  await licenseGroup.getByRole('button', { name: /Apache/ }).click();
+  await page.waitForTimeout(150);
+  eq('landing: licence filter keeps Apache models', await page.locator('.catalog-card').count(), 8);
+  await licenseGroup.getByRole('button', { name: /^Any/ }).click();
+
+  const kindGroup = page.locator('#catalog-filters [aria-label="What the model handles"]');
+  eq(
+    'landing: no vision models yet is stated',
+    await kindGroup.getByRole('button', { name: /Vision/ }).isDisabled(),
+    true,
+  );
+  eq(
+    'landing: on-device chip is disabled when nothing is cached',
+    await page.getByRole('button', { name: /On this device/ }).isDisabled(),
+    true,
+  );
+
+  await search.fill('zzzz-not-a-model');
+  await page.waitForTimeout(150);
+  eq('landing: impossible search shows no cards', await page.locator('.catalog-card').count(), 0);
+  includes(
+    'landing: empty state explains the filter',
+    (await page.locator('#catalog-empty').textContent()) ?? '',
+    'No models match',
+  );
+  await page.locator('#catalog-clear').click();
+  await page.waitForTimeout(150);
+  eq('landing: clear filters restores cards', await page.locator('.catalog-card').count(), 8);
   eq('landing: playground hidden', await page.isVisible('#playground'), false);
   eq('landing: no weights fetched', weightRequests, []);
   await context.close();
@@ -273,6 +324,11 @@ for (const width of [320, 360, 768]) {
   eq(
     'static: android catalog pins commits',
     catalog.models.every((model) => /\/resolve\/[a-f0-9]{40}\//.test(model.downloadUrl)),
+    true,
+  );
+  eq(
+    'static: android catalog names a licence for every model',
+    catalog.models.every((model) => typeof model.license === 'string' && model.license.trim()),
     true,
   );
   eq(

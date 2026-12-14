@@ -24,6 +24,7 @@ accepted list (or the bundled one) instead of trusting the response.
       "family": "Qwen3",
       "parameterLabel": "0.6B",
       "quantization": "INT4 · LiteRT-LM",
+      "license": "Apache-2.0",
       "fileName": "Qwen3-0.6B.litertlm",
       "downloadUrl": "https://huggingface.co/.../resolve/<commit>/...",
       "mirrorUrls": [
@@ -52,6 +53,8 @@ entry never reaches a phone:
 - `downloadUrl` is HTTPS on `huggingface.co`, `hf-mirror.com`, `modelscope.cn`,
   or `assets.tinymodel.stream`. Hugging Face and hf-mirror URLs must pin a
   40-character commit, never a branch.
+- `license` is a non-empty string of at most 80 characters. It is shown in
+  Model Vault and powers the license filter; ungated is not unlicensed.
 - `sha256` is 64 lowercase hex characters and is required — the app refuses a
   file that does not match it.
 - Up to three `mirrorUrls`, all HTTPS on the same allowlist, distinct from each

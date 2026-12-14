@@ -19,7 +19,7 @@ Sources:
 | Engine downloads (cumulative) | not yet read | Analytics not exported yet |
 | Organic impressions / clicks | not connected | Search Console not verified |
 | Indexed task pages | 0 | No task pages exist yet |
-| Live version | `a48f49cb-ae57-4dad-b721-79a2d0d7238c` | fast suite 82/82 against production; full suite green locally |
+| Live version | `b7c3c8f5-abc6-422f-be47-d2f625158ba1` | fast suite 94/94 against production; axe 0; full suite green locally |
 | Ladder position | M0 (instrument) | next gate: 1,000 downloads |
 
 What this entry says: the machine is instrumented and green, but the funnel has

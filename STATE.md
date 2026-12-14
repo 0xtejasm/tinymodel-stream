@@ -9,16 +9,16 @@ _Last updated: 2026-12-13._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `a48f49cb-ae57-4dad-b721-79a2d0d7238c`
-  (fast suite: 82/82 against https://tinymodel.stream)
-- Previous check: `c57d5633-5da3-4828-b556-261fba5a3282` (79/79), then
-  `17f8dfad-ac40-4011-b105-e14f30dece0a` (79/79).
+- Last verified live version: `b7c3c8f5-abc6-422f-be47-d2f625158ba1`
+  (fast suite: 94/94 against https://tinymodel.stream)
+- Previous check: `a48f49cb-ae57-4dad-b721-79a2d0d7238c` (82/82), then
+  `c57d5633-5da3-4828-b556-261fba5a3282` (79/79).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (82 checks) + axe on 9 routes ×
+- `npm run verify` — build + fast browser suite (94 checks) + axe on 9 routes ×
   2 themes. Passed locally and freed its port cleanly.
 - `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-13.
 - PDF: text parse, thumbnails, rotate/reorder/delete/extract, redaction export
@@ -39,10 +39,18 @@ _Last updated: 2026-12-13._
   the 23.16 MB parser arrives as 7.70 MB and occupies 23.16 MB in Cache Storage;
   the 26.86 MB ORT runtime arrives as 5.75 MB. The PDF gate now shows
   "~15 MB" to download and "30 MB on disk" instead of calling 30 MB a download.
+- **Search and filters** — the Models section has one search box and the shared
+  filter vocabulary (size, license, kind, on device). Chips with no matches stay
+  visible and disabled. 94/94 live checks; axe 0.
+- **Trending, kept out of the product** — `npm run trending` writes
+  `TRENDING.md` from Hugging Face's public API: ungated repos, known licenses,
+  real artifacts. It is a curation worksheet; nothing in it is measured or
+  listed.
 - **Android catalog** — `/android/models.json` is live (2 KB, JSON, revalidated
-  at the edge) and validated at build time; 7 fast checks cover it. Each entry
-  pins a 40-character Hugging Face commit and carries a whole-file SHA-256 plus
-  two verified mirrors (`hf-mirror.com`, `modelscope.cn`). The Aether app's
+  at the edge) and validated at build time; 8 fast checks cover it. Each entry
+  names a license, pins a 40-character Hugging Face commit, and carries a
+  whole-file SHA-256 plus two verified mirrors (`hf-mirror.com`,
+  `modelscope.cn`). The Aether app's
   `feat/tinymodel-catalog` branch streams from the publisher, falls back to a
   mirror, and installs only on a digest match. Model Vault now has a **Download
   from** picker (Automatic default, or one pinned host) that never falls through

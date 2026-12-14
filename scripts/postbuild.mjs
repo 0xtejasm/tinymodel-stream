@@ -142,6 +142,9 @@ for (const [index, model] of (catalog.models ?? []).entries()) {
   if (!model.description || model.description.length > 400) {
     problems.push(`${at}.description is invalid`);
   }
+  if (typeof model.license !== 'string' || !model.license.trim() || model.license.length > 80) {
+    problems.push(`${at}.license is invalid`);
+  }
 }
 if (problems.length > 0) {
   console.error(`postbuild: android catalog is invalid:\n  - ${problems.join('\n  - ')}`);
