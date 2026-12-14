@@ -25,8 +25,13 @@ accepted list (or the bundled one) instead of trusting the response.
       "parameterLabel": "0.6B",
       "quantization": "INT4 · LiteRT-LM",
       "fileName": "Qwen3-0.6B.litertlm",
-      "downloadUrl": "https://huggingface.co/...",
-      "expectedSizeBytes": 614000000,
+      "downloadUrl": "https://huggingface.co/.../resolve/<commit>/...",
+      "mirrorUrls": [
+        "https://hf-mirror.com/.../resolve/<commit>/...",
+        "https://modelscope.cn/api/v1/models/.../repo?FilePath=..."
+      ],
+      "sha256": "c5f39b…",
+      "expectedSizeBytes": 613722264,
       "minValidSizeBytes": 400000000,
       "supportedBackends": ["CPU", "GPU"],
       "supportsVision": false,
@@ -44,7 +49,13 @@ entry never reaches a phone:
 
 - `schema` is exactly `1`, and there are 1–50 models with unique IDs.
 - `id` matches `[a-z0-9_]{3,64}`; `fileName` is a safe `*.litertlm` name.
-- `downloadUrl` is HTTPS on `huggingface.co` or `assets.tinymodel.stream`.
+- `downloadUrl` is HTTPS on `huggingface.co`, `hf-mirror.com`, `modelscope.cn`,
+  or `assets.tinymodel.stream`. Hugging Face and hf-mirror URLs must pin a
+  40-character commit, never a branch.
+- `sha256` is 64 lowercase hex characters and is required — the app refuses a
+  file that does not match it.
+- Up to three `mirrorUrls`, all HTTPS on the same allowlist, distinct from each
+  other and from `downloadUrl`.
 - `10 MB ≤ minValidSizeBytes ≤ expectedSizeBytes ≤ 8 GB`.
 - `supportedBackends` is a non-empty subset of `CPU`, `GPU`, `NPU`.
 
@@ -71,6 +82,21 @@ Gated repositories do not. `meta-llama/Llama-3.2-1B` returns `401` with
   model GET per install is far below the bucket, but a retry loop is not free.
 - Ungated is not unlicensed. Gemma has its own terms and OCRia is modified Open
   RAIL-M; the app shows the licence next to the download.
+
+## Why more than one URL
+
+The primary URL is the publisher, commit-pinned so the digest cannot change
+under a moving branch. The fallbacks are byte-identical copies measured on
+2026-12-14:
+
+- `hf-mirror.com` — a community mirror of the Hub, no sign-in, same paths.
+- `modelscope.cn` — Alibaba's hub; the `repo` endpoint redirects to a signed
+  CDN URL whose object path starts with the file's SHA-256.
+
+The app tries them in order and accepts a source only after the whole-file
+SHA-256 matches. A substituted or truncated file is deleted and the next source
+is tried. This is resilience against a host gating, rate-limiting, or moving a
+repository — not against a compromised publisher, which no catalog can solve.
 
 ## Updating the list
 

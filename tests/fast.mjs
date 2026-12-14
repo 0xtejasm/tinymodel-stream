@@ -270,6 +270,28 @@ for (const width of [320, 360, 768]) {
     catalog.models.every((model) => model.downloadUrl.startsWith('https://huggingface.co/')),
     true,
   );
+  eq(
+    'static: android catalog pins commits',
+    catalog.models.every((model) => /\/resolve\/[a-f0-9]{40}\//.test(model.downloadUrl)),
+    true,
+  );
+  eq(
+    'static: android catalog has sha256 for every model',
+    catalog.models.every((model) => /^[a-f0-9]{64}$/.test(model.sha256 ?? '')),
+    true,
+  );
+  eq(
+    'static: android catalog mirrors are https and allowlisted',
+    catalog.models.every(
+      (model) =>
+        Array.isArray(model.mirrorUrls) &&
+        model.mirrorUrls.length > 0 &&
+        model.mirrorUrls.every((url) =>
+          /^https:\/\/(hf-mirror\.com|modelscope\.cn|assets\.tinymodel\.stream)\//.test(url),
+        ),
+    ),
+    true,
+  );
 
   eq('static: manifest served', (await fetch(`${BASE}/manifest.webmanifest`)).status, 200);
   eq('static: social image served', (await fetch(`${BASE}/og.png`)).status, 200);

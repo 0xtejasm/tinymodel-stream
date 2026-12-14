@@ -9,16 +9,16 @@ _Last updated: 2026-12-13._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `c57d5633-5da3-4828-b556-261fba5a3282`
-  (fast suite: 79/79 against https://tinymodel.stream)
-- Previous check: `17f8dfad-ac40-4011-b105-e14f30dece0a` (79/79), then
-  `f7a87357-1c5e-4be2-a640-2fce0f2f5d81` (75/75).
+- Last verified live version: `a48f49cb-ae57-4dad-b721-79a2d0d7238c`
+  (fast suite: 82/82 against https://tinymodel.stream)
+- Previous check: `c57d5633-5da3-4828-b556-261fba5a3282` (79/79), then
+  `17f8dfad-ac40-4011-b105-e14f30dece0a` (79/79).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (79 checks) + axe on 9 routes ×
+- `npm run verify` — build + fast browser suite (82 checks) + axe on 9 routes ×
   2 themes. Passed locally and freed its port cleanly.
 - `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-13.
 - PDF: text parse, thumbnails, rotate/reorder/delete/extract, redaction export
@@ -40,9 +40,12 @@ _Last updated: 2026-12-13._
   the 26.86 MB ORT runtime arrives as 5.75 MB. The PDF gate now shows
   "~15 MB" to download and "30 MB on disk" instead of calling 30 MB a download.
 - **Android catalog** — `/android/models.json` is live (2 KB, JSON, revalidated
-  at the edge) and validated at build time; 4 fast checks cover it. The Aether
-  app's `feat/tinymodel-catalog` branch reads it, re-validates every field, and
-  falls back to its bundled list. 9 Android unit tests pass; debug APK builds.
+  at the edge) and validated at build time; 7 fast checks cover it. Each entry
+  pins a 40-character Hugging Face commit and carries a whole-file SHA-256 plus
+  two verified mirrors (`hf-mirror.com`, `modelscope.cn`). The Aether app's
+  `feat/tinymodel-catalog` branch streams from the publisher, falls back to a
+  mirror, and installs only on a digest match. 16 Android unit tests pass
+  (including three real HTTP download tests); debug APK builds.
 - `npm audit` and `npm audit --omit=dev`: 0 vulnerabilities (2026-12-13).
 
 ## Known gaps

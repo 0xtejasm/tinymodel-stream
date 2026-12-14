@@ -57,7 +57,8 @@ console.log(`postbuild: wrote ${commits.length} changelog entries.`);
 // /android/models.json is a public contract with the Aether Android app. A bad
 // entry is worse than no update, so the build fails before it ships.
 const catalog = JSON.parse(await readFile(join('dist', 'android', 'models.json'), 'utf8'));
-const allowedHosts = new Set(['huggingface.co', 'assets.tinymodel.stream']);
+const allowedHosts = new Set(['huggingface.co', 'hf-mirror.com', 'modelscope.cn', 'assets.tinymodel.stream']);
+const pinnedHosts = new Set(['huggingface.co', 'hf-mirror.com']);
 const allowedBackends = new Set(['CPU', 'GPU', 'NPU']);
 const problems = [];
 if (catalog.schema !== 1) problems.push('schema must be 1');
@@ -85,6 +86,37 @@ for (const [index, model] of (catalog.models ?? []).entries()) {
   }
   if (url && (url.protocol !== 'https:' || !allowedHosts.has(url.hostname))) {
     problems.push(`${at}.downloadUrl host is not allowed`);
+  }
+  if (url && pinnedHosts.has(url.hostname) && !/\/resolve\/[a-f0-9]{40}\//.test(url.pathname)) {
+    problems.push(`${at}.downloadUrl must pin a 40-character commit, not a branch`);
+  }
+  if (!/^[a-f0-9]{64}$/.test(model.sha256 ?? '')) {
+    problems.push(`${at}.sha256 must be 64 lowercase hex characters`);
+  }
+  const mirrors = model.mirrorUrls ?? [];
+  if (!Array.isArray(mirrors) || mirrors.length > 3) {
+    problems.push(`${at}.mirrorUrls must be an array of at most 3 URLs`);
+  }
+  const seenMirrors = new Set();
+  for (const [position, mirror] of (Array.isArray(mirrors) ? mirrors : []).entries()) {
+    const label = `${at}.mirrorUrls[${position}]`;
+    let parsed;
+    try {
+      parsed = new URL(mirror);
+    } catch {
+      problems.push(`${label} is not a URL`);
+      continue;
+    }
+    if (parsed.protocol !== 'https:' || !allowedHosts.has(parsed.hostname)) {
+      problems.push(`${label} host is not allowed`);
+    }
+    if (pinnedHosts.has(parsed.hostname) && !/\/resolve\/[a-f0-9]{40}\//.test(parsed.pathname)) {
+      problems.push(`${label} must pin a 40-character commit, not a branch`);
+    }
+    if (mirror === model.downloadUrl || seenMirrors.has(mirror)) {
+      problems.push(`${label} is duplicated`);
+    }
+    seenMirrors.add(mirror);
   }
   const min = model.minValidSizeBytes;
   const expected = model.expectedSizeBytes;

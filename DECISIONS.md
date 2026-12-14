@@ -113,3 +113,18 @@ extractable, so the catalog may only list ungated repositories and no build
 carries a credential.
 _Reopen only if_ an ungated mirror of the same weights appears under a licence
 that permits it.
+
+## 2026-12-14 — Multiple verified sources, one digest
+
+Open-weight distribution has a single-point-of-failure problem: the catalog
+lives on one hub, and policy or rate limits at that hub would strand every
+install. The Android manifest now carries a commit-pinned publisher URL, up to
+three byte-identical mirrors, and a whole-file SHA-256; the app tries each and
+accepts only a matching file.
+
+The digest is what makes a mirror safe. Without it, a mirror is just an
+untrusted copy of a model. `hf-mirror.com` (community) and `modelscope.cn`
+(Alibaba) were verified against the publisher on 2026-12-14 for both catalog
+entries. We still do not re-host weights ourselves.
+_Reopen only if_ a mirror cannot be kept byte-identical, or a host starts
+requiring accounts for public files.
