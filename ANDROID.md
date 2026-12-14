@@ -52,6 +52,26 @@ The Android app re-checks every one of those before use
 (`RemoteCatalogParser`), plus duplicate IDs, because it must not trust a remote
 file. `RemoteCatalogParserTest` pins the rejections.
 
+## Login and gated repositories
+
+Public, ungated Hugging Face repositories download anonymously: no account, no
+token, no cookie. Measured 2026-12-14, both catalog entries answer a range GET
+with no `Authorization` header (Qwen3 0.6B: `206`, 613.7 MB; Gemma 4 E2B:
+`206`, 2.59 GB), and the anonymous `resolvers` bucket allows 3,000 requests per
+five minutes per IP. The browser weights and the OCRia files behave the same.
+
+Gated repositories do not. `meta-llama/Llama-3.2-1B` returns `401` with
+`x-error-code: GatedRepo` and "Please log in." Rules that follow:
+
+- Only ungated repositories may enter the catalog. A gated entry would fail at
+  download time with a visible 401 and a dead button.
+- Never embed a Hugging Face token in the APK, the catalog, or the site. Anything
+  shipped to a phone is extractable; a token in a client is a leaked token.
+- Anonymous access is rate-limited, not unlimited. One manifest GET and one
+  model GET per install is far below the bucket, but a retry loop is not free.
+- Ungated is not unlicensed. Gemma has its own terms and OCRia is modified Open
+  RAIL-M; the app shows the licence next to the download.
+
 ## Updating the list
 
 1. Edit `public/android/models.json`.

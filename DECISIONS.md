@@ -103,3 +103,13 @@ also break HTTP Range resume and add a repacking step on the phone, so we do
 not. The Android app streams the raw `.litertlm` directly.
 _Reopen only if_ a publisher ships a `.zst` artifact with a published checksum,
 or a model format adds real internal compression.
+
+## 2026-12-14 — Public downloads only; no Hugging Face token in a client
+
+Hugging Face serves public, ungated repositories anonymously — the Android
+catalog entries and the browser weights all fetch without an account. Gated
+repositories return `401 GatedRepo`. A token embedded in a web app or an APK is
+extractable, so the catalog may only list ungated repositories and no build
+carries a credential.
+_Reopen only if_ an ungated mirror of the same weights appears under a licence
+that permits it.
