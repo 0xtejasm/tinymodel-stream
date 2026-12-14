@@ -128,3 +128,23 @@ untrusted copy of a model. `hf-mirror.com` (community) and `modelscope.cn`
 entries. We still do not re-host weights ourselves.
 _Reopen only if_ a mirror cannot be kept byte-identical, or a host starts
 requiring accounts for public files.
+
+## 2026-12-14 — User picks the host, Automatic is the default
+
+A single default host is convenient but becomes a hard dependency. The catalog
+already carries mirrors, so the app exposes them: Model Vault has a **Download
+from** choice defaulting to Automatic, which tries the publisher (Hugging Face)
+and then the verified mirrors.
+
+Two constraints keep the choice honest. A named host is strict — the app never
+falls through to another host after the user picked one, and says when a model is
+missing there. And the digest is unchanged by the choice: every host is accepted
+only if the whole-file SHA-256 matches. Host preference is about reachability,
+not about trusting one host more.
+
+Hugging Face stays the default because it carries the widest range of public,
+ungated models; the mirrors are resilience, not replacements. Adding a host means
+adding it to the site build allowlist and the app allowlist together, with a
+verified digest.
+_Reopen only if_ a chosen host starts requiring an account for public files, or
+if a model is only published somewhere outside the allowlist.

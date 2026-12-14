@@ -98,6 +98,23 @@ SHA-256 matches. A substituted or truncated file is deleted and the next source
 is tried. This is resilience against a host gating, rate-limiting, or moving a
 repository — not against a compromised publisher, which no catalog can solve.
 
+## Choosing where to download
+
+The user is not locked to one host. Model Vault has a **Download from** row:
+
+- **Automatic (default)** — the manifest order: publisher first, then mirrors.
+  This is the widest set of public, ungated models, and it is what a first
+  install gets without the user touching anything.
+- **Hugging Face** — the publisher only.
+- **hf-mirror.com** — the community mirror only.
+- **ModelScope** — Alibaba's hub only.
+
+A named source is strict: if the model is not published on that host the app
+says so and stops. It does not quietly download from a different host, because
+"download from ModelScope" should mean exactly that. The choice is stored on the
+device and applies to the next download; switching it never re-downloads or
+deletes a model that is already installed.
+
 ## Updating the list
 
 1. Edit `public/android/models.json`.

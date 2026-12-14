@@ -44,8 +44,10 @@ _Last updated: 2026-12-13._
   pins a 40-character Hugging Face commit and carries a whole-file SHA-256 plus
   two verified mirrors (`hf-mirror.com`, `modelscope.cn`). The Aether app's
   `feat/tinymodel-catalog` branch streams from the publisher, falls back to a
-  mirror, and installs only on a digest match. 16 Android unit tests pass
-  (including three real HTTP download tests); debug APK builds.
+  mirror, and installs only on a digest match. Model Vault now has a **Download
+  from** picker (Automatic default, or one pinned host) that never falls through
+  silently. 23 Android unit tests pass (including three real HTTP download tests
+  and seven source-selection tests); debug APK builds.
 - `npm audit` and `npm audit --omit=dev`: 0 vulnerabilities (2026-12-13).
 
 ## Known gaps
