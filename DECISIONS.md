@@ -166,7 +166,9 @@ the other cannot express.
 ## 2026-12-14 — Trending is a curation input, not a feed
 
 Hugging Face's public trending API is used by `npm run trending` to write
-`TRENDING.md`: ungated repos, known licenses, and a real artifact. That file is a
+`TRENDING.md`: ungated repos, known licenses, and a real artifact. Gating is
+re-checked on the detail endpoint, because the list endpoint omits `gated` for
+some repos (MedGemma reports `auto` only when fetched directly). That file is a
 worksheet for deciding what to benchmark next. It is never rendered on the site
 or shipped in the app.
 

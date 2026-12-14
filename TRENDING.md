@@ -14,7 +14,6 @@ artifact (a `.litertlm` bundle for Android, ONNX weights for the browser).
 
 | Repo | Likes | Downloads | License | Bundles |
 | --- | --- | --- | --- | --- |
-| litert-community/medgemma-2-e4b-it-litert-lm | 311 | 7812 | other | 2 |
 | litert-community/Qwen4-35B-A3B | 35 | 24529 | apache-2.0 | 1 |
 | litert-community/MiniCPM5-2B | 20 | 0 | apache-2.0 | 4 |
 | litert-community/parakeet-tdt-0.6b-v3 | 19 | 88590 | cc-by-4.0 | 5 |
@@ -26,7 +25,6 @@ artifact (a `.litertlm` bundle for Android, ONNX weights for the browser).
 
 Why each one is worth a look:
 
-- `litert-community/medgemma-2-e4b-it-litert-lm` — medgemma-2-e4b-it.litertlm, medgemma-2-e4b-it_Google_Tensor_G6.litertlm
 - `litert-community/Qwen4-35B-A3B` — qwen4-35b-a3b.litertlm
 - `litert-community/MiniCPM5-2B` — MiniCPM5-2B_int4.litertlm, MiniCPM5-2B_int8.litertlm, minicpm_wi4c_wi8_afp32.litertlm
 - `litert-community/parakeet-tdt-0.6b-v3` — parakeet_tdt_0.6b_v3_5s_f32_stateful_Google_Tensor_G5.litertlm, parakeet_tdt_0.6b_v3_5s_f32_stateful_Google_Tensor_G6.litertlm, parakeet_tdt_0.6b_v3_5s_i8_stateful.litertlm
@@ -96,6 +94,7 @@ Why each one is worth a look:
 
 | Repo | Why |
 | --- | --- |
+| litert-community/medgemma-2-e4b-it-litert-lm | gated (auto) |
 | onnx-community/SmolLM2-135M-ONNX | no licence tag |
 | Langame/gpt2-starter | no licence tag |
 | jppaolim/homerGPT2 | no licence tag |

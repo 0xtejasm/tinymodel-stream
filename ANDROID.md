@@ -78,7 +78,10 @@ Gated repositories do not. `meta-llama/Llama-3.2-1B` returns `401` with
 `x-error-code: GatedRepo` and "Please log in." Rules that follow:
 
 - Only ungated repositories may enter the catalog. A gated entry would fail at
-  download time with a visible 401 and a dead button.
+  download time with a visible 401 and a dead button. Check
+  `https://huggingface.co/api/models/<repo>` and require `gated: false`: the
+  list/search endpoint omits the field for some gated repos, so a trending list
+  alone cannot prove a repo is anonymous.
 - Never embed a Hugging Face token in the APK, the catalog, or the site. Anything
   shipped to a phone is extractable; a token in a client is a leaked token.
 - Anonymous access is rate-limited, not unlimited. One manifest GET and one

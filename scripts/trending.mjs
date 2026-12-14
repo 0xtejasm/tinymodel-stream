@@ -91,11 +91,16 @@ async function main() {
     androidCandidates.push(model);
   }
 
-  // Confirm a repo actually carries a .litertlm bundle before calling it a
-  // candidate. The list endpoint only knows tags.
+  // The list endpoint omits `gated` for some gated repos (MedGemma reports
+  // `auto` only on the detail endpoint), so the real gate is re-checked per
+  // candidate. Gating is the one property we cannot infer from tags.
   const android = [];
   for (const model of androidCandidates.sort(byLikes).slice(0, DETAIL_LIMIT)) {
     const detail = await api(`/api/models/${model.id}`);
+    if (detail.gated) {
+      rejected.push({ id: model.id, why: `gated (${detail.gated})` });
+      continue;
+    }
     const bundles = (detail.siblings ?? [])
       .map((file) => file.rfilename)
       .filter((name) => name.endsWith('.litertlm'));
@@ -112,6 +117,11 @@ async function main() {
     }
     if (licenseOf(model) === 'unknown') {
       rejected.push({ id: model.id, why: 'no licence tag' });
+      continue;
+    }
+    const detail = await api(`/api/models/${model.id}`);
+    if (detail.gated) {
+      rejected.push({ id: model.id, why: `gated (${detail.gated})` });
       continue;
     }
     web.push(model);
