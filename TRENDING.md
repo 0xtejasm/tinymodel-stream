@@ -42,12 +42,10 @@ Why each one is worth a look:
 | jinaai/ReaderLM-v2 | 826 | 16243 | cc-by-nc-4.0 | text-generation |
 | HuggingFaceTB/SmolLM2-1.7B-Instruct | 779 | 214243 | apache-2.0 | text-generation |
 | amd/Llama-3.2-1B-onnx-ryzenai-npu | 2 | 161 | llama2 | text-generation |
-| KrynexLabs/KrynexAI-1.6-350M-Instruct-Mobile-GGUF | 2 | 2221 | apache-2.0 | text-generation |
 | skypro1111/lilnormalizer-uk | 2 | 51 | apache-2.0 | text-generation |
 | openai-community/gpt2-medium | 213 | 155892 | mit | text-generation |
 | Serkan007/qwen2-onnx | 1 | 3 | apache-2.0 | text-generation |
 | LiquidAI/LFM2.5-230M-ONNX | 24 | 2054 | other | text-generation |
-| mradermacher/KrynexAI-1.4-150M-Mobile-Model-GGUF | 1 | 1021 | apache-2.0 | text-generation |
 | Sariel00/Cecilia_srv | 1 | 0 | other | text-generation |
 | LiquidAI/LFM3-1.7B-ONNX | 17 | 1492 | other | text-generation |
 | TozAI/Toz-1.5 | 4 | 92 | apache-2.0 | text-generation |
@@ -60,8 +58,6 @@ Why each one is worth a look:
 | pvlabs/Hlupak-2-13M-Instruct | 1 | 345 | apache-2.0 | text-generation |
 | KrynexLabs/KrynexAI-1.4-150M-Mobile-Model-ONNX | 2 | 0 | apache-2.0 | text-generation |
 | alibayram/magibu-melez-304m | 1 | 105 | apache-2.0 | text-generation |
-| mradermacher/KrynexAI-1.6-350M-Instruct-Mobile-GGUF | 1 | 714 | apache-2.0 | text-generation |
-| mradermacher/KrynexAI-1.6-350M-Instruct-Mobile-i1-GGUF | 1 | 1390 | apache-2.0 | text-generation |
 | Aman123hx/asta-v1 | 1 | 0 | apache-2.0 | text-generation |
 | SWARITSHUKLA/gpt2-124m-fineweb-edu | 1 | 203 | mit | text-generation |
 | Nishra014/tonic-qwen3.5-0.8b | 1 | 54 | apache-2.0 | text-generation |
@@ -95,7 +91,11 @@ Why each one is worth a look:
 | Repo | Why |
 | --- | --- |
 | litert-community/medgemma-2-e4b-it-litert-lm | gated (auto) |
+| KrynexLabs/KrynexAI-1.6-350M-Instruct-Mobile-GGUF | no .onnx file |
 | onnx-community/SmolLM2-135M-ONNX | no licence tag |
+| mradermacher/KrynexAI-1.4-150M-Mobile-Model-GGUF | no .onnx file |
+| mradermacher/KrynexAI-1.6-350M-Instruct-Mobile-GGUF | no .onnx file |
+| mradermacher/KrynexAI-1.6-350M-Instruct-Mobile-i1-GGUF | no .onnx file |
 | Langame/gpt2-starter | no licence tag |
 | jppaolim/homerGPT2 | no licence tag |
 | proxyht/mdsister | no licence tag |

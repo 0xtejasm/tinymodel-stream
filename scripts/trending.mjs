@@ -124,6 +124,11 @@ async function main() {
       rejected.push({ id: model.id, why: `gated (${detail.gated})` });
       continue;
     }
+    const hasOnnx = (detail.siblings ?? []).some((file) => file.rfilename.endsWith('.onnx'));
+    if (!hasOnnx) {
+      rejected.push({ id: model.id, why: 'no .onnx file' });
+      continue;
+    }
     web.push(model);
   }
 
