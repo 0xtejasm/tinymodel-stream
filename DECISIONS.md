@@ -179,6 +179,28 @@ trending stays outside the product, and every listed model is still one we ran.
 _Reopen only if_ the site starts publishing a clearly separate "unmeasured
 catalogue", which would need its own honesty rules.
 
+## 2026-12-14 — Chats are local history, stored as two keys
+
+The Playground keeps finished conversations on the device. They are part of the
+same optional "local history" consent as notes and ratings: off until chosen, and
+switched off means deleted. A conversation is written only when an answer is
+finished, never token by token.
+
+Storage is deliberately split: a small record in `tinymodel.conversations` (id,
+title, model, timestamps) and the message body in
+`tinymodel.conversation.<id>`. Deleting a chat removes both, so a title can never
+outlive its transcript; turning local history off purges the index and every
+body. Ids, titles and messages are generated on the device. There is no sync, no
+account, and no server copy.
+
+The rail shows the model each chat used as a subtitle. Opening a chat restores
+the transcript but does not start a download or switch weights; the person still
+presses download for the model they want to continue with. The list is capped at
+40 chats and 40 messages per chat, with the oldest pruned first, so a long-lived
+profile cannot quietly fill the origin's storage.
+_Reopen only if_ chats need to survive across devices, which would require an
+account and is excluded.
+
 ## 2026-12-14 — X is read by a person, not fetched by the build
 
 The trending report has a "Seen on X" column and a manual signals section. The

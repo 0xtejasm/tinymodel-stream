@@ -1329,6 +1329,270 @@ body:has(#playground:not([hidden])) .playground {
   margin-inline: auto;
 }
 
+/* ---------- conversation history ---------- */
+/* A left column on a wide screen, a drawer under 900px. It is a view of the
+   device's own storage, so it carries no sync, account, or badge. */
+
+.playground-stage {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  transition:
+    grid-template-columns var(--motion-base) var(--ease-out),
+    gap var(--motion-base) var(--ease-out);
+}
+
+.playground-stage.is-collapsed {
+  grid-template-columns: 0 minmax(0, 1fr);
+  gap: 0;
+}
+
+.history-rail {
+  min-width: 0;
+  height: calc(100dvh - 4.6875rem - var(--consent-h, 0px));
+  min-height: 28rem;
+  max-height: 60rem;
+  overflow: hidden;
+}
+
+.history-rail-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: 14rem;
+  height: 100%;
+  padding: 0.3rem 0.35rem 1rem 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.history-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2rem;
+}
+
+.history-collapse {
+  color: var(--muted);
+}
+
+.history-collapse:hover {
+  color: var(--ink);
+}
+
+.history-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    background var(--motion-fast) var(--ease-out);
+}
+
+.history-new:hover {
+  border-color: var(--border-strong);
+  background: var(--state-hover);
+}
+
+.history-groups {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0.2rem;
+}
+
+.history-group {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.history-group-label {
+  margin: 0;
+  padding: 0 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--faint);
+}
+
+.history-rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  border-radius: 7px;
+  transition: background var(--motion-fast) var(--ease-out);
+}
+
+.history-item:hover,
+.history-item.is-active {
+  background: var(--state-hover);
+}
+
+.history-item-title {
+  display: grid;
+  gap: 0.1rem;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  padding: 0.4rem 0.5rem;
+  cursor: pointer;
+}
+
+.history-item-title:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.history-item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+.history-item-model {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  color: var(--faint);
+}
+
+.history-item-actions {
+  display: flex;
+  flex: none;
+  gap: 0.05rem;
+  padding-right: 0.2rem;
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+.history-item:hover .history-item-actions,
+.history-item:focus-within .history-item-actions {
+  opacity: 1;
+}
+
+.history-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.history-icon:hover {
+  color: var(--ink);
+  background: var(--surface-raised);
+}
+
+.history-rename {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+  padding: 0.35rem 0.45rem;
+}
+
+.history-rename:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 0;
+}
+
+.history-off-block {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: start;
+  padding: 0.4rem 0.35rem;
+}
+
+.history-empty {
+  padding: 0.4rem 0.35rem;
+}
+
+.history-note {
+  line-height: 1.5;
+}
+
+.history-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: var(--overlay);
+}
+
+@media (hover: none) {
+  .history-item-actions {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .playground-stage {
+    display: block;
+  }
+
+  .history-rail {
+    position: fixed;
+    z-index: 46;
+    top: 4.5rem;
+    bottom: 0;
+    left: 0;
+    width: min(17rem, 86vw);
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 1rem 0.9rem 1rem 1rem;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    box-shadow: var(--shadow-popover);
+    transform: translateX(-102%);
+    transition: transform var(--motion-base) var(--ease-out);
+  }
+
+  .history-rail.is-open {
+    transform: none;
+  }
+
+  .history-rail-inner {
+    width: 100%;
+    height: auto;
+    padding: 0;
+  }
+}
+
 /* ---------- chat ---------- */
 /* The convergent grammar of ChatGPT, Claude, Gemini, DeepSeek and MiniMax:
    a 48rem transcript, no speaker labels, the assistant's answer as plain
@@ -1382,6 +1646,7 @@ body:has(#playground:not([hidden])) .playground {
   border-bottom: 1px solid var(--hairline);
 }
 
+.convo-history,
 .convo-new,
 .convo-local {
   flex: none;
@@ -1400,6 +1665,12 @@ body:has(#playground:not([hidden])) .playground {
     background var(--motion-fast) var(--ease-out);
 }
 
+.convo-history[aria-expanded='true'] {
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.convo-history:hover,
 .convo-new:hover,
 .convo-local:hover,
 .convo-local[aria-expanded='true'] {

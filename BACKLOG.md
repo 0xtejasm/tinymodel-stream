@@ -4,15 +4,11 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **On-device history rail** — conversations grouped Today / 7 days / Older,
-   rename, delete, new chat; collapsible on desktop, a drawer under 900px.
-   Ships Mon 21 Dec. _Done when_ two chats survive reload and delete removes both
-   the record and its cache entry.
-2. **Run inspector** — a real stage list (parse, chunk, generate, merge) with
+1. **Run inspector** — a real stage list (parse, chunk, generate, merge) with
    durations, device and artifact, plus the tok/s chip on finished answers.
    Ships Mon 28 Dec. _Done when_ no displayed stage exists that the worker did not
    actually run.
-3. **Mobile and keyboard pass** — drawer gestures, a visible shortcut map,
+2. **Mobile and keyboard pass** — drawer gestures, a visible shortcut map,
    320/360 audit and a Firefox/WebKit route run. Ships Mon 11 Jan. _Done when_
    no overflow, no console errors, axe clean on every route.
 
@@ -29,6 +25,11 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **On-device history rail** (2026-12-14) — `/playground` lists saved chats
+  grouped Today / 7 days / Older, with rename, delete and New chat; a column on
+  wide screens, a drawer under 900px. Chats are stored only when local history
+  is on; delete removes the record and its message body; turning local history
+  off erases both.
 - **Conversation surface** (2026-12-13) — `/playground` is one 48rem column:
   bar with New chat, model pill and Local, transcript as the page, docked
   composer, model card in a non-modal sheet.

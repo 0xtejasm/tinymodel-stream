@@ -25,3 +25,15 @@ Sources:
 What this entry says: the machine is instrumented and green, but the funnel has
 not been measured yet. The next entry must replace "not yet read" with numbers or
 say exactly why they are unavailable.
+
+## 2026-12-14 — history rail shipped
+
+| Metric | Value | Note |
+| --- | --- | --- |
+| Engine downloads (cumulative) | not yet read | Still no Analytics export |
+| Live version | `a9ba8e96-4d13-48fe-89e3-638e9441ad27` | fast suite 111/111 local and production; axe 0; `verify:full` not run this week |
+| Ladder position | M0 (instrument) | unchanged |
+
+What this entry says: the surface gained local chat history, and the browser
+suite grew from 94 to 111 checks. The funnel numbers are still unread; that
+remains the first thing the next monthly run must fix or explain.

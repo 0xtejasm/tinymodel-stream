@@ -151,7 +151,7 @@ function Consent() {
             </p>
             <p class="consent-text" id="consent-text">
               This is a static site: nothing you type is uploaded. Settings stay on this device,
-              and ratings, notes and benchmark history are saved only if you allow them.
+              and chats, ratings, notes and benchmark history are saved only if you allow them.
             </p>
           </div>
           <div class="consent-actions">
@@ -223,8 +223,8 @@ function Consent() {
               <div>
                 <p class="consent-row-title">Local history</p>
                 <p class="consent-row-note">
-                  Notes, ratings, benchmark runs, evaluated replies and the scores they produce.
-                  Stored in this browser and shown only to you.
+                  Chats, notes, ratings, benchmark runs, evaluated replies and the scores they
+                  produce. Stored in this browser and shown only to you.
                 </p>
               </div>
               <Toggle

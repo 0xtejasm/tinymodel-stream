@@ -22,6 +22,7 @@ export interface ChatHandle {
   endAssistant: () => void;
   fail: (message: string) => void;
   clear: () => void;
+  load: (messages: Message[]) => void;
   rewindAssistant: () => string;
 }
 
@@ -213,6 +214,17 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
       if (jump) jump.hidden = true;
       root.setAttribute('aria-busy', 'false');
       root.setAttribute('aria-live', 'polite');
+    },
+    load: (list) => {
+      setMessages(list.map((message) => ({ role: message.role, text: message.text })));
+      setStreaming(false);
+      setActionsFor(null);
+      setCopiedFor(null);
+      setVotes({});
+      if (jump) jump.hidden = true;
+      root.setAttribute('aria-busy', 'false');
+      root.setAttribute('aria-live', 'polite');
+      queueMicrotask(() => scrollToEnd(true));
     },
     rewindAssistant: () => {
       const list = messages();

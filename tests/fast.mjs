@@ -198,6 +198,179 @@ for (const [route, expected] of routes) {
   await context.close();
 }
 
+/* ---------- conversation history ---------- */
+
+{
+  const { context, page, errors } = await open();
+  await page.addInitScript(() => {
+    const now = Date.now();
+    localStorage.setItem(
+      'tinymodel.consent',
+      JSON.stringify({
+        version: 1,
+        at: now,
+        activity: true,
+        models: false,
+        modelsAt: null,
+        pdf: false,
+        pdfAt: null,
+        choice: 'allow',
+      }),
+    );
+    localStorage.setItem(
+      'tinymodel.conversations',
+      JSON.stringify([
+        {
+          id: 'conv-a',
+          title: 'First saved chat',
+          model: 'HuggingFaceTB/SmolLM2-360M-Instruct',
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: 'conv-b',
+          title: 'Older saved chat',
+          model: 'HuggingFaceTB/SmolLM2-360M-Instruct',
+          createdAt: now - 9 * 86400000,
+          updatedAt: now - 9 * 86400000,
+        },
+      ]),
+    );
+    localStorage.setItem(
+      'tinymodel.conversation.conv-a',
+      JSON.stringify([
+        { role: 'user', text: 'hello there' },
+        { role: 'assistant', text: 'hi, this is the reply' },
+      ]),
+    );
+    localStorage.setItem(
+      'tinymodel.conversation.conv-b',
+      JSON.stringify([
+        { role: 'user', text: 'older prompt' },
+        { role: 'assistant', text: 'older reply' },
+      ]),
+    );
+  });
+
+  await visit(page, '/playground', errors);
+  eq('history: two saved chats are listed', await page.locator('.history-item').count(), 2);
+  eq('history: groups are Today then Older', await page.locator('.history-group-label').allTextContents(), [
+    'Today',
+    'Older',
+  ]);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(450);
+  eq('history: two chats survive reload', await page.locator('.history-item').count(), 2);
+
+  await page.locator('.history-item-title').first().click();
+  await page.waitForTimeout(200);
+  includes(
+    'history: opening a chat restores its messages',
+    (await page.locator('#chat').textContent()) ?? '',
+    'hello there',
+  );
+  eq('history: the open chat is marked', await page.locator('.history-item.is-active').count(), 1);
+
+  await page.locator('.history-item.is-active .history-icon[aria-label^="Rename"]').click();
+  const rename = page.locator('.history-rename');
+  ok('history: rename focuses an input', await rename.evaluate((el) => el === document.activeElement));
+  await rename.fill('Renamed on device');
+  await rename.press('Enter');
+  await page.waitForTimeout(200);
+  eq(
+    'history: rename updates the list',
+    await page.locator('.history-item.is-active .history-item-name').textContent(),
+    'Renamed on device',
+  );
+  eq(
+    'history: rename is stored',
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('tinymodel.conversations') ?? '[]').find(
+          (record) => record.id === 'conv-a',
+        )?.title,
+    ),
+    'Renamed on device',
+  );
+
+  await page.locator('#new-chat').click();
+  await page.waitForTimeout(200);
+  eq('history: new chat keeps the saved list', await page.locator('.history-item').count(), 2);
+  includes(
+    'history: new chat starts an empty transcript',
+    (await page.locator('#chat').textContent()) ?? '',
+    'Ask something small',
+  );
+
+  const row = page.locator('.history-item', { hasText: 'Renamed on device' });
+  await row.hover();
+  await row.locator('.history-icon[aria-label^="Delete"]').click();
+  await page.waitForTimeout(200);
+  eq('history: delete leaves one chat', await page.locator('.history-item').count(), 1);
+  const afterDelete = await page.evaluate(() => ({
+    ids: JSON.parse(localStorage.getItem('tinymodel.conversations') ?? '[]').map(
+      (record) => record.id,
+    ),
+    body: localStorage.getItem('tinymodel.conversation.conv-a'),
+  }));
+  eq('history: delete removes the record', afterDelete.ids, ['conv-b']);
+  eq('history: delete removes the cache entry', afterDelete.body, null);
+  eq('history: no console errors', errors, []);
+  await context.close();
+}
+
+{
+  const { context, page, errors } = await open();
+  await page.addInitScript(() => {
+    const now = Date.now();
+    localStorage.setItem(
+      'tinymodel.consent',
+      JSON.stringify({
+        version: 1,
+        at: now,
+        activity: true,
+        models: false,
+        modelsAt: null,
+        pdf: false,
+        pdfAt: null,
+        choice: 'allow',
+      }),
+    );
+    localStorage.setItem(
+      'tinymodel.conversations',
+      JSON.stringify([
+        {
+          id: 'conv-off',
+          title: 'Should be erased',
+          model: 'HuggingFaceTB/SmolLM2-360M-Instruct',
+          createdAt: now,
+          updatedAt: now,
+        },
+      ]),
+    );
+    localStorage.setItem(
+      'tinymodel.conversation.conv-off',
+      JSON.stringify([{ role: 'user', text: 'erase me' }]),
+    );
+  });
+
+  await visit(page, '/privacy', errors);
+  await page.getByRole('button', { name: 'Manage local data' }).click();
+  await page.waitForTimeout(200);
+  const historySwitch = page.getByRole('switch', { name: 'Keep local history' });
+  eq('history: local history starts on', await historySwitch.getAttribute('aria-checked'), 'true');
+  await historySwitch.click();
+  await page.waitForTimeout(300);
+  const erased = await page.evaluate(() => ({
+    index: localStorage.getItem('tinymodel.conversations'),
+    body: localStorage.getItem('tinymodel.conversation.conv-off'),
+  }));
+  eq('history: turning it off removes the record', erased.index, null);
+  eq('history: turning it off removes the body', erased.body, null);
+  await context.close();
+}
+
 /* ---------- PDF page ops and real redaction ---------- */
 
 {

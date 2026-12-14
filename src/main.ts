@@ -5,7 +5,15 @@ import { renderAboutPage } from './about';
 import { renderChangelogPage } from './changelog';
 import { renderModelDetailPage } from './model-detail';
 import { mountChat } from './chat';
+import { mountHistoryRail } from './history-rail';
 import { mountCacheRow } from './cache-row';
+import {
+  deleteConversation,
+  readMessages,
+  renameConversation,
+  saveConversation,
+  type StoredMessage,
+} from './conversations';
 import { mountActivity, mountCatalog, mountHeroBoard } from './landing';
 import { mountInstall, mountPalette } from './palette';
 import { mountChatTop, mountModelTools } from './chat-controls';
@@ -35,6 +43,11 @@ const modelSheetEl = document.querySelector<HTMLElement>('#model-sheet');
 const openLocalBtn = document.querySelector<HTMLButtonElement>('#open-local');
 const closeLocalBtn = document.querySelector<HTMLButtonElement>('#close-model-sheet');
 const newChatBtn = document.querySelector<HTMLButtonElement>('#new-chat');
+const historyToggle = document.querySelector<HTMLButtonElement>('#history-toggle');
+const historyRailEl = document.querySelector<HTMLElement>('#history-rail');
+const historyScrim = document.querySelector<HTMLElement>('#history-scrim');
+const playgroundStage = document.querySelector<HTMLElement>('#playground-stage');
+const mobileRail = window.matchMedia('(max-width: 900px)');
 
 // The Local sheet is the model card, moved off the conversation so the page can
 // be the conversation. It is a panel, not a modal: the composer stays usable.
@@ -304,6 +317,9 @@ let loadedDevice: Device | null = null;
 let messages: ChatMessage[] = [];
 let assistantText = '';
 let currentModel = localStorage.getItem('tinymodel.model') ?? DEFAULT_MODEL;
+// Which stored conversation this transcript belongs to, if any. A new chat
+// starts null; the id is created when the first answer is finished.
+let currentConversationId: string | null = null;
 
 // Tiny models have small context windows; send only the last few turns.
 const MAX_CONTEXT_MESSAGES = 10;
@@ -866,14 +882,96 @@ function clearChat(): void {
   clearStopWatchdog();
   messages = [];
   assistantText = '';
+  currentConversationId = null;
   chatStreaming = false;
   stopRequested = false;
   setSendMode();
   chat.clear();
   chatTop.setClearEnabled(false);
+  historyRail.setActive(null);
   benchResult.hidden = true;
   lastBenchSummary = '';
   statsEl.textContent = 'First answer is slower: the browser compiles the model on load.';
+}
+
+/** Only user/assistant turns are worth keeping; UI notices are not history. */
+function storableMessages(): StoredMessage[] {
+  const out: StoredMessage[] = [];
+  for (const message of messages) {
+    if (message.role !== 'user' && message.role !== 'assistant') continue;
+    if (message.content.trim().length === 0) continue;
+    out.push({ role: message.role, text: message.content });
+  }
+  return out;
+}
+
+/** Save the transcript once an answer is complete, if local history is on. */
+function persistConversation(): void {
+  if (!canStoreActivity()) return;
+  const record = saveConversation(currentConversationId, storableMessages(), loadedModel ?? currentModel);
+  if (!record) return;
+  currentConversationId = record.id;
+  historyRail.setActive(record.id);
+  historyRail.refresh();
+}
+
+/** Open a stored conversation without changing which model is loaded. */
+function openConversation(id: string): void {
+  if (busy) return;
+  const stored = readMessages(id);
+  if (stored.length === 0) return;
+  messages = stored.map((message) => ({ role: message.role, content: message.text }));
+  assistantText = '';
+  currentConversationId = id;
+  chat.load(stored.map((message) => ({ role: message.role, text: message.text })));
+  chatTop.setClearEnabled(messages.length > 0);
+  historyRail.setActive(id);
+  if (mobileRail.matches) setRailOpen(false);
+  statsEl.textContent = 'Loaded from this device · type below to continue.';
+  if (ready) promptEl.focus();
+}
+
+function removeConversation(id: string): void {
+  deleteConversation(id);
+  if (currentConversationId === id) clearChat();
+  historyRail.refresh();
+}
+
+function handleConversationRename(id: string, title: string): void {
+  renameConversation(id, title);
+  historyRail.refresh();
+}
+
+/* ---------- history rail ---------- */
+
+function railIsOpen(): boolean {
+  if (!playgroundStage) return false;
+  return mobileRail.matches
+    ? Boolean(historyRailEl?.classList.contains('is-open'))
+    : !playgroundStage.classList.contains('is-collapsed');
+}
+
+function setRailOpen(open: boolean): void {
+  if (!playgroundStage || !historyRailEl) return;
+  if (mobileRail.matches) {
+    historyRailEl.classList.toggle('is-open', open);
+    if (historyScrim) historyScrim.hidden = !open;
+  } else {
+    playgroundStage.classList.toggle('is-collapsed', !open);
+    try {
+      localStorage.setItem('tinymodel.history-collapsed', open ? '0' : '1');
+    } catch {
+      // Ignore storage failures; the current view still updates.
+    }
+  }
+  historyToggle?.setAttribute('aria-expanded', String(open));
+}
+
+// Desktop remembers whether the rail was left open. A narrow screen always
+// starts closed: the rail is a drawer there, not a column.
+if (!mobileRail.matches && localStorage.getItem('tinymodel.history-collapsed') === '1') {
+  playgroundStage?.classList.add('is-collapsed');
+  historyToggle?.setAttribute('aria-expanded', 'false');
 }
 
 /** Re-run the last turn in place, without duplicating the user's message. */
@@ -924,8 +1022,11 @@ function restartWorker(reason?: 'stop'): void {
 
 function startWorker(): void {
   benchmark = null;
-  clearChat();
+  // Loading a model must not erase a restored conversation: the transcript is
+  // the user's, and the history rail is how they got here.
   chatTop.setBenchmarkEnabled(false);
+  benchResult.hidden = true;
+  lastBenchSummary = '';
   restartWorker();
 }
 
@@ -999,6 +1100,7 @@ function handleWorkerMessage(message: any): void {
       chat.endAssistant();
       if (assistantText) messages.push({ role: 'assistant', content: assistantText });
       chatTop.setClearEnabled(messages.length > 0);
+      persistConversation();
       recordBenchmark(loadedModel ?? currentModel, message.tokensPerSec, message.tokens, loadedDevice ?? preferredDevice);
       updateBench();
       cacheRow.refresh();
@@ -1068,6 +1170,7 @@ function hardStop(): void {
   if (assistantText) messages.push({ role: 'assistant', content: assistantText });
   assistantText = '';
   chatTop.setClearEnabled(messages.length > 0);
+  persistConversation();
   statsEl.textContent = 'Stopped · partial answer kept';
   restartWorker('stop');
 }
@@ -1196,12 +1299,49 @@ const chat = mountChat(document.querySelector<HTMLElement>('#chat')!, {
   onRegenerate: () => regenerateLast(),
 });
 
+const historyRail = mountHistoryRail(document.querySelector<HTMLElement>('#history-rail-root')!, {
+  onOpen: (id) => openConversation(id),
+  onNew: () => {
+    if (!busy) clearChat();
+    promptEl.focus();
+  },
+  onRename: (id, title) => handleConversationRename(id, title),
+  onDelete: (id) => removeConversation(id),
+  onClose: () => setRailOpen(false),
+});
+
 /* ---------- events ---------- */
 
 newChatBtn?.addEventListener('click', () => {
   if (!busy) clearChat();
   promptEl.focus();
 });
+
+historyToggle?.addEventListener('click', () => setRailOpen(!railIsOpen()));
+historyScrim?.addEventListener('click', () => setRailOpen(false));
+
+// Switching between the desktop column and the mobile drawer must not leave
+// the scrim or a half-open rail behind.
+mobileRail.addEventListener('change', () => {
+  historyRailEl?.classList.remove('is-open');
+  if (historyScrim) historyScrim.hidden = true;
+  if (mobileRail.matches) {
+    playgroundStage?.classList.remove('is-collapsed');
+    historyToggle?.setAttribute('aria-expanded', 'false');
+  } else {
+    const collapsed = localStorage.getItem('tinymodel.history-collapsed') === '1';
+    playgroundStage?.classList.toggle('is-collapsed', collapsed);
+    historyToggle?.setAttribute('aria-expanded', String(!collapsed));
+  }
+});
+
+// Turning local history off in the privacy panel removes the stored chats;
+// the rail must stop showing them immediately.
+window.addEventListener('tinymodel:activity-erased', () => {
+  currentConversationId = null;
+  historyRail.refresh();
+});
+window.addEventListener('tinymodel:consent-changed', () => historyRail.refresh());
 
 openLocalBtn?.addEventListener('click', () => {
   setSheet(!modelSheetEl?.classList.contains('is-open'));
@@ -1223,6 +1363,12 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && modelSheetEl?.classList.contains('is-open')) {
     setSheet(false);
     openLocalBtn?.focus();
+    return;
+  }
+
+  if (event.key === 'Escape' && historyRailEl?.classList.contains('is-open')) {
+    setRailOpen(false);
+    historyToggle?.focus();
     return;
   }
 

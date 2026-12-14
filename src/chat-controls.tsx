@@ -118,7 +118,7 @@ export function mountModelTools(
       </div>
       <Show when={!canStoreActivity()}>
         <p class="history-off">
-          Local history is off - notes and ratings are not saved.{' '}
+          Local history is off - chats, notes and ratings are not saved.{' '}
           <button class="link-btn" type="button" onClick={openPrivacy}>
             Turn on
           </button>

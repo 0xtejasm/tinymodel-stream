@@ -75,8 +75,22 @@
       <section class="playground" id="playground" hidden>
         <h1 class="visually-hidden">Playground</h1>
 
+        <div class="playground-stage" id="playground-stage">
+          <aside class="history-rail" id="history-rail" aria-label="Conversation history">
+            <div id="history-rail-root"></div>
+          </aside>
+
         <div class="chat-wrap reveal" id="conversation">
           <div class="convo-bar">
+            <button
+              id="history-toggle"
+              class="convo-history"
+              type="button"
+              aria-controls="history-rail"
+              aria-expanded="true"
+            >
+              History
+            </button>
             <button id="new-chat" class="convo-new" type="button">New chat</button>
             <div class="chat-top-actions" id="chat-top-root"></div>
             <button id="open-local" class="convo-local" type="button" aria-controls="model-sheet" aria-expanded="false">
@@ -146,6 +160,9 @@
             </div>
           </div>
         </div>
+        </div>
+
+        <div class="history-scrim" id="history-scrim" hidden></div>
 
         <aside class="model-sheet" id="model-sheet" aria-labelledby="model-sheet-title">
           <div class="model-sheet-head">

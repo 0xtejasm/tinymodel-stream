@@ -1,12 +1,14 @@
 import { createSignal } from 'solid-js';
+import { CONVERSATIONS_KEY, CONVERSATION_PREFIX, purgeConversations } from './conversations';
 
 /**
  * Consent is stored on the device it applies to. The record itself is
  * strictly necessary — without it the site cannot remember your choice — so
  * it is the one thing written before consent.
  *
- * `activity` covers the things you type or rate: notes, ratings, benchmark
- * runs, evaluated replies and scores. `models` covers downloaded weights.
+ * `activity` covers the things you type or rate: chats, notes, ratings,
+ * benchmark runs, evaluated replies and scores. `models` covers downloaded
+ * weights.
  */
 export const CONSENT_KEY = 'tinymodel.consent';
 export const CONSENT_VERSION = 1;
@@ -27,12 +29,26 @@ export interface ConsentRecord {
 
 /** Keys that only exist because you chose to keep local history. */
 const ACTIVITY_KEYS = [
+  CONVERSATIONS_KEY,
   'tinymodel.scores',
   'tinymodel.benchmarks',
   'tinymodel.evals',
   'tinymodel.notes',
   'tinymodel.ratings',
 ];
+
+/** Conversations also write one key per message body under this prefix. */
+function hasConversationBodies(): boolean {
+  try {
+    return Object.keys(localStorage).some((key) => key.startsWith(CONVERSATION_PREFIX));
+  } catch {
+    return false;
+  }
+}
+
+function hasActivityData(): boolean {
+  return ACTIVITY_KEYS.some((key) => localStorage.getItem(key) !== null) || hasConversationBodies();
+}
 
 const EMPTY: ConsentRecord = {
   version: CONSENT_VERSION,
@@ -97,18 +113,19 @@ function write(next: ConsentRecord): void {
   } catch {
     // Private mode: the choice still applies for this tab.
   }
+  window.dispatchEvent(new CustomEvent('tinymodel:consent-changed', { detail: next }));
 }
 
 export function chooseAllow(): void {
   const wasOff = !record().activity;
-  const hadData = ACTIVITY_KEYS.some((key) => localStorage.getItem(key) !== null);
+  const hadData = hasActivityData();
   write({ ...record(), version: CONSENT_VERSION, at: Date.now(), activity: true, choice: 'allow' });
   // Legacy data may have been written before the notice existed; show it.
   if (wasOff && hadData) location.reload();
 }
 
 export function chooseEssential(): void {
-  const hadData = ACTIVITY_KEYS.some((key) => localStorage.getItem(key) !== null);
+  const hadData = hasActivityData();
   eraseActivity();
   write({ ...record(), version: CONSENT_VERSION, at: Date.now(), activity: false, choice: 'essential' });
   if (hadData) location.reload();
@@ -165,6 +182,7 @@ export function eraseActivity(): void {
       // Ignore storage failures.
     }
   }
+  purgeConversations();
   window.dispatchEvent(new CustomEvent('tinymodel:activity-erased'));
 }
 

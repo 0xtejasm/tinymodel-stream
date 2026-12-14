@@ -3,22 +3,22 @@
 Where the project actually is. Read this first; reconcile it with `git log` and
 the live site before believing it.
 
-_Last updated: 2026-12-13._
+_Last updated: 2026-12-14._
 
 ## Live
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `b7c3c8f5-abc6-422f-be47-d2f625158ba1`
-  (fast suite: 94/94 against https://tinymodel.stream)
-- Previous check: `a48f49cb-ae57-4dad-b721-79a2d0d7238c` (82/82), then
-  `c57d5633-5da3-4828-b556-261fba5a3282` (79/79).
+- Last verified live version: `a9ba8e96-4d13-48fe-89e3-638e9441ad27`
+  (fast suite: 111/111 against https://tinymodel.stream)
+- Previous check: `b7c3c8f5-abc6-422f-be47-d2f625158ba1` (94/94), then
+  `a48f49cb-ae57-4dad-b721-79a2d0d7238c` (82/82).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (94 checks) + axe on 9 routes ×
+- `npm run verify` — build + fast browser suite (111 checks) + axe on 9 routes ×
   2 themes. Passed locally and freed its port cleanly.
 - `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-13.
 - PDF: text parse, thumbnails, rotate/reorder/delete/extract, redaction export
@@ -34,14 +34,20 @@ _Last updated: 2026-12-13._
 - **Conversation surface** — `/playground` is one 48rem column; the model card
   lives in a Local sheet; the consent bar's measured height shrinks the
   conversation so it never covers the composer. `verify:full` passed with it
-  (model load, Stop, reload, follow-up, OCRia) and live fast is 75/75.
+  (model load, Stop, reload, follow-up, OCRia); the live fast suite covers it.
 - **Transfer sizes are stated honestly** — Cloudflare negotiates zstd/Brotli:
   the 23.16 MB parser arrives as 7.70 MB and occupies 23.16 MB in Cache Storage;
   the 26.86 MB ORT runtime arrives as 5.75 MB. The PDF gate now shows
   "~15 MB" to download and "30 MB on disk" instead of calling 30 MB a download.
+- **On-device history rail** — `/playground` lists saved chats grouped Today /
+  7 days / Older, with rename, delete and New chat. It is a column on wide
+  screens and a drawer under 900px. A chat is written only when an answer
+  finishes, only if local history is on; delete removes the index record and its
+  message body, and turning local history off erases both. The browser suite
+  proves two chats survive reload, rename persists, and delete leaves no body.
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
-  visible and disabled. 94/94 live checks; axe 0.
+  visible and disabled. 111/111 live checks; axe 0.
 - **Trending, kept out of the product** — `npm run trending` writes
   `TRENDING.md` from Hugging Face's public API: ungated repos, known licenses,
   real artifacts. It is a curation worksheet; nothing in it is measured or
@@ -85,8 +91,8 @@ Logs: `.wake/`. The repo remains the memory if a run is missed.
 
 ## Next three
 
-1. On-device history rail (Mon 21 Dec).
-2. Run inspector with real stages and the tok/s chip (Mon 28 Dec).
+1. Run inspector with real stages and the tok/s chip (Mon 28 Dec).
+2. Mobile and keyboard pass (Mon 11 Jan).
 3. Push the workflows and set the two Cloudflare secrets.
 
 ## Commands

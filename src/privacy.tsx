@@ -11,8 +11,8 @@ const ROWS: { what: string; where: string; why: string; keep: string }[] = [
   },
   {
     what: 'Local history (optional)',
-    where: 'localStorage: notes, ratings, benchmark runs, evaluated replies, scores',
-    why: 'Only to show your own measurements back to you. Off until you allow it.',
+    where: 'localStorage: chats, notes, ratings, benchmark runs, evaluated replies, scores',
+    why: 'Only to show your own chats and measurements back to you. Off until you allow it.',
     keep: 'Until you delete it',
   },
   {
@@ -75,8 +75,8 @@ function Privacy() {
           scripts. Fonts, icons and images are served from this domain.
         </li>
         <li>
-          <strong>Optional storage is off until you choose.</strong> Ratings, notes and benchmark
-          history are saved only after you allow local history. Model weights are stored only when
+          <strong>Optional storage is off until you choose.</strong> Chats, ratings, notes and
+          benchmark history are saved only after you allow local history. Model weights are stored only when
           you tick storage on a download and press the button. The PDF engine is a separate
           download with its own record of consent.
         </li>
