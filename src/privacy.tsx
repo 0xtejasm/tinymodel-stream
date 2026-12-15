@@ -1,45 +1,7 @@
 import { For } from 'solid-js';
 import { render } from 'solid-js/web';
 import { openPrivacy } from './consent-store';
-
-const ROWS: { what: string; where: string; why: string; keep: string }[] = [
-  {
-    what: 'Settings',
-    where: 'localStorage: theme, last model, dismissed notices, consent record',
-    why: 'So the site looks and behaves the way you left it, and can remember this choice',
-    keep: 'Until you delete it',
-  },
-  {
-    what: 'Local history (optional)',
-    where: 'localStorage: chats, notes, ratings, benchmark runs, evaluated replies, scores',
-    why: 'Only to show your own chats and measurements back to you. Off until you allow it.',
-    keep: 'Until you delete it',
-  },
-  {
-    what: 'Downloaded models (optional)',
-    where: 'Browser Cache Storage, from huggingface.co',
-    why: 'So a language model you chose to download opens without downloading again',
-    keep: 'Until you clear it; several models can reach about 1.5 GB',
-  },
-  {
-    what: 'PDF engine (optional)',
-    where: 'Browser Cache Storage: a 23 MB parser from this domain (about 8 MB over the network, zstd/Brotli-compressed), a 7 MB OCR model from huggingface.co',
-    why: 'To read a PDF locally, including scanned pages. Only after you press download on the PDF page.',
-    keep: 'Until you turn it off; the OCR model licence is shown before download',
-  },
-  {
-    what: 'PDFs you open (optional tool)',
-    where: 'Memory only. Never uploaded, never written to storage.',
-    why: 'To read and re-arrange pages locally',
-    keep: 'Until you close or reload the tab',
-  },
-  {
-    what: 'Request metadata',
-    where: 'Cloudflare, our static host: IP address and standard request headers',
-    why: 'To serve the page, keep it online and stop abuse',
-    keep: 'Per Cloudflare\u2019s own retention policy',
-  },
-];
+import { PRIVACY_LEDE, PRIVACY_ROWS } from './privacy-data';
 
 function Privacy() {
   return (
@@ -48,11 +10,7 @@ function Privacy() {
         ← tinymodel.stream
       </a>
       <h1>Privacy, in plain words</h1>
-      <p class="privacy-lede">
-        tinymodel.stream has no accounts, no analytics and no server that stores what you type.
-        Models and PDFs are processed in your browser. The only data this site can keep is on your
-        own device, and you decide how much of it exists.
-      </p>
+      <p class="privacy-lede">{PRIVACY_LEDE}</p>
 
       <div class="privacy-actions">
         <button class="btn primary" type="button" onClick={openPrivacy}>
@@ -101,7 +59,7 @@ function Privacy() {
             </tr>
           </thead>
           <tbody>
-            <For each={ROWS}>
+            <For each={PRIVACY_ROWS}>
               {(row) => (
                 <tr>
                   <th scope="row">{row.what}</th>
@@ -224,5 +182,7 @@ function Privacy() {
 }
 
 export function renderPrivacyPage(root: HTMLElement): void {
+  // A prerendered response may already occupy the root.
+  root.replaceChildren();
   render(() => <Privacy />, root);
 }

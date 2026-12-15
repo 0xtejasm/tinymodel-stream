@@ -113,5 +113,7 @@ function About() {
 }
 
 export function renderAboutPage(root: HTMLElement): void {
+  // A prerendered response may already occupy the root.
+  root.replaceChildren();
   render(() => <About />, root);
 }

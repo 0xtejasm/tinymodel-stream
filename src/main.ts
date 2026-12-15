@@ -25,6 +25,7 @@ import { mountConsent } from './consent';
 import { renderPrivacyPage } from './privacy';
 import { renderTasksPage } from './task-pages';
 import { TASK_INDEX_DESCRIPTION, TASK_INDEX_TITLE, taskBySlug } from './tasks';
+import { PAGE_META } from './page-meta';
 import { canStoreActivity, localCacheNames } from './consent-store';
 
 interface ChatMessage {
@@ -151,26 +152,14 @@ function applyRoute(): void {
   notFoundEl.hidden = !isNotFound;
 
   if (isPlayground) {
-    setPageMeta(
-      'Playground · tinymodel.stream',
-      'Chat with tiny language models that run entirely in your browser - no server, no API key.',
-    );
+    setPageMeta(PAGE_META.playground.title, PAGE_META.playground.description);
   } else if (isAbout) {
     renderAboutPage(document.querySelector<HTMLElement>('#about-page')!);
-    setPageMeta(
-      'How it works · tinymodel.stream',
-      'Tokens, quantization, the R2-hosted runtime, privacy and limits - how tinymodel.stream works.',
-    );
+    setPageMeta(PAGE_META.about.title, PAGE_META.about.description);
   } else if (isCookbook) {
-    setPageMeta(
-      'Prompt cookbook · tinymodel.stream',
-      'What tiny models are good for: six tasks with a recommended model and a starter prompt.',
-    );
+    setPageMeta(PAGE_META.cookbook.title, PAGE_META.cookbook.description);
   } else if (isPdf) {
-    setPageMeta(
-      'PDF · tinymodel.stream',
-      'Read, redact and rearrange PDFs in your browser. OCRia-nano OCR runs locally; files are never uploaded.',
-    );
+    setPageMeta(PAGE_META.pdf.title, PAGE_META.pdf.description);
     void import('./pdf').then((module) => module.renderPdfStudio(pdfEl));
   } else if (isTasks) {
     if (task) {
@@ -181,12 +170,9 @@ function applyRoute(): void {
     renderTasksPage(tasksEl, task ? task.slug : null);
   } else if (isPrivacy) {
     renderPrivacyPage(privacyEl);
-    setPageMeta(
-      'Privacy · tinymodel.stream',
-      'No cookies, no tracking, no server copy. What tinymodel.stream stores on your device, why, and how to erase it.',
-    );
+    setPageMeta(PAGE_META.privacy.title, PAGE_META.privacy.description);
   } else if (isChangelog) {
-    setPageMeta('Changelog · tinymodel.stream', 'What shipped on tinymodel.stream, from the repository history.');
+    setPageMeta(PAGE_META.changelog.title, PAGE_META.changelog.description);
     renderChangelogPage(document.querySelector<HTMLElement>('#changelog-page')!);
   } else if (isNotFound) {
     setPageMeta('Page not found · tinymodel.stream', 'That page does not exist.');

@@ -109,3 +109,21 @@ that limit is written down rather than glossed over.
 What this entry says: the content that already existed is now findable without
 JavaScript. The download count did not move, and this pulse does not pretend it
 did; it removes a technical reason the next visitor could not arrive.
+
+## 2026-12-15 — every static route prerendered, real 404
+
+| Metric | Value | Note |
+| --- | --- | --- |
+| Engine downloads (cumulative) | 15 | unchanged; no new edge export this pulse |
+| Fast suite | 311/311 | +29 checks: raw canonical/body for 6 static routes, 404 status/title/noindex/canonical |
+| Full suite | 311 fast + 15 full | real model load, Stop, reload, follow-up, run inspector, OCRia |
+| Firefox suite | 16/16 | six routes, shortcut map, 360px overflow |
+| Axe | 0 | 16 routes × 2 themes + shortcut map × 2 themes |
+| Prerendered routes | 21 | `/`, 6 static routes, `/tasks`, 5 task pages, 8 model pages |
+| Real 404 | yes | `not_found_handling: "404-page"`; unknown path returns 404, noindex, no canonical |
+| Live version | `26c1860b-2499-499e-be45-e5aec98f8352` | deployed 2026-12-15 |
+| Ladder position | M0 (instrument) | 15 / 1,000 downloads to the next gate |
+
+What this entry says: no route now ships the home canonical, and a missing page
+is an honest 404 instead of a 200. The download number is still 15; this pulse
+removes another reason a crawler could not index what is already built.

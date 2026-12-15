@@ -7,9 +7,6 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 2. **Metrics snapshot** from Search Console + Cloudflare aggregates.
-3. **Prerender the remaining static routes** (`/playground`, `/about`,
-   `/cookbook`, `/changelog`, `/pdf`, `/privacy`) so no route ships the home
-   canonical, and add a real 404 response path.
 
 ## later
 
@@ -20,6 +17,15 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Every static route prerendered, and a real 404** (2026-12-15) —
+  `scripts/prerender.mjs` now also writes `/playground`, `/about`, `/cookbook`,
+  `/changelog`, `/pdf`, `/privacy` and `404.html`. Each carries its own title,
+  description, canonical and readable body; the page metadata moved into
+  `src/page-meta.ts` so the app and the build cannot disagree. `wrangler.jsonc`
+  switched to `not_found_handling: "404-page"`, so an unknown path returns HTTP
+  404 with a noindex page instead of the 200 SPA shell. `vite preview` mirrors
+  both behaviours for the local suite. Live fast suite 311/311, including raw
+  canonical/body checks for all six routes and 404 status checks; axe 0.
 - **Prerendered model and task routes** (2026-12-15) — `scripts/prerender.mjs`
   writes a real HTML response for `/tasks`, all five task pages and all eight
   model pages. A crawler that does not run JavaScript now sees the route's

@@ -1296,5 +1296,7 @@ function PdfStudio() {
 }
 
 export function renderPdfStudio(root: HTMLElement): void {
+  // A prerendered response may already occupy the root.
+  root.replaceChildren();
   render(() => <PdfStudio />, root);
 }

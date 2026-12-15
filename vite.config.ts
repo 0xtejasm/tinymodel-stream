@@ -1,19 +1,21 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import solid from 'vite-plugin-solid';
 
 /**
  * Vite preview does not resolve `/tasks/redact-pdf` to
- * `dist/tasks/redact-pdf.html` (its sirv config has no extensions). Cloudflare
- * Assets does, so the preview must too or the verification is testing a shell
- * the production edge never serves.
+ * `dist/tasks/redact-pdf.html` (its sirv config has no extensions), and its SPA
+ * fallback answers 200 for every unknown path. Cloudflare Assets resolves the
+ * clean route and serves `404.html` with a 404 status, so the preview must too
+ * or the verification is testing a shell the production edge never serves.
  */
 function cleanRoutePreview(): Plugin {
+  let notFoundHtml: string | null = null;
   return {
     name: 'clean-route-preview',
     configurePreviewServer(server) {
-      server.middlewares.use((request, _response, next) => {
+      server.middlewares.use((request, response, next) => {
         const original = request.url ?? '/';
         const [pathname, query] = original.split('?');
         if (
@@ -31,10 +33,33 @@ function cleanRoutePreview(): Plugin {
         } catch {
           // Keep the raw path; the static handler will decide.
         }
-        if (existsSync(resolve('dist', `.${decoded}.html`))) {
-          request.url = `${pathname}.html${query ? `?${query}` : ''}`;
+
+        const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+        const normalizedDecoded = decoded.length > 1 ? decoded.replace(/\/+$/, '') : decoded;
+        if (normalized !== pathname) {
+          if (existsSync(resolve('dist', `.${normalizedDecoded}.html`))) {
+            response.writeHead(308, { Location: `${normalized}${query ? `?${query}` : ''}` });
+            response.end();
+            return;
+          }
         }
-        next();
+
+        if (existsSync(resolve('dist', `.${normalizedDecoded}.html`))) {
+          request.url = `${normalized}.html${query ? `?${query}` : ''}`;
+          next();
+          return;
+        }
+
+        const lastSegment = pathname.split('/').pop() ?? '';
+        if (lastSegment.includes('.')) {
+          next();
+          return;
+        }
+
+        notFoundHtml ??= readFileSync(resolve('dist/404.html'), 'utf8');
+        response.statusCode = 404;
+        response.setHeader('Content-Type', 'text/html; charset=utf-8');
+        response.end(notFoundHtml);
       });
     },
   };

@@ -86,3 +86,39 @@ Try next:
   route should stop shipping the home canonical.
 - Connect Search Console and submit the 21-URL sitemap before trusting
   impressions or query data.
+
+## 2026-12-15 — pulse
+
+Shipped:
+- Prerendered the six remaining static routes (`/playground`, `/about`,
+  `/cookbook`, `/changelog`, `/pdf`, `/privacy`) and added `404.html`.
+- `wrangler.jsonc` now uses `not_found_handling: "404-page"`, so an unknown path
+  returns HTTP 404 with a noindex page instead of a 200 shell.
+- Shared page metadata in `src/page-meta.ts` and shared privacy/cookbook data
+  modules, so the raw response and the app cannot drift.
+- `vite preview` mirrors both clean-route resolution and the 404 response; live
+  fast suite 311/311, full 311+15, Firefox 16/16, axe 0.
+
+Worked:
+- Making the prerenderer read the same modules the app imports removed the last
+  hand-copied strings (titles, descriptions, the privacy table, recipes).
+- The local preview caught the exact production failure modes before deploy:
+  a 404 status and its expected console error, distinct from a genuine broken
+  resource.
+- Reusing the existing shared shell for every route meant no new runtime and no
+  Worker: the site stays static.
+
+Slowed us:
+- A real 404 makes the browser log the failed document request; the route loop
+  had asserted zero console errors for every path. It now allows exactly that
+  one document-level 404 and still fails on any other console error.
+- Solid `render` appends; each page entry point now clears its root before
+  mounting. Without that, prerendered markup doubled the content.
+- `vite preview`'s SPA fallback answered 200 for unknown paths; the preview
+  middleware now serves `dist/404.html` with a 404 so the test is not lying.
+
+Try next:
+- Build the four agentic task cards with local pipelines and downloadable
+  artifacts.
+- Connect Search Console and submit the 21-URL sitemap before trusting
+  impressions or query data.

@@ -197,5 +197,7 @@ function Cookbook() {
 }
 
 export function renderCookbook(root: HTMLElement): void {
+  // A prerendered response may already occupy the root.
+  root.replaceChildren();
   render(() => <Cookbook />, root);
 }

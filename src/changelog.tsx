@@ -50,5 +50,7 @@ function Changelog() {
 }
 
 export function renderChangelogPage(root: HTMLElement): void {
+  // A prerendered response may already occupy the root.
+  root.replaceChildren();
   render(() => <Changelog />, root);
 }

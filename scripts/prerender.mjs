@@ -28,6 +28,9 @@ async function loadTs(relativePath) {
 
 const modelsModule = await loadTs('src/models.ts');
 const tasksModule = await loadTs('src/tasks.ts');
+const pageMetaModule = await loadTs('src/page-meta.ts');
+const recipesModule = await loadTs('src/recipes.ts');
+const privacyModule = await loadTs('src/privacy-data.ts');
 const { MODELS, modelPageDescription, modelPageTitle } = modelsModule;
 const {
   TASKS,
@@ -37,6 +40,9 @@ const {
   TASK_INDEX_TITLE,
   taskBySlug,
 } = tasksModule;
+const { PAGE_META } = pageMetaModule;
+const { RECIPES } = recipesModule;
+const { PRIVACY_LEDE, PRIVACY_ROWS } = privacyModule;
 
 const esc = (value) =>
   String(value)
@@ -65,7 +71,7 @@ function replaceOnce(html, pattern, replacement, label) {
   return html.replace(pattern, replacement);
 }
 
-function injectMeta(html, { title, description, canonical, jsonLd }) {
+function injectMeta(html, { title, description, canonical, jsonLd, noindex = false }) {
   let out = html;
   out = replaceOnce(out, /<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`, 'title');
   out = replaceOnce(
@@ -73,12 +79,6 @@ function injectMeta(html, { title, description, canonical, jsonLd }) {
     /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
     `<meta name="description" content="${esc(description)}" />`,
     'description',
-  );
-  out = replaceOnce(
-    out,
-    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/,
-    `<link rel="canonical" href="${esc(canonical)}" />`,
-    'canonical',
   );
   out = replaceOnce(
     out,
@@ -92,12 +92,41 @@ function injectMeta(html, { title, description, canonical, jsonLd }) {
     `<meta property="og:description" content="${esc(description)}" />`,
     'og:description',
   );
-  out = replaceOnce(
-    out,
-    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/,
-    `<meta property="og:url" content="${esc(canonical)}" />`,
-    'og:url',
-  );
+  if (canonical) {
+    out = replaceOnce(
+      out,
+      /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/,
+      `<link rel="canonical" href="${esc(canonical)}" />`,
+      'canonical',
+    );
+    out = replaceOnce(
+      out,
+      /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/,
+      `<meta property="og:url" content="${esc(canonical)}" />`,
+      'og:url',
+    );
+  } else {
+    out = replaceOnce(
+      out,
+      /\s*<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/,
+      '',
+      'canonical removal',
+    );
+    out = replaceOnce(
+      out,
+      /\s*<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/,
+      '',
+      'og:url removal',
+    );
+  }
+  if (noindex) {
+    out = replaceOnce(
+      out,
+      /<\/head>/,
+      `  <meta name="robots" content="noindex, follow" />\n  </head>`,
+      'noindex head close',
+    );
+  }
   if (jsonLd) {
     out = replaceOnce(
       out,
@@ -140,6 +169,34 @@ function setModelSection(html, inner) {
     html.slice(0, start) +
     `<section class="model-detail" id="model-detail">${inner}</section>` +
     html.slice(end + '</section>'.length)
+  );
+}
+
+function unhideSection(html, id) {
+  const pattern = new RegExp(`<section[^>]*id="${id}"[^>]*>`);
+  const match = pattern.exec(html);
+  if (!match) throw new Error(`prerender: #${id} marker missing`);
+  const open = match[0].replace(/\s+hidden(?=[\s>])/, '');
+  return html.slice(0, match.index) + open + html.slice(match.index + match[0].length);
+}
+
+function replaceEmptySection(html, id, inner) {
+  const pattern = new RegExp(`<section[^>]*id="${id}"[^>]*>`);
+  const match = pattern.exec(html);
+  if (!match) throw new Error(`prerender: #${id} marker missing`);
+  const open = match[0].replace(/\s+hidden(?=[\s>])/, '');
+  const innerStart = match.index + match[0].length;
+  const closeStart = html.indexOf('</section>', innerStart);
+  if (closeStart === -1) throw new Error(`prerender: #${id} close missing`);
+  if (html.slice(innerStart, closeStart).trim() !== '') {
+    throw new Error(`prerender: #${id} is not empty`);
+  }
+  return (
+    html.slice(0, match.index) +
+    open +
+    inner +
+    '</section>' +
+    html.slice(closeStart + '</section>'.length)
   );
 }
 
@@ -248,6 +305,134 @@ function renderModelPage(model) {
   </div>`;
 }
 
+function renderAboutSummary() {
+  return `<a class="back-link" href="/">← tinymodel.stream</a>
+  <h1 class="detail-name">How it works</h1>
+  <p class="detail-note">
+    Everything here runs in your browser. There is no backend, no API key and no account -
+    the only thing that leaves your device is the request for the model and runtime files.
+  </p>
+  <dl class="detail-specs about-specs">
+    <div>
+      <dt>Tokens</dt>
+      <dd>Models read chunks of text a few characters long. A reply is generated one token at a time, which is why answers stream in.</dd>
+    </div>
+    <div>
+      <dt>Quantization</dt>
+      <dd>The site downloads 4-bit weights instead of 16-bit ones - q4f16 on WebGPU, q4 on CPU. That cuts SmolLM2 135M from roughly 270 MB to ~118 MB, at the cost of a little accuracy.</dd>
+    </div>
+    <div>
+      <dt>Privacy</dt>
+      <dd>Nothing you type is sent anywhere. Open DevTools while a model answers: no network request carries your text.</dd>
+    </div>
+    <div>
+      <dt>Offline</dt>
+      <dd>A service worker caches the app shell, and the runtime and weights stay in browser caches after the first load. Reopen the site offline and it still works.</dd>
+    </div>
+    <div>
+      <dt>Limits</dt>
+      <dd>These are 135M-1.1B parameter models, not frontier systems. They invent facts, are weak at math and long documents, and do not know recent events.</dd>
+    </div>
+  </dl>`;
+}
+
+function renderPdfSummary() {
+  return `<div class="pdf-page">
+  <a class="back-link" href="/">← tinymodel.stream</a>
+  <p class="mono-label">Local document work</p>
+  <h1 class="detail-name">Your PDFs stay on your device.</h1>
+  <p class="detail-note">
+    Open a PDF, read its text, redact a page, OCR a scan, split or export pages. The file is read
+    in this tab and is never uploaded.
+  </p>
+  <p class="detail-note">
+    This tool needs JavaScript. The optional reading engine is a one-time download: about 15 MB
+    over the network, 30 MB on disk. Page edits and splits need no engine.
+  </p>
+  <div class="detail-actions">
+    <a class="btn primary" href="/tasks">See the five PDF tasks</a>
+    <a class="btn ghost" href="/about">How it works</a>
+  </div>
+</div>`;
+}
+
+function modelName(id) {
+  return MODELS.find((model) => model.id === id)?.name ?? id;
+}
+
+function renderRecipe(recipe) {
+  const href = `/playground?model=${encodeURIComponent(recipe.modelId)}&prompt=${encodeURIComponent(recipe.prompt)}`;
+  return `<article class="recipe" data-task="${esc(recipe.task)}">
+  <div class="recipe-head">
+    <h2>${esc(recipe.task)}</h2>
+    <a class="recipe-model" href="${modelPath(recipe.modelId)}">${esc(modelName(recipe.modelId))}</a>
+  </div>
+  <pre class="recipe-prompt">${esc(recipe.prompt)}</pre>
+  <p class="recipe-why">${esc(recipe.why)}</p>
+  <div class="recipe-actions">
+    <a class="text-btn" href="${esc(href)}">Try it ↗</a>
+  </div>
+</article>`;
+}
+
+function renderCookbookSummary() {
+  return `<a class="back-link" href="/">← tinymodel.stream</a>
+  <h1 class="detail-name">Prompt cookbook</h1>
+  <p class="detail-note">
+    ${RECIPES.length} jobs a tiny model can actually do. Each card names the model that fits best
+    and a starter prompt - paste your own text where it says &lt;...&gt;.
+  </p>
+  <div class="recipe-grid">${RECIPES.map(renderRecipe).join('\n    ')}</div>
+  <p class="task-note">
+    Working with a PDF instead? <a href="/tasks">Five local PDF tasks</a> - redact, OCR, extract
+    text, split pages, and read offline. The file never leaves the tab.
+  </p>`;
+}
+
+function renderChangelogSummary(commits) {
+  const rows = commits
+    .slice(0, 12)
+    .map(
+      (commit) =>
+        `<li><span class="changelog-hash">${esc(commit.hash)}</span><span class="changelog-date">${esc(commit.date)}</span><span>${esc(commit.subject)}</span></li>`,
+    )
+    .join('\n    ');
+  return `<a class="back-link" href="/">← tinymodel.stream</a>
+  <h1 class="detail-name">Changelog</h1>
+  <p class="detail-note">What shipped, straight from the repository history.</p>
+  <ol class="changelog-list">${rows}</ol>
+  <p class="muted small">The full list loads from the repository history in a JavaScript-capable browser.</p>`;
+}
+
+function renderPrivacySummary() {
+  const rows = PRIVACY_ROWS.map(
+    (row) =>
+      `<tr><th scope="row">${esc(row.what)}</th><td>${esc(row.where)}</td><td>${esc(row.why)}</td><td>${esc(row.keep)}</td></tr>`,
+  ).join('\n      ');
+  return `<div class="privacy-page">
+  <a class="back-link" href="/">← tinymodel.stream</a>
+  <h1>Privacy, in plain words</h1>
+  <p class="privacy-lede">${esc(PRIVACY_LEDE)}</p>
+  <h2>The short version</h2>
+  <ul class="privacy-list">
+    <li><strong>No cookies.</strong> The site does not set a single cookie.</li>
+    <li><strong>No tracking.</strong> No analytics, advertising, fingerprinting or third-party scripts.</li>
+    <li><strong>Optional storage is off until you choose.</strong> Chats, ratings, notes and benchmark history are saved only after you allow local history. Model weights are stored only when you tick storage on a download and press the button.</li>
+    <li><strong>Withdrawal is a switch.</strong> Turning a category off deletes what that category held, immediately.</li>
+  </ul>
+  <h2>What is processed, where, and for how long</h2>
+  <div class="table-wrap">
+    <table class="privacy-table">
+      <thead><tr><th scope="col">What</th><th scope="col">Where it lives</th><th scope="col">Why</th><th scope="col">How long</th></tr></thead>
+      <tbody>
+      ${rows}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">The interactive privacy panel opens on this page in a JavaScript-capable browser.</p>
+</div>`;
+}
+
 const taskJsonLd = (task) => ({
   '@context': 'https://schema.org',
   '@graph': [
@@ -316,6 +501,12 @@ const modelJsonLd = (model) => ({
 });
 
 const shell = await readFile(join(DIST, 'index.html'), 'utf8');
+let changelogCommits = [];
+try {
+  changelogCommits = JSON.parse(await readFile(join(DIST, 'changelog.json'), 'utf8'));
+} catch {
+  console.warn('prerender: dist/changelog.json missing; the changelog summary will be empty.');
+}
 
 async function writeHtml(relativePath, html) {
   const file = join(DIST, relativePath);
@@ -362,6 +553,85 @@ for (const model of MODELS) {
   await writeHtml(join('models', `${model.id}.html`), html);
 }
 
+/* Remaining static routes: per-route metadata and a readable no-JS body. */
+{
+  let html = hideLanding(shell);
+  html = unhideSection(html, 'playground');
+  html = injectMeta(html, {
+    title: PAGE_META.playground.title,
+    description: PAGE_META.playground.description,
+    canonical: `${SITE}/playground`,
+  });
+  await writeHtml('playground.html', html);
+}
+
+{
+  let html = hideLanding(shell);
+  html = replaceEmptySection(html, 'about-page', renderAboutSummary());
+  html = injectMeta(html, {
+    title: PAGE_META.about.title,
+    description: PAGE_META.about.description,
+    canonical: `${SITE}/about`,
+  });
+  await writeHtml('about.html', html);
+}
+
+{
+  let html = hideLanding(shell);
+  html = replaceEmptySection(html, 'cookbook-page', renderCookbookSummary());
+  html = injectMeta(html, {
+    title: PAGE_META.cookbook.title,
+    description: PAGE_META.cookbook.description,
+    canonical: `${SITE}/cookbook`,
+  });
+  await writeHtml('cookbook.html', html);
+}
+
+{
+  let html = hideLanding(shell);
+  html = replaceEmptySection(html, 'changelog-page', renderChangelogSummary(changelogCommits));
+  html = injectMeta(html, {
+    title: PAGE_META.changelog.title,
+    description: PAGE_META.changelog.description,
+    canonical: `${SITE}/changelog`,
+  });
+  await writeHtml('changelog.html', html);
+}
+
+{
+  let html = hideLanding(shell);
+  html = replaceEmptySection(html, 'pdf-page', renderPdfSummary());
+  html = injectMeta(html, {
+    title: PAGE_META.pdf.title,
+    description: PAGE_META.pdf.description,
+    canonical: `${SITE}/pdf`,
+  });
+  await writeHtml('pdf.html', html);
+}
+
+{
+  let html = hideLanding(shell);
+  html = replaceEmptySection(html, 'privacy-page', renderPrivacySummary());
+  html = injectMeta(html, {
+    title: PAGE_META.privacy.title,
+    description: PAGE_META.privacy.description,
+    canonical: `${SITE}/privacy`,
+  });
+  await writeHtml('privacy.html', html);
+}
+
+/* A real 404: Cloudflare serves this file with a 404 status. */
+{
+  let html = hideLanding(shell);
+  html = unhideSection(html, 'not-found');
+  html = injectMeta(html, {
+    title: 'Page not found · tinymodel.stream',
+    description: 'That page does not exist.',
+    noindex: true,
+  });
+  await writeHtml('404.html', html);
+}
+
 /* Sitemap, generated from the same data so it cannot drift. */
 const staticRoutes = [
   ['/', 'weekly'],
@@ -391,5 +661,5 @@ ${sitemapRoutes
 await writeFile(join(DIST, 'sitemap.xml'), sitemap);
 
 console.log(
-  `prerender: wrote ${TASKS.length + 1} task routes, ${MODELS.length} model routes, and a ${sitemapRoutes.length}-URL sitemap.`,
+  `prerender: wrote ${6 + TASKS.length + 1} task/static routes, ${MODELS.length} model routes, a 404, and a ${sitemapRoutes.length}-URL sitemap.`,
 );

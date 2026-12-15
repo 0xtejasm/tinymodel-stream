@@ -57,31 +57,40 @@ async function visit(page, path, errors) {
 /* ---------- routes ---------- */
 
 const routes = [
-  ['/', 'Tiny models, real numbers.'],
-  ['/playground', 'Playground'],
-  ['/models/HuggingFaceTB/SmolLM2-135M-Instruct', 'SmolLM2'],
-  ['/about', 'How it works'],
-  ['/cookbook', 'Prompt cookbook'],
-  ['/changelog', 'Changelog'],
-  ['/pdf', 'Your PDFs stay on your device.'],
-  ['/privacy', 'Privacy, in plain words'],
-  ['/tasks', 'PDF tasks that never upload the file'],
-  ['/tasks/redact-pdf', 'Redact a PDF without uploading it'],
-  ['/tasks/ocr-scanned-pdf', 'OCR a scanned PDF in your browser'],
-  ['/tasks/extract-text-from-pdf', 'Extract text from a PDF locally'],
-  ['/tasks/read-pdf-offline', 'Read a PDF offline in your browser'],
-  ['/tasks/split-pdf-pages', 'Split a PDF or export selected pages'],
-  ['/tasks/does-not-exist', 'not found'],
-  ['/does-not-exist', 'not found'],
+  ['/', 'Tiny models, real numbers.', 200],
+  ['/playground', 'Playground', 200],
+  ['/models/HuggingFaceTB/SmolLM2-135M-Instruct', 'SmolLM2', 200],
+  ['/about', 'How it works', 200],
+  ['/cookbook', 'Prompt cookbook', 200],
+  ['/changelog', 'Changelog', 200],
+  ['/pdf', 'Your PDFs stay on your device.', 200],
+  ['/privacy', 'Privacy, in plain words', 200],
+  ['/tasks', 'PDF tasks that never upload the file', 200],
+  ['/tasks/redact-pdf', 'Redact a PDF without uploading it', 200],
+  ['/tasks/ocr-scanned-pdf', 'OCR a scanned PDF in your browser', 200],
+  ['/tasks/extract-text-from-pdf', 'Extract text from a PDF locally', 200],
+  ['/tasks/read-pdf-offline', 'Read a PDF offline in your browser', 200],
+  ['/tasks/split-pdf-pages', 'Split a PDF or export selected pages', 200],
+  ['/tasks/does-not-exist', 'not found', 404],
+  ['/does-not-exist', 'not found', 404],
 ];
 
-for (const [route, expected] of routes) {
+for (const [route, expected, status = 200] of routes) {
   const { context, page, errors } = await open();
   const response = await visit(page, route, errors);
-  eq(`${route} returns 200`, response?.status(), 200);
+  eq(`${route} returns ${status}`, response?.status(), status);
   const heading = (await page.locator('h1:visible').first().textContent().catch(() => '')) ?? '';
   includes(`${route} heading`, heading.toLowerCase(), expected.toLowerCase());
-  eq(`${route} has no console errors`, errors, []);
+  if (status === 200) {
+    eq(`${route} has no console errors`, errors, []);
+  } else {
+    // A real 404 makes the browser log the failed document request. Nothing
+    // else may be logged: no broken script, style or image on top of it.
+    const unexpected = errors.filter(
+      (message) => !/Failed to load resource.*404/.test(String(message)),
+    );
+    eq(`${route} has no unexpected console errors`, unexpected, []);
+  }
   await context.close();
 }
 
@@ -748,6 +757,41 @@ for (const width of [320, 360, 768]) {
     includes(`static: ${route} raw structured data`, html, '"@type":"SoftwareApplication"');
     includes(`static: ${route} raw body`, html, `<h1 class="detail-name">${name}</h1>`);
   }
+
+  const rawStaticRoutes = [
+    ['/playground', 'Playground · tinymodel.stream', '<h1 class="visually-hidden">Playground</h1>'],
+    ['/about', 'How it works · tinymodel.stream', '<h1 class="detail-name">How it works</h1>'],
+    ['/cookbook', 'Prompt cookbook · tinymodel.stream', '<h1 class="detail-name">Prompt cookbook</h1>'],
+    ['/changelog', 'Changelog · tinymodel.stream', '<h1 class="detail-name">Changelog</h1>'],
+    ['/pdf', 'PDF · tinymodel.stream', '<h1 class="detail-name">Your PDFs stay on your device.</h1>'],
+    ['/privacy', 'Privacy · tinymodel.stream', '<h1>Privacy, in plain words</h1>'],
+  ];
+  for (const [route, title, body] of rawStaticRoutes) {
+    const html = await raw(route);
+    includes(`static: ${route} raw title`, html, `<title>${title}</title>`);
+    includes(
+      `static: ${route} raw canonical`,
+      html,
+      `rel="canonical" href="https://tinymodel.stream${route}"`,
+    );
+    includes(`static: ${route} raw body`, html, body);
+    ok(
+      `static: ${route} is not canonicalised to the homepage`,
+      !html.includes('rel="canonical" href="https://tinymodel.stream/"'),
+    );
+  }
+
+  const missing = await fetch(`${BASE}/does-not-exist`);
+  eq('static: unknown route is a real 404', missing.status, 404);
+  const missingHtml = await missing.text();
+  includes('static: 404 has its own title', missingHtml, '<title>Page not found · tinymodel.stream</title>');
+  includes('static: 404 is noindex', missingHtml, 'name="robots" content="noindex, follow"');
+  ok('static: 404 has no canonical', !missingHtml.includes('rel="canonical"'));
+  eq(
+    'static: unknown task route is a real 404',
+    (await fetch(`${BASE}/tasks/does-not-exist`)).status,
+    404,
+  );
 
   const sitemap = await raw('/sitemap.xml');
   includes('static: sitemap lists task routes', sitemap, 'https://tinymodel.stream/tasks/redact-pdf');
