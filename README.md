@@ -167,18 +167,25 @@ The token is a credential: don't commit it, and revoke it when you're done.
 
 ## Operation
 
-The project is run from four files in the repo, not from memory:
+The project is run from files in the repo, not from memory, and the loop never
+ends:
 
-- [`PLAN.md`](PLAN.md) — the 1,000,000 engine-download goal, the ladder, the funnel,
-  the non-negotiables.
+- [`AGILE.md`](AGILE.md) — the method: horizon, cadence, ready/done, retrospective,
+  never-empty queue.
+- [`PLAN.md`](PLAN.md) — the 1,000,000 engine-download checkpoint, the ladder, the
+  funnel, the non-negotiables.
 - [`STATE.md`](STATE.md) — what is deployed, what is green, what is broken.
-- [`BACKLOG.md`](BACKLOG.md) — at most three `next` items.
+- [`BACKLOG.md`](BACKLOG.md) — at most three `next` items; never left empty.
+- [`RETRO.md`](RETRO.md) — append-only: what worked, what slowed us, what to try.
 - [`DECISIONS.md`](DECISIONS.md) — the "no" log.
 
 `METRICS.md` gets a dated snapshot, never an estimate presented as a measurement.
-`scripts/wake.sh daily|weekly|monthly` runs the same loop locally: daily health,
-one shipped backlog item, or a benchmark and milestone review. The standing prompt
-is [`scripts/MAINTAINER_PROMPT.md`](scripts/MAINTAINER_PROMPT.md).
+OpenCode automations are the clock: a pulse every 6 hours ships one verified
+increment, a Monday review grooms the queue and changes one process thing, and the
+1st of the month re-runs the benchmark and re-checks the ladder. The standing
+prompt is [`scripts/MAINTAINER_PROMPT.md`](scripts/MAINTAINER_PROMPT.md);
+`scripts/wake.sh daily|weekly|monthly` is the manual fallback. No run is marked
+"done" — there is always one more honest increment.
 
 
 ## Roadmap
