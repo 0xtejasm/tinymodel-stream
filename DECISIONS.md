@@ -272,3 +272,20 @@ turn the Web Analytics site off in the Cloudflare dashboard; until then this is
 the enforced state.
 _Reopen only if_ the account-level Web Analytics toggle is disabled and the
 headers can be simplified, or if a full CSP is designed and `verify:full` passes.
+
+## 2026-12-15 — the run inspector shows only measured stages
+
+Every finished answer on `/playground` now carries a tok/s chip. Expanding it
+lists the stages the worker actually ran: "Read prompt" (start to first token)
+and "Write reply" (first token to last). The chat pipeline does not chunk or
+merge, so those rows are absent even though the backlog named them as examples.
+Showing a stage the worker never ran would make the inspector decoration, and
+the product's whole claim is that its numbers are real.
+
+Runs are held in memory for the tab. A restored conversation shows its text but
+no run chip, because this tab did not measure that answer and inventing numbers
+for it would be worse than showing none. The full suite asserts that an
+unmeasured stage cannot appear.
+
+_Reopen only if_ a document pipeline (parse → chunk → generate → merge) ships and
+needs the same inspector; that path would report its own real stages.

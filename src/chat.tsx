@@ -1,10 +1,13 @@
 import { createSignal, For, Show } from 'solid-js';
 import { Check, Copy, Regenerate, ThumbDown, ThumbUp } from './icons';
 import { render } from 'solid-js/web';
+import type { RunSummary } from './types';
 
 interface Message {
   role: 'user' | 'assistant' | 'system';
   text: string;
+  /** Present only when this tab measured the run that produced the answer. */
+  run?: RunSummary;
 }
 
 export interface ChatCallbacks {
@@ -19,7 +22,7 @@ export interface ChatHandle {
   addSystem: (text: string) => void;
   startAssistant: () => void;
   pushToken: (text: string) => void;
-  endAssistant: () => void;
+  endAssistant: (run?: RunSummary) => void;
   fail: (message: string) => void;
   clear: () => void;
   load: (messages: Message[]) => void;
@@ -39,6 +42,7 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
   const [actionsFor, setActionsFor] = createSignal<number | null>(null);
   const [copiedFor, setCopiedFor] = createSignal<number | null>(null);
   const [votes, setVotes] = createSignal<Record<number, 'up' | 'down'>>({});
+  const [openRun, setOpenRun] = createSignal<number | null>(null);
   const jump = document.querySelector<HTMLButtonElement>('#jump');
 
   const nearBottom = (): boolean => root.scrollHeight - root.scrollTop - root.clientHeight < 90;
@@ -105,6 +109,39 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
             >
               {message.text}
             </div>
+            <Show when={message.run && message.role === 'assistant'}>
+              <div class="run-inspector">
+                <button
+                  class="run-chip"
+                  type="button"
+                  aria-expanded={openRun() === index()}
+                  aria-controls={`run-stages-${index()}`}
+                  onClick={() =>
+                    setOpenRun((current) => (current === index() ? null : index()))
+                  }
+                >
+                  <span class="run-chip-speed">{message.run!.tokPerSec.toFixed(1)}</span>
+                  <span class="run-chip-unit">tok/s</span>
+                  <span class="run-chip-meta">
+                    {message.run!.device === 'webgpu' ? 'WebGPU' : 'CPU'} · {message.run!.tokens}{' '}
+                    tok · {(message.run!.ms / 1000).toFixed(1)}s
+                  </span>
+                </button>
+                <Show when={openRun() === index()}>
+                  <div class="run-stages" id={`run-stages-${index()}`}>
+                    <For each={message.run!.stages}>
+                      {(stage) => (
+                        <div class="run-stage">
+                          <span class="run-stage-label">{stage.label}</span>
+                          <span class="run-stage-ms">{stage.ms.toFixed(0)} ms</span>
+                        </div>
+                      )}
+                    </For>
+                    <p class="run-artifact">{message.run!.artifact}</p>
+                  </div>
+                </Show>
+              </div>
+            </Show>
             <Show when={actionsFor() === index() && message.role === 'assistant'}>
               <div class="reply-actions">
                 <button
@@ -187,8 +224,15 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
       );
       scrollToEnd();
     },
-    endAssistant: () => {
+    endAssistant: (run) => {
       setStreaming(false);
+      if (run) {
+        setMessages((list) =>
+          list.map((entry, index) =>
+            index === list.length - 1 && entry.role === 'assistant' ? { ...entry, run } : entry,
+          ),
+        );
+      }
       setActionsFor(messages().length - 1);
       root.setAttribute('aria-busy', 'false');
       root.setAttribute('aria-live', 'polite');
@@ -211,6 +255,7 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
       setActionsFor(null);
       setCopiedFor(null);
       setVotes({});
+      setOpenRun(null);
       if (jump) jump.hidden = true;
       root.setAttribute('aria-busy', 'false');
       root.setAttribute('aria-live', 'polite');
@@ -221,6 +266,7 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
       setActionsFor(null);
       setCopiedFor(null);
       setVotes({});
+      setOpenRun(null);
       if (jump) jump.hidden = true;
       root.setAttribute('aria-busy', 'false');
       root.setAttribute('aria-live', 'polite');
@@ -234,6 +280,7 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
       setStreaming(false);
       setActionsFor(null);
       setCopiedFor(null);
+      setOpenRun(null);
       const prompt = [...trimmed].reverse().find((entry) => entry.role === 'user')?.text ?? '';
       return prompt;
     },

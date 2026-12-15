@@ -59,3 +59,18 @@ tools that already ship. The gap to 1,000 is a traffic problem, not a tool
 problem; task pages and the Android catalog are the paths being tested. The
 Cloudflare injection issue found while reading these aggregates is fixed in the
 same release (HTML is `no-transform` + CSP; zero beacon requests verified).
+
+## 2026-12-15 — run inspector shipped
+
+| Metric | Value | Note |
+| --- | --- | --- |
+| Engine downloads (cumulative) | 15 | unchanged since the morning read; no new edge export this pulse |
+| Full suite | 15/15 | adds three run-inspector checks: chip shows tok/s, stages are real, artifact named |
+| Fast suite | 178/178 | local and production; axe 0 on 15 routes × 2 themes |
+| Live version | `a6444171-67b8-4a09-b196-b034c4bba8f4` | deployed 2026-12-15 |
+| Ladder position | M0 (instrument) | 15 / 1,000 downloads to the next gate |
+
+What this entry says: the chat surface now shows the measured stages behind an
+answer instead of a bare token count. Only stages that ran are listed, so the
+number a person sees is one the worker actually produced. It does not move the
+download count; it makes the product honest about what it did.

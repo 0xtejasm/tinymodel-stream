@@ -101,6 +101,20 @@ const browser = await chromium.launch({
   );
   const followUp = (await page.locator('.bubble.assistant').last().textContent()) ?? '';
   atLeast('stop: follow-up after reload answers', followUp.trim().length, 1);
+
+  const chip = page.locator('.msg.assistant .run-chip').last();
+  await chip.waitFor({ state: 'visible', timeout: 10000 });
+  includes('run inspector: chip reports tok/s', await chip.textContent(), 'tok/s');
+  await chip.click();
+  const stages = page.locator('.run-stages .run-stage-label');
+  await stages.first().waitFor({ state: 'visible', timeout: 5000 });
+  const labels = await stages.allTextContents();
+  ok(
+    'run inspector: lists only measured stages',
+    labels.includes('Read prompt') && labels.includes('Write reply') && !labels.includes('Chunk'),
+    labels.join(', '),
+  );
+  includes('run inspector: names the artifact', await page.locator('.run-artifact').last().textContent(), 'Answer');
   eq('model: no console errors during the run', errors, []);
   await context.close();
 }

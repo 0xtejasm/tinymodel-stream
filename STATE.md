@@ -9,10 +9,10 @@ _Last updated: 2026-12-15._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `e2283e58-a016-47d4-8831-72bfde96c1b6`
+- Last verified live version: `a6444171-67b8-4a09-b196-b034c4bba8f4`
   (fast suite: 178/178 against https://tinymodel.stream)
-- Previous check: `5f09e19d-d3ff-4836-87de-59334d03df35` (172/172), then
-  `a9ba8e96-4d13-48fe-89e3-638e9441ad27` (111/111).
+- Previous check: `e2283e58-a016-47d4-8831-72bfde96c1b6` (178/178), then
+  `5f09e19d-d3ff-4836-87de-59334d03df35` (172/172).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
@@ -20,8 +20,9 @@ _Last updated: 2026-12-15._
 
 - `npm run verify` — build + fast browser suite (178 checks) + axe on 15 routes ×
   2 themes (0 violations). Passed locally and against production.
-- `npm run verify:full` — 178 fast + 12 full checks (real model load, Stop,
-  reload, follow-up, OCRia on a scan) + axe 0. Passed 2026-12-15.
+- `npm run verify:full` — 178 fast + 15 full checks (real model load, Stop,
+  reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
+  2026-12-15.
 - `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-15.
 - PDF: text parse, thumbnails, rotate/reorder/delete/extract, redaction export
   (redacted page has zero text operators, unmarked page keeps its text), OCRia
@@ -37,6 +38,12 @@ _Last updated: 2026-12-15._
   lives in a Local sheet; the consent bar's measured height shrinks the
   conversation so it never covers the composer. `verify:full` passed with it
   (model load, Stop, reload, follow-up, OCRia); the live fast suite covers it.
+- **Run inspector** — each finished answer shows a tok/s chip; expanding it
+  lists only the stages the worker actually ran ("Read prompt", "Write reply"),
+  their durations, the device and the artifact. The chat pipeline has no chunk
+  or merge step, so neither row is shown. Runs are in-memory for the tab;
+  restored chats show no numbers rather than invented ones. The full suite
+  fails if an unmeasured stage appears.
 - **Transfer sizes are stated honestly** — Cloudflare negotiates zstd/Brotli:
   the 23.16 MB parser arrives as 7.70 MB and occupies 23.16 MB in Cache Storage;
   the 26.86 MB ORT runtime arrives as 5.75 MB. The PDF gate now shows
@@ -117,10 +124,11 @@ Logs: `.wake/`. The repo remains the memory if a run is missed.
 
 ## Next three
 
-1. Run inspector with real stages and the tok/s chip (Mon 28 Dec).
-2. Mobile and keyboard pass (Mon 11 Jan).
-3. Prerender task and model routes, then push the workflows and set the two
-   Cloudflare secrets.
+1. Mobile and keyboard pass — drawer gestures, shortcut map, 320/360 audit,
+   Firefox/WebKit route run (Mon 11 Jan).
+2. Prerender task and model routes for per-route metadata.
+3. Push the workflows and set the two Cloudflare secrets; disable Web Analytics
+   at the account level so the `no-transform` workaround can be simplified.
 
 ## Commands
 

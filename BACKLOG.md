@@ -4,11 +4,7 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Run inspector** — a real stage list (parse, chunk, generate, merge) with
-   durations, device and artifact, plus the tok/s chip on finished answers.
-   Ships Mon 28 Dec. _Done when_ no displayed stage exists that the worker did not
-   actually run.
-2. **Mobile and keyboard pass** — drawer gestures, a visible shortcut map,
+1. **Mobile and keyboard pass** — drawer gestures, a visible shortcut map,
    320/360 audit and a Firefox/WebKit route run. Ships Mon 11 Jan. _Done when_
    no overflow, no console errors, axe clean on every route.
 
@@ -23,6 +19,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Run inspector** (2026-12-15) — every finished answer carries a tok/s chip;
+  expanding it shows the stages that actually ran, their durations, the device
+  and the artifact. The chat pipeline reads the prompt and writes the reply, so
+  those are the only two stages listed: no chunk or merge row appears because
+  the worker never runs one. Held in memory for the tab; restored chats carry no
+  fake numbers. 15/15 full checks.
 - **Five local PDF task pages** (2026-12-15) — `/tasks` plus redact, OCR,
   extract text, split pages and read offline. Each page names its engine cost,
   states its limits, carries FAQ structured data and opens the real tool. No

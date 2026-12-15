@@ -31,7 +31,7 @@ interface ChatMessage {
   content: string;
 }
 
-import type { BenchmarkEntry, Device, EvalEntry } from './types';
+import type { BenchmarkEntry, Device, EvalEntry, RunStage, RunSummary } from './types';
 
 const benchResult = document.querySelector<HTMLDivElement>('#bench-result')!;
 const benchResultText = document.querySelector<HTMLSpanElement>('#bench-result-text')!;
@@ -1052,6 +1052,38 @@ function startWorker(): void {
   restartWorker();
 }
 
+/**
+ * The stages an answer actually went through. The chat pipeline reads the
+ * prompt once and writes the reply; it does not chunk or merge, so neither
+ * appears here. A stage is listed only when its time is above zero.
+ */
+function buildRunSummary(
+  message: { tokens: number; ms: number; tokensPerSec: number; firstTokenMs: number | null },
+  stopped: boolean,
+): RunSummary {
+  const total = Math.max(0, Number(message.ms) || 0);
+  const rawFirst = message.firstTokenMs;
+  const prefill =
+    typeof rawFirst === 'number' && rawFirst >= 0 ? Math.min(rawFirst, total) : total;
+  const decode = Math.max(0, total - prefill);
+  const stages: RunStage[] = [];
+  if (prefill > 0) stages.push({ id: 'parse', label: 'Read prompt', ms: prefill });
+  if (message.tokens > 0 && decode > 0) {
+    stages.push({ id: 'generate', label: 'Write reply', ms: decode });
+  }
+  return {
+    model: loadedModel ?? currentModel,
+    device: loadedDevice ?? preferredDevice,
+    tokens: message.tokens,
+    ms: total,
+    tokPerSec: message.tokensPerSec,
+    firstTokenMs: typeof rawFirst === 'number' ? rawFirst : null,
+    stopped,
+    artifact: `Answer · ${message.tokens} tokens`,
+    stages,
+  };
+}
+
 function handleWorkerMessage(message: any): void {
   switch (message.type) {
     case 'progress': {
@@ -1115,11 +1147,12 @@ function handleWorkerMessage(message: any): void {
         break;
       }
       const stopped = stopRequested;
+      const run = buildRunSummary(message, stopped);
       stopRequested = false;
       busy = false;
       chatStreaming = false;
       setComposerEnabled(true);
-      chat.endAssistant();
+      chat.endAssistant(run);
       if (assistantText) messages.push({ role: 'assistant', content: assistantText });
       chatTop.setClearEnabled(messages.length > 0);
       persistConversation();

@@ -100,10 +100,14 @@ async function generate(message: GenerateMessage): Promise<void> {
     return;
   }
 
+  let firstTokenAt = 0;
   const streamer = new TextStreamer(generator.tokenizer, {
     skip_prompt: true,
     skip_special_tokens: true,
-    callback_function: (text: string) => ctx.postMessage({ type: 'token', text }),
+    callback_function: (text: string) => {
+      if (firstTokenAt === 0) firstTokenAt = performance.now();
+      ctx.postMessage({ type: 'token', text });
+    },
   });
 
   stopper = new InterruptableStoppingCriteria();
@@ -135,6 +139,7 @@ async function generate(message: GenerateMessage): Promise<void> {
       ms: elapsed,
       tokens,
       tokensPerSec: tokens > 0 ? tokens / (elapsed / 1000) : 0,
+      firstTokenMs: firstTokenAt > 0 ? firstTokenAt - started : null,
     });
   } catch (error) {
     ctx.postMessage({ type: 'error', message: describe(error) });

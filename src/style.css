@@ -2035,6 +2035,108 @@ body:has(#playground:not([hidden])) .playground {
   margin-top: -0.1rem;
 }
 
+/* Run inspector: the measured stages behind one finished answer. */
+.run-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: -0.15rem;
+}
+
+.run-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.32rem;
+  align-self: flex-start;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  background: none;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  padding: 0.2rem 0.45rem;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    background var(--motion-fast) var(--ease-out);
+}
+
+.run-chip:hover {
+  color: var(--ink);
+  border-color: var(--border);
+  background: var(--state-hover);
+}
+
+.run-chip[aria-expanded='true'] {
+  border-color: var(--accent-border);
+}
+
+.run-chip-speed {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.run-chip-unit {
+  color: var(--ink-faint);
+}
+
+.run-chip-meta {
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.run-stages {
+  display: grid;
+  gap: 0.28rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  animation: msg-in var(--motion-fast) var(--ease-out) both;
+}
+
+.run-stage {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.run-stage-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.run-stage-label::before {
+  content: '';
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.run-stage-ms {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-faint);
+}
+
+.run-artifact {
+  margin: 0.15rem 0 0;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.68rem;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+}
+
 .icon-btn {
   display: inline-flex;
   align-items: center;
