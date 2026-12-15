@@ -503,6 +503,84 @@ body::after {
   color: var(--faint);
 }
 
+/* Keyboard shortcut map: the same modal grammar as the model palette. */
+.shortcuts-box {
+  gap: 0.9rem;
+  max-width: 30rem;
+}
+
+.shortcuts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.shortcuts-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.shortcuts-group {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.shortcuts-list {
+  display: grid;
+  gap: 0.32rem;
+  margin: 0;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  flex: 0 0 auto;
+}
+
+.shortcut-keys kbd,
+.shortcuts-box .palette-hint kbd {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  min-width: 1.4rem;
+  text-align: center;
+  padding: 0.1rem 0.34rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-well);
+  color: var(--ink);
+  box-shadow: inset 0 -1px 0 var(--hairline);
+}
+
+.shortcut-label {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  text-align: right;
+}
+
+@media (max-width: 420px) {
+  .shortcut-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+
+  .shortcut-label {
+    text-align: left;
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -1580,6 +1658,8 @@ body:has(#playground:not([hidden])) .playground {
     box-shadow: var(--shadow-popover);
     transform: translateX(-102%);
     transition: transform var(--motion-base) var(--ease-out);
+    /* Vertical scrolling stays native; a horizontal drag is the close gesture. */
+    touch-action: pan-y;
   }
 
   .history-rail.is-open {
@@ -3241,6 +3321,30 @@ body:has(#playground:not([hidden])) .playground {
 
 .foot-dot {
   opacity: 0.5;
+}
+
+.foot-shortcuts {
+  font-size: inherit;
+  color: var(--faint);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.foot-shortcuts:hover {
+  color: var(--accent);
+}
+
+.foot-shortcuts kbd {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  padding: 0.02rem 0.22rem;
+  border: 1px solid var(--hairline);
+  border-radius: 3px;
+  background: var(--surface-well);
+  color: var(--ink-muted);
 }
 
 /* ---------- scroll reveal ---------- */

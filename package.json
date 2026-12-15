@@ -13,6 +13,7 @@
     "test": "node scripts/verify.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:full": "node scripts/verify.mjs --full",
+    "verify:firefox": "node tests/firefox.mjs",
     "trending": "node scripts/trending.mjs"
   },
   "devDependencies": {

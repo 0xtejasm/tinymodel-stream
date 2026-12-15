@@ -4,21 +4,29 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Mobile and keyboard pass** — drawer gestures, a visible shortcut map,
-   320/360 audit and a Firefox/WebKit route run. Ships Mon 11 Jan. _Done when_
-   no overflow, no console errors, axe clean on every route.
+1. **Prerender model and task routes for per-route metadata.** The served HTML
+   is the SPA shell; title, description and FAQ JSON-LD are set after JS runs.
+   _Done when_ a crawler that does not execute JavaScript sees each route's real
+   title, description, canonical and structured data in the response body.
+2. **Four agentic task cards** with local pipelines and downloadable artifacts
+   (Mon 4 Jan).
+3. **Metrics snapshot** from Search Console + Cloudflare aggregates.
 
 ## later
 
-- Four agentic task cards with local pipelines and downloadable artifacts
-  (Mon 4 Jan).
-- Prerender model and task routes for per-route metadata.
-- Metrics snapshot from Search Console + Cloudflare aggregates.
 - Email capture with double opt-in, after 10k monthly visits.
 - Desktop/Tauri build for files above the browser memory ceiling.
+- WebKit route run once the host has its system libraries; Firefox is the
+  current second-engine gate (`npm run verify:firefox`).
 
 ## shipped
 
+- **Mobile and keyboard pass** (2026-12-15) — a `?` shortcut map (dialog with a
+  focus trap, Escape, footer trigger, axe-clean in both themes), swipe-left to
+  close the history drawer, a 320/360/768 overflow audit across 14 routes, and a
+  repeatable Firefox route gate (`npm run verify:firefox`, 16/16). WebKit is
+  blocked by 101 missing host libraries and was not run; Firefox is the second
+  engine. 212/212 fast checks, 15/15 full checks.
 - **Run inspector** (2026-12-15) — every finished answer carries a tok/s chip;
   expanding it shows the stages that actually ran, their durations, the device
   and the artifact. The chat pipeline reads the prompt and writes the reply, so

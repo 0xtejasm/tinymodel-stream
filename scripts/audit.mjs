@@ -79,6 +79,27 @@ for (const [route, theme] of targets) {
   console.log(`${route} [${theme}]: ${violations.length === 0 ? 'clean' : JSON.stringify(violations)}`);
 }
 
+// The shortcut map is a modal that no route load shows. Open it and audit it
+// in both themes so a keyboard-only promise is checked by the same gate.
+for (const theme of themes) {
+  await page.goto(`${baseUrl}/?theme=${theme}`, { waitUntil: 'networkidle' });
+  await page.keyboard.press('Shift+/');
+  await page.waitForSelector('#shortcuts', { state: 'visible' });
+  await page.waitForTimeout(250);
+  await page.addScriptTag({ path: axePath });
+  const violations = await page.evaluate(async (tags) => {
+    const result = await window.axe.run(document, tags);
+    return result.violations.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      count: violation.nodes.length,
+      targets: violation.nodes.slice(0, 2).map((node) => node.target.join(' ')),
+    }));
+  }, runTags);
+  total += violations.length;
+  console.log(`shortcuts [${theme}]: ${violations.length === 0 ? 'clean' : JSON.stringify(violations)}`);
+}
+
 console.log('TOTAL VIOLATION TYPES:', total);
 await browser.close();
 process.exitCode = total > 0 ? 1 : 0;

@@ -9,20 +9,24 @@ _Last updated: 2026-12-15._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `a6444171-67b8-4a09-b196-b034c4bba8f4`
-  (fast suite: 178/178 against https://tinymodel.stream)
-- Previous check: `e2283e58-a016-47d4-8831-72bfde96c1b6` (178/178), then
-  `5f09e19d-d3ff-4836-87de-59334d03df35` (172/172).
+- Last verified live version: `1191fcac-bde8-419d-aa34-b1229cac7fe4`
+  (fast suite: 212/212 against https://tinymodel.stream)
+- Previous check: `a6444171-67b8-4a09-b196-b034c4bba8f4` (178/178), then
+  `e2283e58-a016-47d4-8831-72bfde96c1b6` (178/178).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (178 checks) + axe on 15 routes ×
-  2 themes (0 violations). Passed locally and against production.
-- `npm run verify:full` — 178 fast + 15 full checks (real model load, Stop,
+- `npm run verify` — build + fast browser suite (212 checks) + axe on 15 routes ×
+  2 themes and the shortcut map × 2 themes (0 violations). Passed locally and
+  against production.
+- `npm run verify:full` — 212 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
   2026-12-15.
+- `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
+  console errors, `?` opens and Escape closes the shortcut map, and `/` and
+  `/playground` do not overflow at 360px. Passed 2026-12-15.
 - `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-15.
 - PDF: text parse, thumbnails, rotate/reorder/delete/extract, redaction export
   (redacted page has zero text operators, unmarked page keeps its text), OCRia
@@ -44,6 +48,13 @@ _Last updated: 2026-12-15._
   or merge step, so neither row is shown. Runs are in-memory for the tab;
   restored chats show no numbers rather than invented ones. The full suite
   fails if an unmeasured stage appears.
+- **Mobile and keyboard pass** — `?` opens a shortcut map (focus-trapped,
+  Escape closes, footer trigger, axe-clean in both themes); on a narrow screen a
+  leftward drag on the open history drawer closes it without opening the row
+  under the release. The fast suite audits horizontal overflow on 14 routes at
+  320/360/768 (42 checks) and the Firefox gate re-checks two routes at 360px.
+  Shift+/ is accepted as well as `?` so the map works on layouts that report the
+  physical slash.
 - **Transfer sizes are stated honestly** — Cloudflare negotiates zstd/Brotli:
   the 23.16 MB parser arrives as 7.70 MB and occupies 23.16 MB in Cache Storage;
   the 26.86 MB ORT runtime arrives as 5.75 MB. The PDF gate now shows
@@ -104,6 +115,11 @@ _Last updated: 2026-12-15._
   pages and are listed in the sitemap, but the served HTML is the SPA shell;
   title, description and FAQ JSON-LD are set after JavaScript runs. Prerender
   these routes (and model routes) before treating them as fully crawlable.
+- **WebKit has not been run.** `firefox` is installed and `npm run
+  verify:firefox` passes 16/16; `playwright install webkit` downloaded the
+  binary, but it refuses to launch because the host is missing 101 system
+  packages. Installing them is a host change, not a repo change, and was not
+  done. Firefox is the current second-engine gate.
 - **Search Console is not connected.** Engine downloads were read from edge
   aggregates on 2026-12-15; impressions, clicks and queries still have no source.
 - `scripts/connect-domain.sh` still describes the old Pages project and is
@@ -124,17 +140,17 @@ Logs: `.wake/`. The repo remains the memory if a run is missed.
 
 ## Next three
 
-1. Mobile and keyboard pass — drawer gestures, shortcut map, 320/360 audit,
-   Firefox/WebKit route run (Mon 11 Jan).
-2. Prerender task and model routes for per-route metadata.
+1. Prerender task and model routes so a non-JS crawler sees real metadata.
+2. Four agentic task cards with local pipelines and downloadable artifacts.
 3. Push the workflows and set the two Cloudflare secrets; disable Web Analytics
    at the account level so the `no-transform` workaround can be simplified.
 
 ## Commands
 
 ```bash
-npm run verify        # build + fast browser suite + axe
-npm run verify:full   # + real model load/Stop + OCRia
-npm run deploy        # wrangler deploy (Worker + assets)
-scripts/wake.sh daily # what the timer runs
+npm run verify          # build + fast browser suite + axe
+npm run verify:full     # + real model load/Stop + OCRia
+npm run verify:firefox  # second-engine route run (Firefox installed)
+npm run deploy          # wrangler deploy (Worker + assets)
+scripts/wake.sh daily   # what the timer runs
 ```

@@ -74,3 +74,20 @@ What this entry says: the chat surface now shows the measured stages behind an
 answer instead of a bare token count. Only stages that ran are listed, so the
 number a person sees is one the worker actually produced. It does not move the
 download count; it makes the product honest about what it did.
+
+## 2026-12-15 — mobile and keyboard pass shipped
+
+| Metric | Value | Note |
+| --- | --- | --- |
+| Engine downloads (cumulative) | 15 | unchanged; no new edge export this pulse |
+| Fast suite | 212/212 | 42 overflow checks across 14 routes at 320/360/768; shortcut map audited |
+| Full suite | 15/15 | real model load, Stop, reload, follow-up, run inspector, OCRia |
+| Firefox suite | 16/16 | six routes, shortcut map, 360px overflow |
+| Axe | 0 | 15 routes × 2 themes + shortcut map × 2 themes |
+| Live version | `1191fcac-bde8-419d-aa34-b1229cac7fe4` | deployed 2026-12-15 |
+| Ladder position | M0 (instrument) | 15 / 1,000 downloads to the next gate |
+
+What this entry says: the quality surface is now tested on a second engine and
+at the narrow widths that most search traffic arrives on. WebKit was downloaded
+but cannot launch without 101 host packages, so Firefox is the second engine;
+that limit is written down rather than glossed over.

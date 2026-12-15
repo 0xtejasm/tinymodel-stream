@@ -16,6 +16,7 @@ import {
 } from './conversations';
 import { mountActivity, mountCatalog, mountHeroBoard } from './landing';
 import { mountInstall, mountPalette } from './palette';
+import { mountShortcuts } from './shortcuts';
 import { mountChatTop, mountModelTools } from './chat-controls';
 import { mountModelCard, type ModelOption } from './model-card';
 import { loadChangelog } from './changelog-data';
@@ -1317,6 +1318,10 @@ mountPalette(document.querySelector<HTMLElement>('#palette-root')!, (modelId) =>
   if (isPlayground) changeModel(modelId);
   else location.href = `/playground?model=${encodeURIComponent(modelId)}`;
 });
+mountShortcuts(
+  document.querySelector<HTMLElement>('#shortcuts-root')!,
+  document.querySelector<HTMLElement>('#shortcuts-open'),
+);
 
 const chatTop = mountChatTop(document.querySelector<HTMLElement>('#chat-top-root')!, {
   onBenchmark: () => startBenchmark(),
@@ -1375,6 +1380,104 @@ newChatBtn?.addEventListener('click', () => {
 historyToggle?.addEventListener('click', () => setRailOpen(!railIsOpen()));
 historyScrim?.addEventListener('click', () => setRailOpen(false));
 
+// Drawer gestures on a narrow screen: drag the open rail left to close it, or
+// let go near its resting position to keep it. A vertical move means the user
+// is scrolling the chat list, so the gesture stands down.
+{
+  let startX = 0;
+  let startY = 0;
+  let armed = false;
+  let dragging = false;
+  let decided = false;
+  let suppressClick = false;
+  let width = 0;
+
+  const resetDrag = (): void => {
+    armed = false;
+    dragging = false;
+    decided = false;
+    if (historyRailEl) {
+      historyRailEl.style.transition = '';
+      historyRailEl.style.transform = '';
+    }
+  };
+
+  historyRailEl?.addEventListener('pointerdown', (event) => {
+    if (!mobileRail.matches || !railIsOpen() || event.button !== 0) return;
+    const target = event.target as Element | null;
+    if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+    startX = event.clientX;
+    startY = event.clientY;
+    armed = true;
+    dragging = false;
+    decided = false;
+    width = historyRailEl?.getBoundingClientRect().width ?? 0;
+  });
+
+  historyRailEl?.addEventListener('pointermove', (event) => {
+    if (!mobileRail.matches || !armed || !railIsOpen()) return;
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    if (!decided) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      decided = true;
+      // Vertical travel wins: this is a scroll, not a swipe.
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        armed = false;
+        return;
+      }
+      dragging = true;
+      suppressClick = true;
+      try {
+        historyRailEl?.setPointerCapture(event.pointerId);
+      } catch {
+        // Capture is a nicety; the transform still works without it.
+      }
+      if (historyRailEl) historyRailEl.style.transition = 'none';
+    }
+    if (!dragging) return;
+    const offset = Math.max(Math.min(dx, 0), -width);
+    if (historyRailEl) historyRailEl.style.transform = `translateX(${offset}px)`;
+  });
+
+  const finishDrag = (event: PointerEvent): void => {
+    if (!dragging) {
+      armed = false;
+      return;
+    }
+    const dx = event.clientX - startX;
+    const shouldClose = dx < -60;
+    armed = false;
+    dragging = false;
+    if (historyRailEl) historyRailEl.style.transition = '';
+    // Change the class first so the CSS target is "closed"; clearing the inline
+    // transform then animates from the dragged position to that target.
+    if (shouldClose) setRailOpen(false);
+    if (historyRailEl) historyRailEl.style.transform = '';
+    window.setTimeout(() => {
+      suppressClick = false;
+    }, 0);
+  };
+
+  historyRailEl?.addEventListener('pointerup', finishDrag);
+  historyRailEl?.addEventListener('pointercancel', () => {
+    resetDrag();
+    suppressClick = false;
+  });
+
+  // A drag that ends over a history row must not open that row.
+  historyRailEl?.addEventListener(
+    'click',
+    (event) => {
+      if (!suppressClick) return;
+      event.preventDefault();
+      event.stopPropagation();
+      suppressClick = false;
+    },
+    true,
+  );
+}
+
 // Switching between the desktop column and the mobile drawer must not leave
 // the scrim or a half-open rail behind.
 mobileRail.addEventListener('change', () => {
@@ -1429,7 +1532,15 @@ document.addEventListener('keydown', (event) => {
 
   // `/` focuses the composer, the way every chat product does. It must not
   // steal the key while typing or while a dialog is open.
-  if (event.key !== '/' || !isPlayground || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (
+    event.key !== '/' ||
+    !isPlayground ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.shiftKey
+  )
+    return;
   const target = event.target as HTMLElement | null;
   const typing =
     target?.tagName === 'INPUT' ||

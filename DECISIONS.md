@@ -289,3 +289,19 @@ unmeasured stage cannot appear.
 
 _Reopen only if_ a document pipeline (parse → chunk → generate → merge) ships and
 needs the same inspector; that path would report its own real stages.
+
+## 2026-12-15 — the shortcut map is a promise, not decoration
+
+The `?` map lists only bindings that exist: `?`, `Esc`, `⌘/Ctrl K`, `/`,
+`Enter`, and `Shift+Enter`. If a binding is added or removed, the map changes in
+the same commit. A help screen that lists dead keys is a lie about the product,
+which is the same rule the run inspector follows.
+
+`Shift+/` is accepted alongside `?` because a browser or keyboard layout may
+report the physical slash with shift rather than the question-mark character.
+On `/`, `Shift+/` opens the map and the plain `/` composer shortcut ignores
+shift so the two never fire together.
+
+The drawer closes on a leftward drag but does not open on an edge swipe: the
+latter competes with text selection and browser back gestures, and the History
+button already opens it. A vertical drag is treated as a scroll, not a swipe.

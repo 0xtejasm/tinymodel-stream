@@ -546,10 +546,83 @@ for (const [route, expected] of routes) {
   await context.close();
 }
 
+/* ---------- keyboard shortcut map ---------- */
+
+{
+  const { context, page, errors } = await open();
+  await visit(page, '/', errors);
+  await page.keyboard.press('Shift+/');
+  await page.waitForSelector('#shortcuts', { state: 'visible', timeout: 4000 });
+  const map = await page.locator('#shortcuts').textContent();
+  includes('shortcuts: lists the model search', map, 'Search models');
+  includes('shortcuts: lists the composer key', map, 'Focus the message box');
+  await page.keyboard.press('Shift+/');
+  await page.waitForSelector('#shortcuts', { state: 'detached', timeout: 4000 });
+  ok('shortcuts: ? toggles the map closed', true);
+  await page.locator('#shortcuts-open').click();
+  await page.waitForSelector('#shortcuts', { state: 'visible', timeout: 4000 });
+  ok('shortcuts: footer button opens the map', true);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#shortcuts', { state: 'detached', timeout: 4000 });
+  eq('shortcuts: no console errors', errors, []);
+  await context.close();
+}
+
+/* ---------- mobile drawer gesture ---------- */
+
+{
+  const { context, page, errors } = await open({ width: 360, height: 780 });
+  await visit(page, '/playground', errors);
+  // On a first visit the Local sheet opens over the conversation.
+  const closeSheet = page.locator('#close-model-sheet');
+  if (await closeSheet.isVisible()) await closeSheet.click();
+  await page.waitForTimeout(200);
+  await page.locator('#history-toggle').click();
+  await page.waitForFunction(
+    () => document.querySelector('#history-rail')?.classList.contains('is-open'),
+    null,
+    { timeout: 4000 },
+  );
+  // Let the slide-in transition settle before measuring where to drag.
+  await page.waitForTimeout(400);
+  const box = await page.locator('#history-rail').boundingBox();
+  const startX = box.x + box.width - 30;
+  const y = box.y + Math.min(120, box.height / 2);
+  await page.mouse.move(startX, y);
+  await page.mouse.down();
+  await page.mouse.move(startX - 140, y, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForFunction(
+    () => !document.querySelector('#history-rail')?.classList.contains('is-open'),
+    null,
+    { timeout: 4000 },
+  );
+  ok('drawer: swipe left closes the history rail', true);
+  eq('drawer: no console errors', errors, []);
+  await context.close();
+}
+
 /* ---------- no horizontal overflow ---------- */
 
+const overflowRoutes = [
+  '/',
+  '/pdf',
+  '/playground',
+  '/tasks',
+  '/about',
+  '/cookbook',
+  '/privacy',
+  '/changelog',
+  '/tasks/redact-pdf',
+  '/tasks/ocr-scanned-pdf',
+  '/tasks/extract-text-from-pdf',
+  '/tasks/read-pdf-offline',
+  '/tasks/split-pdf-pages',
+  '/models/HuggingFaceTB/SmolLM2-135M-Instruct',
+];
+
 for (const width of [320, 360, 768]) {
-  for (const route of ['/', '/pdf', '/playground', '/tasks', '/tasks/ocr-scanned-pdf']) {
+  for (const route of overflowRoutes) {
     const { context, page, errors } = await open({ width, height: 900 });
     await visit(page, route, errors);
     const overflow = await page.evaluate(() => ({
