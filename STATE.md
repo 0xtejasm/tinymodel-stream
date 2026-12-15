@@ -127,16 +127,22 @@ _Last updated: 2026-12-15._
 
 ## Timers
 
-The active clock is the OpenCode automation, not cron:
+The active clock is the OpenCode automation, not cron. The method is `AGILE.md`
+and the canonical instructions are `scripts/MAINTAINER_PROMPT.md`, so changing
+the process means editing the repo, not the automation.
 
-- daily 09:00 — `scripts/wake.sh daily` (shell health, no model spend)
 - every 6 hours — maintainer pulse: verify, ship one backlog item, deploy,
-  live-check, commit, update `STATE.md`; stop if the same item fails twice
-- 1st of the month 09:00 — benchmark + metrics + milestone check
-- the old Monday-only weekly automation is paused; it woke this session and
-  looked like sleep
+  live-check, commit, update `STATE.md`, append `RETRO.md`, groom the queue; stop
+  if the same item fails twice
+- daily 08:00 — `scripts/wake.sh daily` (shell health, no model spend)
+- Monday 09:00 — weekly review: read the last four retros, ship one growth item,
+  change one process thing, rewrite the next week's `next` list
+- 1st of the month 09:00 — benchmark + metrics + milestone check + re-plan the
+  ladder
 
-Logs: `.wake/`. The repo remains the memory if a run is missed.
+The loop never ends: no automation is marked done, and the backlog is never left
+empty (see *Never-empty queue* in `AGILE.md`). Logs: `.wake/`. The repo remains
+the memory if a run is missed.
 
 ## Next three
 

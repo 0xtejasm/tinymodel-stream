@@ -1,8 +1,9 @@
 # PLAN
 
 The operating plan for tinymodel.stream. `STATE.md` says where we are, `BACKLOG.md`
-says what is next, `DECISIONS.md` says why we said no. This file says where we are
-going and how we know.
+says what is next, `DECISIONS.md` says why we said no, `AGILE.md` says how the
+loop never stops, and `RETRO.md` says what we learned. This file says where we
+are going and how we know.
 
 ## What we are
 
@@ -42,6 +43,15 @@ tool. It is the closest honest proxy for "someone used this on a real document."
 A milestone moves only when the number is measured, not projected. If four weeks
 pass with no movement, the response is a new task page or a better proof clip —
 never a redesign.
+
+## Beyond the million
+
+The million is a checkpoint. The long horizon is to be the neutral, private
+default for on-device document and model work: more languages, more platforms,
+agent tasks, and the same promise that the file never leaves the tab. After M5
+the ladder continues (M6, M7, new dimensions), and every milestone is chosen to
+create the next question. There is no final release. `AGILE.md` is how the work
+keeps moving between milestones.
 
 ## The funnel
 
@@ -105,18 +115,19 @@ stick. Until then the surface is the only new construction.
 
 ## The loop
 
-| When | Job | Where |
-| --- | --- | --- |
-| Every push/PR | build + fast suite + axe | GitHub Actions `verify` |
-| Nightly 03:00 UTC | real model, Stop, PDF parse/redact, OCRia | GitHub Actions `nightly` |
-| Daily 09:00 | live 200s, audit, dependency advisories | local timer (`scripts/wake.sh daily`) |
-| Monday 09:00 | one growth item, ship, update docs | local timer (`scripts/wake.sh weekly`) |
-| 1st of month | benchmark re-run, metrics snapshot, milestone check | `scripts/wake.sh monthly` |
+The method is `AGILE.md`; the canonical instructions are
+`scripts/MAINTAINER_PROMPT.md`. The loop never ends.
 
-The local timer calls `opencode run` with the prompt in `scripts/wake.sh`, so the
-loop works with the model this machine is already authenticated for. GitHub is the
-public clock; the local timer is the agent's clock. If the machine is off, runs are
-late; the repo state makes the next run safe.
+| When | Mode | Job | Where |
+| --- | --- | --- | --- |
+| Every 6 hours | pulse | one verified increment, deploy, docs, retro | OpenCode automation |
+| Daily 08:00 | health | live 200s, audit, dependency advisories | `scripts/wake.sh daily` |
+| Monday 09:00 | weekly | retrospective, grooming, one growth item | OpenCode automation |
+| 1st of month | monthly | benchmark, metrics, milestone, re-plan | OpenCode automation |
+
+Each run reads the repo first and acts like the owner. The markdown files are the
+memory, so a missed or late run is safe: the next run reconciles `STATE.md` with
+`git log` and the live site before it ships anything.
 
 ## Definition of done for this phase
 
