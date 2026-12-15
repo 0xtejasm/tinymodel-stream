@@ -36,7 +36,13 @@ async function open({ width = 1440, height = 900, colorScheme = 'dark' } = {}) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(`console: ${message.text()}`);
+    if (message.type() !== 'error') return;
+    const text = message.text();
+    // Cloudflare injects its Web Analytics beacon at the edge. The CSP blocks
+    // it, and the browser reports the blocked third-party script. That is the
+    // desired outcome, not an application error.
+    if (/cloudflareinsights\.com|\/cdn-cgi\/rum/.test(text)) return;
+    errors.push(`console: ${text}`);
   });
   return { context, page, errors };
 }
@@ -130,6 +136,28 @@ for (const [route, expected] of routes) {
   );
   eq('/tasks has no console errors', errors, []);
   await context.close();
+}
+
+/* ---------- no analytics beacon ---------- */
+
+{
+  for (const route of ['/', '/tasks/redact-pdf']) {
+    const { context, page, errors } = await open();
+    const beaconRequests = [];
+    page.on('request', (request) => {
+      const url = request.url();
+      if (/cloudflareinsights\.com|\/cdn-cgi\/rum/.test(url)) beaconRequests.push(url);
+    });
+    const response = await visit(page, route, errors);
+    eq(`${route} beacon requests`, beaconRequests, []);
+    const policy =
+      (await page
+        .locator('meta[http-equiv="Content-Security-Policy"]')
+        .getAttribute('content')) ?? '';
+    includes(`${route} blocks third-party scripts`, policy, "script-src 'self'");
+    eq(`${route} still answers 200`, response?.status(), 200);
+    await context.close();
+  }
 }
 
 /* ---------- landing contract ---------- */

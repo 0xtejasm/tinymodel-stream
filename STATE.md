@@ -9,17 +9,19 @@ _Last updated: 2026-12-15._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `5f09e19d-d3ff-4836-87de-59334d03df35`
-  (fast suite: 172/172 against https://tinymodel.stream)
-- Previous check: `a9ba8e96-4d13-48fe-89e3-638e9441ad27` (111/111), then
-  `b7c3c8f5-abc6-422f-be47-d2f625158ba1` (94/94).
+- Last verified live version: `e2283e58-a016-47d4-8831-72bfde96c1b6`
+  (fast suite: 178/178 against https://tinymodel.stream)
+- Previous check: `5f09e19d-d3ff-4836-87de-59334d03df35` (172/172), then
+  `a9ba8e96-4d13-48fe-89e3-638e9441ad27` (111/111).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (172 checks) + axe on 15 routes ×
+- `npm run verify` — build + fast browser suite (178 checks) + axe on 15 routes ×
   2 themes (0 violations). Passed locally and against production.
+- `npm run verify:full` — 178 fast + 12 full checks (real model load, Stop,
+  reload, follow-up, OCRia on a scan) + axe 0. Passed 2026-12-15.
 - `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-15.
 - PDF: text parse, thumbnails, rotate/reorder/delete/extract, redaction export
   (redacted page has zero text operators, unmarked page keeps its text), OCRia
@@ -45,6 +47,13 @@ _Last updated: 2026-12-15._
   finishes, only if local history is on; delete removes the index record and its
   message body, and turning local history off erases both. The browser suite
   proves two chats survive reload, rename persists, and delete leaves no body.
+- **No analytics beacon** — Cloudflare Web Analytics was being injected into
+  browser HTML at the edge even though the app has no snippet. HTML responses
+  now send `Cache-Control: no-transform`, which stops the injection, plus a
+  targeted CSP as a second lock. A browser load of `/`, `/playground`, `/pdf`,
+  a model page and a task page makes zero requests to `cloudflareinsights.com`
+  or `/cdn-cgi/rum`, and the suite fails if either returns. Compressible assets
+  detach `no-transform` so JS/CSS/fonts keep zstd/Brotli.
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
@@ -79,12 +88,17 @@ _Last updated: 2026-12-15._
   Until then the local timer is the active clock.
 - **No deploy secret in CI.** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
   are not GitHub secrets; `deploy.yml` skips automatic deploys until they are.
+- **Cloudflare Web Analytics is still enabled at the account level.** The
+  `no-transform` header suppresses the edge injection, but the clean fix is to
+  turn the site off under Cloudflare → Web Analytics (or run a token refresh
+  with analytics write and disable it). If a future header change drops
+  `no-transform`, the beacon returns; the fast suite catches it.
 - **Task page metadata is client-side.** The five task routes are real SolidJS
   pages and are listed in the sitemap, but the served HTML is the SPA shell;
   title, description and FAQ JSON-LD are set after JavaScript runs. Prerender
   these routes (and model routes) before treating them as fully crawlable.
-- **No metrics snapshot yet** — `METRICS.md` exists with the M0 baseline, but
-  the engine-download and Search Console numbers have not been read.
+- **Search Console is not connected.** Engine downloads were read from edge
+  aggregates on 2026-12-15; impressions, clicks and queries still have no source.
 - `scripts/connect-domain.sh` still describes the old Pages project and is
   unused. The domain is attached by `wrangler.jsonc`.
 

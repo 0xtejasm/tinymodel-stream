@@ -38,18 +38,24 @@ What this entry says: the surface gained local chat history, and the browser
 suite grew from 94 to 111 checks. The funnel numbers are still unread; that
 remains the first thing the next monthly run must fix or explain.
 
-## 2026-12-15 — five local PDF task pages shipped
+## 2026-12-15 — five local PDF task pages shipped; first edge numbers read
 
 | Metric | Value | Note |
 | --- | --- | --- |
-| Engine downloads (cumulative) | not yet read | Still no Analytics export |
+| Engine downloads (cumulative) | 15 | `/assets/liteparse_wasm_bg-*.wasm`, 2026-12-10 → 15, 147.8 MB edge egress |
+| Home requests (7 days) | 1,047 | Includes reloads and bots; not a people count |
+| `/pdf` requests (7 days) | 66 | The document tool's upper-bound traffic |
+| `/playground` requests (7 days) | 252 | The model surface |
+| Search Console | not connected | Impressions/clicks/queries unavailable |
 | Task pages shipped | 5 | `/tasks` + redact, OCR, extract text, split, offline |
-| Fast suite | 172/172 | local and production; axe 0 on 15 routes × 2 themes |
-| Live version | `5f09e19d-d3ff-4836-87de-59334d03df35` | deployed 2026-12-15 |
-| Ladder position | M0 (instrument) | unchanged |
+| Fast suite | 178/178 | local and production; axe 0 on 15 routes × 2 themes |
+| Full suite | 12/12 | real model load, Stop, reload, follow-up, OCRia; axe 0 |
+| Live version | `e2283e58-a016-47d4-8831-72bfde96c1b6` | deployed 2026-12-15 |
+| Ladder position | M0 (instrument) | 15 / 1,000 downloads to the next gate |
 
-What this entry says: the growth surface now exists. Five search-intent pages
-point at tools that already ship, each with an honest engine size and a limits
-section. Indexing and engine-download numbers are still unread; the next monthly
-run must replace "not yet read" with numbers or say exactly why they are
-unavailable.
+What this entry says: the growth surface now exists, and the first real funnel
+number is 15 engine downloads since launch. Five search-intent pages point at
+tools that already ship. The gap to 1,000 is a traffic problem, not a tool
+problem; task pages and the Android catalog are the paths being tested. The
+Cloudflare injection issue found while reading these aggregates is fixed in the
+same release (HTML is `no-transform` + CSP; zero beacon requests verified).

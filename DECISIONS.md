@@ -246,3 +246,29 @@ these routes stays on the backlog. The sitemap is updated now because the URLs
 are real and stable.
 _Reopen only if_ a task needs a different tool than the PDF studio, or if the
 pages start promising work the studio cannot do.
+
+## 2026-12-15 — no-transform stops an injected analytics beacon
+
+Reading the edge aggregates uncovered a promise break: Cloudflare Web Analytics
+was injecting `static.cloudflareinsights.com/beacon.min.js` into browser HTML,
+even though the app has no analytics snippet. The aggregate showed 613 requests
+to `/cdn-cgi/rum` in seven days, and a browser load of the live site confirmed
+the beacon. The app's own source had no reference to it; this was an
+account-level Cloudflare setting.
+
+The zone token available here can read aggregate request data but cannot change
+Web Analytics settings (the RUM API returns 403), so the fix is at the origin:
+HTML responses send `Cache-Control: no-transform`, which stops Cloudflare's HTML
+rewrite before it happens. A targeted CSP (`script-src 'self' 'unsafe-inline'
+'wasm-unsafe-eval'; worker-src 'self' blob:`) is a second lock if the injection
+ever returns. Browser loads of `/`, `/playground`, `/pdf`, a model page and a
+task page now make zero requests to `cloudflareinsights.com` or `/cdn-cgi/rum`,
+and the fast suite fails if either appears.
+
+`no-transform` also disables compression, so `_headers` detaches it for
+`/assets/*`, `/fonts/*`, `/android/*`, `/changelog.json` and `/sw.js`. A new
+compressible asset directory must be added to that list. The cleaner fix is to
+turn the Web Analytics site off in the Cloudflare dashboard; until then this is
+the enforced state.
+_Reopen only if_ the account-level Web Analytics toggle is disabled and the
+headers can be simplified, or if a full CSP is designed and `verify:full` passes.

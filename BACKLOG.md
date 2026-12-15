@@ -26,7 +26,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 - **Five local PDF task pages** (2026-12-15) — `/tasks` plus redact, OCR,
   extract text, split pages and read offline. Each page names its engine cost,
   states its limits, carries FAQ structured data and opens the real tool. No
-  page loads a model or engine on open; 172/172 checks, axe 0.
+  page loads a model or engine on open; 178/178 checks, axe 0.
+- **No analytics beacon** (2026-12-15) — Cloudflare was injecting Web Analytics
+  into browser HTML at the edge. HTML now sends `Cache-Control: no-transform`
+  (which stops the injection) and a targeted CSP; browser loads of `/`,
+  `/playground`, `/pdf`, a model page and a task page make zero requests to
+  `cloudflareinsights.com` or `/cdn-cgi/rum`. Assets keep compression.
 - **On-device history rail** (2026-12-14) — `/playground` lists saved chats
   grouped Today / 7 days / Older, with rename, delete and New chat; a column on
   wide screens, a drawer under 900px. Chats are stored only when local history
