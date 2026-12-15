@@ -1,0 +1,225 @@
+export interface LocalTask {
+  slug: string;
+  nav: string;
+  h1: string;
+  title: string;
+  description: string;
+  lede: string;
+  ctaLabel: string;
+  time: string;
+  engine: 'reader' | 'none';
+  engineNote: string;
+  steps: string[];
+  limits: string[];
+  faqs: { q: string; a: string }[];
+  related: string[];
+}
+
+/**
+ * Search-intent pages for work that already runs in the PDF studio. Each page
+ * describes only what the shipped tool does, names the download cost before it
+ * is paid, and links back to the tool. No page downloads anything on load.
+ */
+export const TASKS: LocalTask[] = [
+  {
+    slug: 'redact-pdf',
+    nav: 'Redact a PDF',
+    h1: 'Redact a PDF without uploading it',
+    title: 'Redact a PDF without uploading it · tinymodel.stream',
+    description:
+      'Black out names, account numbers and other sensitive text in a PDF entirely in your browser. The file is never uploaded, and the covered text is removed from the export.',
+    lede: 'Black out names, account numbers and anything else that must not travel with the file. The PDF opens in this tab, you drag a box over each item, and the export rebuilds that page as an image with the box burned in, so the hidden text cannot be selected.',
+    ctaLabel: 'Open a PDF to redact',
+    time: 'No account · no reading engine needed',
+    engine: 'none',
+    engineNote: 'Page edits use code already in the page, so there is no engine download before you start.',
+    steps: [
+      'Open the PDF in the local reader. It stays in this tab; the page never makes a request with the file.',
+      'Turn on Redact, then drag a box over each name, number or paragraph that must go.',
+      'Export a new PDF. The redacted page is rebuilt as an image with the boxes burned in, and the text layer for that page is dropped.',
+      'Open the export in a second viewer and try to select the hidden text before you send it.',
+    ],
+    limits: [
+      'The export is a new file. Your original PDF on disk is not modified, so keep it if you need an unredacted copy.',
+      'For a scan with no text layer, a box hides the pixels. Check the exported page in another viewer before relying on it.',
+      'This is a file tool, not legal advice or a compliance certification. Verify the output against your own requirement.',
+    ],
+    faqs: [
+      {
+        q: 'Is the PDF uploaded anywhere?',
+        a: 'No. The file is read in the tab. The only network requests the PDF page makes are for the optional reading engine, and redaction does not need it.',
+      },
+      {
+        q: 'Does redaction remove the text or just cover it?',
+        a: 'It rebuilds the page as an image with the box burned in and drops that page’s text layer, so selecting the export does not reveal the hidden text. The original file is untouched.',
+      },
+      {
+        q: 'Does it work on scanned documents?',
+        a: 'Yes, you can draw boxes over a scan. There is no text layer to remove, so the box covers the pixels. Check the export in another viewer.',
+      },
+    ],
+    related: ['extract-text-from-pdf', 'split-pdf-pages', 'read-pdf-offline'],
+  },
+  {
+    slug: 'ocr-scanned-pdf',
+    nav: 'OCR a scanned PDF',
+    h1: 'OCR a scanned PDF in your browser',
+    title: 'OCR a scanned PDF in your browser · tinymodel.stream',
+    description:
+      'Turn a scanned PDF into selectable text with OCRia-nano running in your browser. The scan is never uploaded. The OCR model is a one-time 7 MB download.',
+    lede: 'A scan is a picture, not text. OCRia-nano reads that picture in a worker on this device and gives you selectable text you can copy or download as Markdown. The scan never leaves the tab.',
+    ctaLabel: 'Open a scan to OCR',
+    time: 'One-time engine download · 15 MB wire, 30 MB on disk',
+    engine: 'reader',
+    engineNote:
+      'The reader engine is a one-time download: about 15 MB over the network (23 MB parser plus the 7 MB OCR model), 30 MB on disk, then cached.',
+    steps: [
+      'Open the scanned PDF, up to 60 MB. The page reads it locally.',
+      'Allow the one-time engine download. It is sized before it starts and cached for later visits.',
+      'Choose a page and run OCR. The 7 MB Latin OCR model reads the page image in a worker.',
+      'Copy the text, or download it as Markdown or plain text and correct the errors before you use it.',
+    ],
+    limits: [
+      'The bundled OCRia-nano model is for Latin-script text. It is not a multilingual OCR system.',
+      'Handwriting, faint scans and complex layouts produce errors. Always check names, numbers and dates against the page.',
+      'OCR runs page by page on your device, so a long scan takes time on a CPU-only machine.',
+    ],
+    faqs: [
+      {
+        q: 'Is OCR done on my device?',
+        a: 'Yes. The page image is passed to a worker in the same tab. No image or text is sent to a server.',
+      },
+      {
+        q: 'How large is the download?',
+        a: 'About 15 MB over the network the first time: a 23 MB WebAssembly parser compressed by the CDN plus the 7 MB OCR model. It takes about 30 MB on disk. Both are cached after that.',
+      },
+      {
+        q: 'Can I OCR just one page?',
+        a: 'Yes. OCR is offered per page, and you can stop it while it runs. The rest of the document is not processed.',
+      },
+    ],
+    related: ['extract-text-from-pdf', 'redact-pdf', 'read-pdf-offline'],
+  },
+  {
+    slug: 'extract-text-from-pdf',
+    nav: 'Extract text',
+    h1: 'Extract text from a PDF locally',
+    title: 'Extract text from a PDF locally · tinymodel.stream',
+    description:
+      'Copy text out of a PDF, page by page, or save the whole document as Markdown or plain text. Parsing happens in your browser; the PDF is never uploaded.',
+    lede: 'Pull the text layer out of a PDF, page by page, and copy it or save it as Markdown or plain text. The parser runs in a worker in this tab, so the document never goes to a server.',
+    ctaLabel: 'Open a PDF to extract text',
+    time: 'One-time engine download · 15 MB wire, 30 MB on disk',
+    engine: 'reader',
+    engineNote:
+      'The parser is a one-time download: about 8 MB over the network for the 23 MB engine, 23 MB on disk, then cached. Scanned pages need the separate 7 MB OCR model.',
+    steps: [
+      'Open the PDF, up to 60 MB. The first page renders while the parser loads.',
+      'Allow the one-time parser download. It is sized before it starts and cached after the first use.',
+      'Read the text panel, copy a single page, or download the document as .md or .txt.',
+      'If a page is a scan, run the separate OCR step to create text for it first.',
+    ],
+    limits: [
+      'Extraction reads the PDF text layer. A scan has none until you run OCR.',
+      'Reading order is approximated. Multi-column pages and tables can come out in a different order than the printed page.',
+      'The parser does not turn tables into spreadsheet cells or preserve every font and layout detail.',
+    ],
+    faqs: [
+      {
+        q: 'Where does the extracted text go?',
+        a: 'Nowhere until you copy or download it. The text is produced in the tab and is not sent to a server.',
+      },
+      {
+        q: 'Why is there a download before extraction?',
+        a: 'The parser is about 23 MB of WebAssembly. The site asks first, shows the network and disk size, and caches it for later documents.',
+      },
+      {
+        q: 'Can it read a scanned page?',
+        a: 'Not without OCR. The reader detects that a page has no text layer and offers the 7 MB OCR model as a separate step.',
+      },
+    ],
+    related: ['ocr-scanned-pdf', 'redact-pdf', 'split-pdf-pages'],
+  },
+  {
+    slug: 'read-pdf-offline',
+    nav: 'Read offline',
+    h1: 'Read a PDF offline in your browser',
+    title: 'Read a PDF offline in your browser · tinymodel.stream',
+    description:
+      'Cache the local PDF reader once, then open and read PDFs with the network off. No account, no server copy, and no request carries your document.',
+    lede: 'After one visit, the reader, its engine and the app shell are cached on your device. Open a PDF on a plane or with the network off. The file never needs to reach a server because it never does.',
+    ctaLabel: 'Cache the reader and open a PDF',
+    time: 'One-time engine download · 15 MB wire, 30 MB on disk',
+    engine: 'reader',
+    engineNote:
+      'The first visit downloads the reader engine: about 15 MB over the network, 30 MB on disk. After that the page and engine work offline.',
+    steps: [
+      'Visit the PDF page once and allow the engine download.',
+      'Let the page finish caching. The service worker stores the app shell; the browser keeps the engine files.',
+      'Turn off the network, then reopen the site or the installed app.',
+      'Open a PDF from your device and use the same reading, page and export tools.',
+    ],
+    limits: [
+      'The first use needs a connection for the engine and app shell. Offline support starts after that.',
+      'Clearing site data or the browser cache removes the offline copy; the next visit downloads it again.',
+      'Your PDF files are not stored by the site. They are opened into memory in the tab and are not kept after you close it.',
+    ],
+    faqs: [
+      {
+        q: 'Does it really work with no network?',
+        a: 'Yes, after the first load. The service worker caches the shell and the browser caches the engine; inference and document work then run locally.',
+      },
+      {
+        q: 'Is my PDF saved on the site?',
+        a: 'No. The site stores the app shell and engine, not your documents. A file you open lives in the tab and is released when you close it.',
+      },
+      {
+        q: 'How much space does the offline copy take?',
+        a: 'About 30 MB on disk for the reader engine, plus the small app shell. Your browser may report the cache under site data.',
+      },
+    ],
+    related: ['extract-text-from-pdf', 'ocr-scanned-pdf', 'redact-pdf'],
+  },
+  {
+    slug: 'split-pdf-pages',
+    nav: 'Split pages',
+    h1: 'Split a PDF or export selected pages',
+    title: 'Split a PDF or export selected pages · tinymodel.stream',
+    description:
+      'Keep the pages you need and drop the rest. Select, reorder, rotate or delete pages and export a new PDF, all in your browser. No upload and no reading engine.',
+    lede: 'Keep the pages you need and drop the rest. Tick a selection, reorder or rotate pages if the scan came in sideways, then export a new PDF. The original file on your disk is untouched.',
+    ctaLabel: 'Open a PDF to split',
+    time: 'No account · no reading engine needed',
+    engine: 'none',
+    engineNote: 'Page operations use code already in the page, so there is no engine download before you start.',
+    steps: [
+      'Open the PDF, up to 60 MB. Thumbnails render in the tab.',
+      'Tick the pages to keep, or use the current page for a single-page export.',
+      'Reorder, rotate or delete pages if the document needs it.',
+      'Export all pages or just the selection. A new PDF downloads from this tab.',
+    ],
+    limits: [
+      'The export writes a new file. Your original is not modified or replaced.',
+      'This is a one-selection export, not a batch splitter that produces many files in one run.',
+      'Some links, form fields or bookmarks may not survive a page rewrite. Check the exported copy.',
+    ],
+    faqs: [
+      {
+        q: 'Is the PDF uploaded to split it?',
+        a: 'No. Pages are copied and written into a new PDF in the tab. No request carries the file.',
+      },
+      {
+        q: 'Do I need to download the reading engine?',
+        a: 'No. Splitting, reordering, rotating and deleting use code already in the page. The engine is only for text and OCR.',
+      },
+      {
+        q: 'Can I export just one page?',
+        a: 'Yes. Choose the current page or tick individual pages, then export the selection.',
+      },
+    ],
+    related: ['redact-pdf', 'extract-text-from-pdf', 'read-pdf-offline'],
+  },
+];
+
+export const taskBySlug = (slug: string): LocalTask | undefined =>
+  TASKS.find((task) => task.slug === slug);

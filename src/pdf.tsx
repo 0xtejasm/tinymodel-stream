@@ -668,6 +668,9 @@ function PdfStudio() {
           Read the text, fix a scan with OCR, and change the pages: reorder, rotate, delete,
           redact. The file is opened in this tab and never uploaded.
         </p>
+        <p class="pdf-task-links">
+          <a href="/tasks">Step-by-step: redact, OCR, extract text or split pages →</a>
+        </p>
       </header>
 
       <Show when={!doc()}>

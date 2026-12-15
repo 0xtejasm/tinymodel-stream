@@ -59,6 +59,13 @@ const routes = [
   ['/changelog', 'Changelog'],
   ['/pdf', 'Your PDFs stay on your device.'],
   ['/privacy', 'Privacy, in plain words'],
+  ['/tasks', 'PDF tasks that never upload the file'],
+  ['/tasks/redact-pdf', 'Redact a PDF without uploading it'],
+  ['/tasks/ocr-scanned-pdf', 'OCR a scanned PDF in your browser'],
+  ['/tasks/extract-text-from-pdf', 'Extract text from a PDF locally'],
+  ['/tasks/read-pdf-offline', 'Read a PDF offline in your browser'],
+  ['/tasks/split-pdf-pages', 'Split a PDF or export selected pages'],
+  ['/tasks/does-not-exist', 'not found'],
   ['/does-not-exist', 'not found'],
 ];
 
@@ -69,6 +76,59 @@ for (const [route, expected] of routes) {
   const heading = (await page.locator('h1:visible').first().textContent().catch(() => '')) ?? '';
   includes(`${route} heading`, heading.toLowerCase(), expected.toLowerCase());
   eq(`${route} has no console errors`, errors, []);
+  await context.close();
+}
+
+/* ---------- local task pages ---------- */
+
+{
+  const titles = new Set();
+  for (const [route, needle] of [
+    ['/tasks/redact-pdf', 'Redact a PDF'],
+    ['/tasks/ocr-scanned-pdf', 'OCR a scanned PDF'],
+    ['/tasks/extract-text-from-pdf', 'Extract text from a PDF'],
+    ['/tasks/read-pdf-offline', 'Read a PDF offline'],
+    ['/tasks/split-pdf-pages', 'Split a PDF'],
+  ]) {
+    const { context, page, errors } = await open();
+    const engineRequests = [];
+    page.on('request', (request) => {
+      const url = request.url();
+      if (url.includes('huggingface.co') || url.includes('assets.tinymodel.stream')) {
+        engineRequests.push(url);
+      }
+    });
+    await visit(page, route, errors);
+    const title = await page.title();
+    includes(`${route} title`, title, needle);
+    titles.add(title);
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    eq(`${route} canonical`, canonical, `https://tinymodel.stream${route}`);
+    const description =
+      (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
+    ok(`${route} has a description`, description.length > 80, description);
+    eq(`${route} loads no model or engine`, engineRequests, []);
+    const cta = await page.locator('.task-actions a.btn').first().getAttribute('href');
+    eq(`${route} opens the PDF tool`, cta, '/pdf');
+    const jsonld = (await page.locator('script#task-jsonld').textContent()) ?? '';
+    includes(`${route} FAQ structured data`, jsonld, 'FAQPage');
+    await context.close();
+  }
+  eq('task page titles are unique', titles.size, 5);
+
+  const { context, page, errors } = await open();
+  await visit(page, '/tasks', errors);
+  eq('/tasks lists five tasks', await page.locator('.task-card').count(), 5);
+  const links = await page
+    .locator('.task-card')
+    .evaluateAll((items) => items.map((item) => item.getAttribute('href')));
+  ok(
+    '/tasks links every task',
+    links.length === 5 &&
+      links.every((href) => typeof href === 'string' && href.startsWith('/tasks/')),
+    links.join(', '),
+  );
+  eq('/tasks has no console errors', errors, []);
   await context.close();
 }
 
@@ -461,7 +521,7 @@ for (const [route, expected] of routes) {
 /* ---------- no horizontal overflow ---------- */
 
 for (const width of [320, 360, 768]) {
-  for (const route of ['/', '/pdf', '/playground']) {
+  for (const route of ['/', '/pdf', '/playground', '/tasks', '/tasks/ocr-scanned-pdf']) {
     const { context, page, errors } = await open({ width, height: 900 });
     await visit(page, route, errors);
     const overflow = await page.evaluate(() => ({

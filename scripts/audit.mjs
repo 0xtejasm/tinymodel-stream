@@ -45,6 +45,12 @@ const routes = [
   '/changelog',
   '/pdf',
   '/privacy',
+  '/tasks',
+  '/tasks/redact-pdf',
+  '/tasks/ocr-scanned-pdf',
+  '/tasks/extract-text-from-pdf',
+  '/tasks/read-pdf-offline',
+  '/tasks/split-pdf-pages',
   '/does-not-exist',
 ];
 const themes = ['dark', 'light'];

@@ -4036,6 +4036,195 @@ body:has(#playground:not([hidden])) .playground {
   text-wrap: pretty;
 }
 
+.pdf-task-links {
+  margin: 0.7rem 0 0;
+  font-size: 0.8rem;
+}
+
+.pdf-task-links a {
+  color: var(--ink-faint);
+  text-decoration: none;
+  border-bottom: 1px solid var(--hairline);
+  transition: color var(--motion-base) var(--ease-out);
+}
+
+.pdf-task-links a:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+/* ---------- local PDF task pages ---------- */
+
+.task-page {
+  padding: clamp(2.5rem, 7vw, 5rem) 0 1rem;
+  max-width: 64rem;
+}
+
+.task-lede {
+  margin: 0.9rem 0 0;
+  max-width: 46rem;
+  font-size: clamp(0.95rem, 1.4vw, 1.06rem);
+  line-height: 1.65;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.2rem;
+  margin-top: 1.5rem;
+}
+
+.task-fine {
+  max-width: 36rem;
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.task-facts {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+}
+
+.task-facts strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 0.9rem;
+  margin-top: 2.2rem;
+}
+
+.task-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.25rem 1.2rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-raised);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color var(--motion-base) var(--ease-out),
+    background var(--motion-base) var(--ease-out),
+    transform var(--motion-base) var(--ease-out);
+}
+
+.task-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-overlay);
+  transform: translateY(-2px);
+}
+
+.task-card h2 {
+  margin: 0.15rem 0 0;
+  font-size: 1.02rem;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.task-card p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.task-card-meta {
+  margin-top: auto;
+  padding-top: 0.7rem;
+  color: var(--ink-faint);
+  font-size: 0.72rem;
+}
+
+.task-section {
+  margin-top: 2.2rem;
+  max-width: 52rem;
+}
+
+.task-section h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.task-note,
+.task-section > p {
+  color: var(--ink-muted);
+  line-height: 1.65;
+  font-size: 0.92rem;
+}
+
+.task-steps,
+.task-limits {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--ink-muted);
+  line-height: 1.65;
+  font-size: 0.92rem;
+}
+
+.task-steps li,
+.task-limits li {
+  margin: 0.45rem 0;
+  padding-left: 0.2rem;
+}
+
+.task-steps li::marker {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+
+.task-limits li::marker {
+  color: var(--warning);
+}
+
+.task-faq {
+  max-width: 48rem;
+}
+
+.task-related .task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.task-list a {
+  color: var(--link);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.task-list a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 560px) {
+  .task-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .task-page {
+    padding-top: 2rem;
+  }
+}
+
 /* Empty state */
 
 .pdf-drop {

@@ -221,3 +221,28 @@ The signal is a pointer, not a rank. It cannot promote a model into the catalog;
 eligibility and measurement still decide that.
 _Reopen only if_ X offers an anonymous, stable trends endpoint, or a paid token
 is approved for curation.
+
+## 2026-12-15 — task pages route to shipped work, not future promises
+
+The five search-intent pages are redact, OCR, extract text, split pages and read
+offline. Every one maps to a capability the PDF studio already ships, so a
+visitor who arrives from a search result can do the job in the next click. No
+page advertises an unbuilt pipeline or a model score that has not been measured.
+
+Each page states the engine cost before it is paid (about 15 MB over the
+network, 30 MB on disk, or "no engine needed" for page edits), carries a
+"What it does not do" section, and uses FAQ content that matches the page. The
+pages are static routes with one canonical URL each and no model or engine
+request on load; the suite proves that last part by watching the network.
+
+The task page is a router, not a second product. It links to `/pdf` rather than
+embedding a duplicate studio, so there is one redaction path, one OCR path and
+one place to fix a bug. Related-task links and the cookbook cross-link keep the
+five pages from becoming orphans.
+
+Per-route HTML is still the SPA shell; title, description and FAQ JSON-LD are set
+after JavaScript runs. That is honest but not ideal for crawlers, so prerendering
+these routes stays on the backlog. The sitemap is updated now because the URLs
+are real and stable.
+_Reopen only if_ a task needs a different tool than the PDF studio, or if the
+pages start promising work the studio cannot do.

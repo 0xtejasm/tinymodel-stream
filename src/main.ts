@@ -22,6 +22,8 @@ import { loadChangelog } from './changelog-data';
 import { mountLatestUpdate } from './latest-update';
 import { mountConsent } from './consent';
 import { renderPrivacyPage } from './privacy';
+import { renderTasksPage } from './task-pages';
+import { taskBySlug } from './tasks';
 import { canStoreActivity, localCacheNames } from './consent-store';
 
 interface ChatMessage {
@@ -80,6 +82,12 @@ const isCookbook = routePath === '/cookbook';
 const isChangelog = routePath === '/changelog';
 const isPrivacy = routePath === '/privacy';
 const isPdf = routePath === '/pdf';
+const isTasksIndex = routePath === '/tasks';
+const taskSlug = routePath.startsWith('/tasks/')
+  ? decodeURIComponent(routePath.slice('/tasks/'.length))
+  : null;
+const task = taskSlug !== null ? taskBySlug(taskSlug) : undefined;
+const isTasks = isTasksIndex || task !== undefined;
 const modelDetailId = routePath.startsWith('/models/')
   ? decodeURIComponent(routePath.slice('/models/'.length))
   : null;
@@ -90,6 +98,7 @@ const isNotFound =
   !isChangelog &&
   !isPrivacy &&
   !isPdf &&
+  !isTasks &&
   modelDetailId === null &&
   routePath !== '' &&
   routePath !== '/';
@@ -105,6 +114,7 @@ const cookbookEl = document.querySelector<HTMLElement>('#cookbook-page')!;
 const changelogEl = document.querySelector<HTMLElement>('#changelog-page')!;
 const privacyEl = document.querySelector<HTMLElement>('#privacy-page')!;
 const pdfEl = document.querySelector<HTMLElement>('#pdf-page')!;
+const tasksEl = document.querySelector<HTMLElement>('#tasks-page')!;
 const notFoundEl = document.querySelector<HTMLElement>('#not-found')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
@@ -124,6 +134,7 @@ function applyRoute(): void {
     !isChangelog &&
     !isPrivacy &&
     !isPdf &&
+    !isTasks &&
     !isNotFound &&
     modelDetailId === null;
   landingSections.forEach((el) => {
@@ -136,6 +147,7 @@ function applyRoute(): void {
   changelogEl.hidden = !isChangelog;
   privacyEl.hidden = !isPrivacy;
   pdfEl.hidden = !isPdf;
+  tasksEl.hidden = !isTasks;
   notFoundEl.hidden = !isNotFound;
 
   if (isPlayground) {
@@ -160,6 +172,16 @@ function applyRoute(): void {
       'Read, redact and rearrange PDFs in your browser. OCRia-nano OCR runs locally; files are never uploaded.',
     );
     void import('./pdf').then((module) => module.renderPdfStudio(pdfEl));
+  } else if (isTasks) {
+    if (task) {
+      setPageMeta(task.title, task.description);
+    } else {
+      setPageMeta(
+        'Local PDF tasks · tinymodel.stream',
+        'Five PDF jobs that run entirely in your browser: redact, OCR, extract text, split pages, and read offline. No uploads, no account.',
+      );
+    }
+    renderTasksPage(tasksEl, task ? task.slug : null);
   } else if (isPrivacy) {
     renderPrivacyPage(privacyEl);
     setPageMeta(

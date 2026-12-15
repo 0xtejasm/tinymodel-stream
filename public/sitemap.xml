@@ -25,6 +25,30 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://tinymodel.stream/tasks</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://tinymodel.stream/tasks/redact-pdf</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://tinymodel.stream/tasks/ocr-scanned-pdf</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://tinymodel.stream/tasks/extract-text-from-pdf</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://tinymodel.stream/tasks/read-pdf-offline</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://tinymodel.stream/tasks/split-pdf-pages</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://tinymodel.stream/privacy</loc>
     <changefreq>yearly</changefreq>
   </url>

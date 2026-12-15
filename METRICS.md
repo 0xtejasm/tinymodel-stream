@@ -37,3 +37,19 @@ say exactly why they are unavailable.
 What this entry says: the surface gained local chat history, and the browser
 suite grew from 94 to 111 checks. The funnel numbers are still unread; that
 remains the first thing the next monthly run must fix or explain.
+
+## 2026-12-15 — five local PDF task pages shipped
+
+| Metric | Value | Note |
+| --- | --- | --- |
+| Engine downloads (cumulative) | not yet read | Still no Analytics export |
+| Task pages shipped | 5 | `/tasks` + redact, OCR, extract text, split, offline |
+| Fast suite | 172/172 | local and production; axe 0 on 15 routes × 2 themes |
+| Live version | `5f09e19d-d3ff-4836-87de-59334d03df35` | deployed 2026-12-15 |
+| Ladder position | M0 (instrument) | unchanged |
+
+What this entry says: the growth surface now exists. Five search-intent pages
+point at tools that already ship, each with an honest engine size and a limits
+section. Indexing and engine-download numbers are still unread; the next monthly
+run must replace "not yet read" with numbers or say exactly why they are
+unavailable.

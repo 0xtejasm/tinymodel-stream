@@ -3,24 +3,24 @@
 Where the project actually is. Read this first; reconcile it with `git log` and
 the live site before believing it.
 
-_Last updated: 2026-12-14._
+_Last updated: 2026-12-15._
 
 ## Live
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `a9ba8e96-4d13-48fe-89e3-638e9441ad27`
-  (fast suite: 111/111 against https://tinymodel.stream)
-- Previous check: `b7c3c8f5-abc6-422f-be47-d2f625158ba1` (94/94), then
-  `a48f49cb-ae57-4dad-b721-79a2d0d7238c` (82/82).
+- Last verified live version: `5f09e19d-d3ff-4836-87de-59334d03df35`
+  (fast suite: 172/172 against https://tinymodel.stream)
+- Previous check: `a9ba8e96-4d13-48fe-89e3-638e9441ad27` (111/111), then
+  `b7c3c8f5-abc6-422f-be47-d2f625158ba1` (94/94).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (111 checks) + axe on 9 routes ×
-  2 themes. Passed locally and freed its port cleanly.
-- `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-13.
+- `npm run verify` — build + fast browser suite (172 checks) + axe on 15 routes ×
+  2 themes (0 violations). Passed locally and against production.
+- `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-15.
 - PDF: text parse, thumbnails, rotate/reorder/delete/extract, redaction export
   (redacted page has zero text operators, unmarked page keeps its text), OCRia
   on a scan.
@@ -48,6 +48,12 @@ _Last updated: 2026-12-14._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
+- **Five local PDF task pages** — `/tasks` and one page per job: redact, OCR,
+  extract text, split pages, read offline. Each page names its engine cost (or
+  says none is needed), states what it cannot do, carries FAQ structured data,
+  and links to the real tool. No page loads a model or engine on open. The five
+  routes are in the sitemap and the test suite proves unique titles, canonical
+  URLs, no engine requests, and no horizontal overflow at 320/360/768px.
 - **Trending, kept out of the product** — `npm run trending` writes
   `TRENDING.md` from Hugging Face's public API: ungated repos, known licenses,
   real artifacts. It is a curation worksheet; nothing in it is measured or
@@ -73,7 +79,10 @@ _Last updated: 2026-12-14._
   Until then the local timer is the active clock.
 - **No deploy secret in CI.** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
   are not GitHub secrets; `deploy.yml` skips automatic deploys until they are.
-- **No task pages yet** — the growth engine from `PLAN.md` is not built.
+- **Task page metadata is client-side.** The five task routes are real SolidJS
+  pages and are listed in the sitemap, but the served HTML is the SPA shell;
+  title, description and FAQ JSON-LD are set after JavaScript runs. Prerender
+  these routes (and model routes) before treating them as fully crawlable.
 - **No metrics snapshot yet** — `METRICS.md` exists with the M0 baseline, but
   the engine-download and Search Console numbers have not been read.
 - `scripts/connect-domain.sh` still describes the old Pages project and is
@@ -81,11 +90,14 @@ _Last updated: 2026-12-14._
 
 ## Timers
 
-Registered with the local scheduler (Asia/Kolkata):
+The active clock is the OpenCode automation, not cron:
 
-- daily 09:00 — `scripts/wake.sh daily` (shell, no model spend)
-- Monday 09:00 — one backlog item, shipped
-- 1st 09:00 — benchmark + metrics + milestone check
+- daily 09:00 — `scripts/wake.sh daily` (shell health, no model spend)
+- every 6 hours — maintainer pulse: verify, ship one backlog item, deploy,
+  live-check, commit, update `STATE.md`; stop if the same item fails twice
+- 1st of the month 09:00 — benchmark + metrics + milestone check
+- the old Monday-only weekly automation is paused; it woke this session and
+  looked like sleep
 
 Logs: `.wake/`. The repo remains the memory if a run is missed.
 
@@ -93,7 +105,8 @@ Logs: `.wake/`. The repo remains the memory if a run is missed.
 
 1. Run inspector with real stages and the tok/s chip (Mon 28 Dec).
 2. Mobile and keyboard pass (Mon 11 Jan).
-3. Push the workflows and set the two Cloudflare secrets.
+3. Prerender task and model routes, then push the workflows and set the two
+   Cloudflare secrets.
 
 ## Commands
 

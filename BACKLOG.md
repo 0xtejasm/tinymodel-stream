@@ -16,8 +16,6 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 - Four agentic task cards with local pipelines and downloadable artifacts
   (Mon 4 Jan).
-- Five task pages for search intent — the growth engine, resumed after the
-  surface lands.
 - Prerender model and task routes for per-route metadata.
 - Metrics snapshot from Search Console + Cloudflare aggregates.
 - Email capture with double opt-in, after 10k monthly visits.
@@ -25,6 +23,10 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Five local PDF task pages** (2026-12-15) — `/tasks` plus redact, OCR,
+  extract text, split pages and read offline. Each page names its engine cost,
+  states its limits, carries FAQ structured data and opens the real tool. No
+  page loads a model or engine on open; 172/172 checks, axe 0.
 - **On-device history rail** (2026-12-14) — `/playground` lists saved chats
   grouped Today / 7 days / Older, with rename, delete and New chat; a column on
   wide screens, a drawer under 900px. Chats are stored only when local history
