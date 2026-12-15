@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# The agent's clock.
+# The agent's clock. The OpenCode automations are the primary clock; this is the
+# manual fallback and the daily health job.
 #
 #   scripts/wake.sh daily     health, audit, live routes        (no model spend)
 #   scripts/wake.sh weekly    one backlog item, shipped + pushed
 #   scripts/wake.sh monthly   benchmark + metrics + milestone
 #
-# `weekly` and `monthly` call `opencode run` with the standing prompt, so they
-# work wherever this machine is authenticated. Logs land in `.wake/`.
+# `weekly` and `monthly` call `opencode run` with the standing prompt in
+# scripts/MAINTAINER_PROMPT.md, so the process lives in the repo. Logs land in
+# `.wake/`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -42,7 +44,7 @@ case "$mode" in
       --model "$model" \
       "${prompt}
 
-Mode for this run: ${mode}. Start by reading PLAN.md, STATE.md, BACKLOG.md and DECISIONS.md in $(pwd)." \
+Mode for this run: ${mode}. Work in $(pwd); the repo is the memory and the loop never ends." \
       >>"$log" 2>&1
     ;;
 
