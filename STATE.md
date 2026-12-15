@@ -9,19 +9,20 @@ _Last updated: 2026-12-15._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `1191fcac-bde8-419d-aa34-b1229cac7fe4`
-  (fast suite: 212/212 against https://tinymodel.stream)
-- Previous check: `a6444171-67b8-4a09-b196-b034c4bba8f4` (178/178), then
-  `e2283e58-a016-47d4-8831-72bfde96c1b6` (178/178).
+- Last verified live version: `94797acb-e628-412a-91cd-4646b451c75f`
+  (fast suite: 282/282 against https://tinymodel.stream, including raw-response
+  checks for every prerendered route and the sitemap)
+- Previous check: `1191fcac-bde8-419d-aa34-b1229cac7fe4` (212/212), then
+  `a6444171-67b8-4a09-b196-b034c4bba8f4` (178/178).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (212 checks) + axe on 15 routes ×
+- `npm run verify` — build + fast browser suite (282 checks) + axe on 15 routes ×
   2 themes and the shortcut map × 2 themes (0 violations). Passed locally and
   against production.
-- `npm run verify:full` — 212 fast + 15 full checks (real model load, Stop,
+- `npm run verify:full` — 282 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
   2026-12-15.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
@@ -81,6 +82,13 @@ _Last updated: 2026-12-15._
   and links to the real tool. No page loads a model or engine on open. The five
   routes are in the sitemap and the test suite proves unique titles, canonical
   URLs, no engine requests, and no horizontal overflow at 320/360/768px.
+- **Crawlable model and task routes** — `scripts/prerender.mjs` writes a real
+  response for `/tasks`, all five task pages and all eight model pages. The raw
+  HTML carries the route's title, description, canonical, FAQ or
+  `SoftwareApplication` JSON-LD and body copy; JavaScript re-renders the same
+  content over it. The sitemap is generated from the same data (21 URLs) at
+  build time, so it cannot drift from the catalog. `vite preview` maps clean
+  URLs to the same `.html` files Cloudflare Assets serves.
 - **Trending, kept out of the product** — `npm run trending` writes
   `TRENDING.md` from Hugging Face's public API: ungated repos, known licenses,
   real artifacts. It is a curation worksheet; nothing in it is measured or
@@ -111,10 +119,14 @@ _Last updated: 2026-12-15._
   turn the site off under Cloudflare → Web Analytics (or run a token refresh
   with analytics write and disable it). If a future header change drops
   `no-transform`, the beacon returns; the fast suite catches it.
-- **Task page metadata is client-side.** The five task routes are real SolidJS
-  pages and are listed in the sitemap, but the served HTML is the SPA shell;
-  title, description and FAQ JSON-LD are set after JavaScript runs. Prerender
-  these routes (and model routes) before treating them as fully crawlable.
+- **The remaining static routes still ship the SPA shell.** `/tasks`, the five
+  task pages and all eight model pages are now prerendered with their own
+  title, description, canonical, JSON-LD and body copy. `/playground`, `/about`,
+  `/cookbook`, `/changelog`, `/pdf` and `/privacy` still return the home
+  canonical until the next prerender pass.
+- **Unknown paths are soft 404s.** `/does-not-exist` returns HTTP 200 with the
+  shell and a client-side "Page not found". A real 404 needs an asset-routing
+  rule or a small Worker; it is queued, not claimed as fixed.
 - **WebKit has not been run.** `firefox` is installed and `npm run
   verify:firefox` passes 16/16; `playwright install webkit` downloaded the
   binary, but it refuses to launch because the host is missing 101 system
@@ -146,10 +158,10 @@ the memory if a run is missed.
 
 ## Next three
 
-1. Prerender task and model routes so a non-JS crawler sees real metadata.
-2. Four agentic task cards with local pipelines and downloadable artifacts.
-3. Push the workflows and set the two Cloudflare secrets; disable Web Analytics
-   at the account level so the `no-transform` workaround can be simplified.
+1. Four agentic task cards with local pipelines and downloadable artifacts.
+2. Metrics snapshot from Search Console + Cloudflare aggregates.
+3. Prerender the remaining static routes and add a real 404 path; then push the
+   workflows and set the two Cloudflare secrets when the token allows it.
 
 ## Commands
 

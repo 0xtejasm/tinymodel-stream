@@ -51,3 +51,38 @@ Try next:
 - Keep the weekly retro real: one process change per week, measured next month.
 - When the queue is empty, audit the funnel against the non-negotiables instead
   of inventing a redesign.
+
+## 2026-12-15 — pulse
+
+Shipped:
+- Prerendered `/tasks`, all five task pages and all eight model pages. Raw HTML
+  now carries the route title, description, canonical, JSON-LD and body copy;
+  the sitemap is generated from the same data (21 URLs).
+- A repeatable raw-response test for every prerendered route, plus a check that
+  the client does not leave two FAQ scripts behind.
+
+Worked:
+- Building from `src/tasks.ts` and `src/models.ts` with Vite's own transform kept
+  the prerenderer honest: it reads the same data the app renders, not a copy.
+- Testing the raw response found the real failure mode the browser suite hid:
+  the raw route was canonicalised to the homepage. Four assertions now fail if
+  that returns.
+- Cloudflare's default asset handling already mapped `/tasks/redact-pdf` to
+  `/tasks/redact-pdf.html`; `wrangler dev` proved it before the deploy, so no
+  routing config or Worker was added.
+
+Slowed us:
+- Solid `render` appends a new root; prerendered task markup made ten cards
+  instead of five. Clearing the root before rendering is the fix, and the test
+  now asserts the rendered count, not just that a card exists.
+- The prerendered model page removed `#copy-prompts`, which `main.ts` queried at
+  module load. The dead listener was legacy (the component owns copy now), so it
+  was deleted rather than reintroducing a no-op button.
+- `transformWithEsbuild` is deprecated in Vite 8; the script uses
+  `transformWithOxc` instead.
+
+Try next:
+- Prerender the six remaining static routes and add a real 404 response; every
+  route should stop shipping the home canonical.
+- Connect Search Console and submit the 21-URL sitemap before trusting
+  impressions or query data.

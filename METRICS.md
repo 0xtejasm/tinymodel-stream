@@ -91,3 +91,21 @@ What this entry says: the quality surface is now tested on a second engine and
 at the narrow widths that most search traffic arrives on. WebKit was downloaded
 but cannot launch without 101 host packages, so Firefox is the second engine;
 that limit is written down rather than glossed over.
+
+## 2026-12-15 — prerendered task and model routes shipped
+
+| Metric | Value | Note |
+| --- | --- | --- |
+| Engine downloads (cumulative) | 15 | unchanged; no new edge export this pulse |
+| Fast suite | 282/282 | 70 new checks: raw HTML, JSON-LD, body copy and sitemap for 14 routes |
+| Full suite | 282 fast + 15 full | real model load, Stop, reload, follow-up, run inspector, OCRia |
+| Firefox suite | 16/16 | six routes, shortcut map, 360px overflow |
+| Axe | 0 | 15 routes × 2 themes + shortcut map × 2 themes |
+| Prerendered routes | 14 | `/tasks`, 5 task pages, 8 model pages |
+| Sitemap URLs | 21 | generated at build from the catalog; model pages included |
+| Live version | `94797acb-e628-412a-91cd-4646b451c75f` | deployed 2026-12-15 |
+| Ladder position | M0 (instrument) | 15 / 1,000 downloads to the next gate |
+
+What this entry says: the content that already existed is now findable without
+JavaScript. The download count did not move, and this pulse does not pretend it
+did; it removes a technical reason the next visitor could not arrive.

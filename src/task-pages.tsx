@@ -1,6 +1,12 @@
 import { For, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
-import { TASKS, taskBySlug, type LocalTask } from './tasks';
+import {
+  TASKS,
+  TASK_INDEX_FINE,
+  TASK_INDEX_LEDE,
+  taskBySlug,
+  type LocalTask,
+} from './tasks';
 
 function TaskCard(props: { task: LocalTask }) {
   const engineLabel = (task: LocalTask): string =>
@@ -23,16 +29,10 @@ function TaskIndex() {
       <a class="back-link" href="/">← tinymodel.stream</a>
       <p class="mono-label">Local document work</p>
       <h1 class="detail-name">PDF tasks that never upload the file</h1>
-      <p class="task-lede">
-        Five document jobs that run in this tab: redact, OCR, extract text, split pages, and
-        read offline. No account, no server copy, and no request carries your PDF.
-      </p>
+      <p class="task-lede">{TASK_INDEX_LEDE}</p>
       <div class="task-actions">
         <a class="btn primary" href="/pdf">Open a PDF</a>
-        <span class="task-fine">
-          Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk.
-          Page edits and splits need no engine.
-        </span>
+        <span class="task-fine">{TASK_INDEX_FINE}</span>
       </div>
       <div class="task-grid">
         <For each={TASKS}>{(task) => <TaskCard task={task} />}</For>
@@ -63,6 +63,9 @@ function TaskPage(props: { task: LocalTask }) {
         acceptedAnswer: { '@type': 'Answer', text: faq.a },
       })),
     };
+    // The prerendered route already carries the same structured data. Replace
+    // it instead of adding a second script with the same id.
+    document.getElementById('task-jsonld')?.remove();
     const script = document.createElement('script');
     script.type = 'application/ld+json';
     script.id = 'task-jsonld';
@@ -139,5 +142,8 @@ function TaskPage(props: { task: LocalTask }) {
 /** Renders the index at /tasks, or one task page at /tasks/<slug>. */
 export function renderTasksPage(root: HTMLElement, slug: string | null): void {
   const task = slug ? taskBySlug(slug) : undefined;
+  // The route may arrive with prerendered markup; Solid appends a new root, so
+  // clear the response first instead of rendering a second copy.
+  root.replaceChildren();
   render(() => (task ? <TaskPage task={task} /> : <TaskIndex />), root);
 }

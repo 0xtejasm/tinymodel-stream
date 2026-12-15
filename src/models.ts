@@ -154,3 +154,12 @@ export const REFERENCE_SCORES: [string, string][] = [
 ];
 
 export const DEFAULT_MODEL = MODELS[1].id;
+
+/** The title and description used by both the app and the prerenderer. */
+export const modelPageTitle = (model: ModelInfo | undefined): string =>
+  `${model?.name ?? 'Model'} · tinymodel.stream`;
+
+export const modelPageDescription = (model: ModelInfo | undefined): string =>
+  model
+    ? `${model.name}: ${model.params} parameters, ${model.approxSize} download. ${model.note} Runs entirely in your browser.`
+    : 'That model is not in the catalog.';

@@ -1,5 +1,5 @@
 import './style.css';
-import { DEFAULT_MODEL, MODELS } from './models';
+import { DEFAULT_MODEL, MODELS, modelPageDescription, modelPageTitle } from './models';
 import { renderCookbook } from './cookbook';
 import { renderAboutPage } from './about';
 import { renderChangelogPage } from './changelog';
@@ -24,7 +24,7 @@ import { mountLatestUpdate } from './latest-update';
 import { mountConsent } from './consent';
 import { renderPrivacyPage } from './privacy';
 import { renderTasksPage } from './task-pages';
-import { taskBySlug } from './tasks';
+import { TASK_INDEX_DESCRIPTION, TASK_INDEX_TITLE, taskBySlug } from './tasks';
 import { canStoreActivity, localCacheNames } from './consent-store';
 
 interface ChatMessage {
@@ -37,7 +37,6 @@ import type { BenchmarkEntry, Device, EvalEntry, RunStage, RunSummary } from './
 const benchResult = document.querySelector<HTMLDivElement>('#bench-result')!;
 const benchResultText = document.querySelector<HTMLSpanElement>('#bench-result-text')!;
 const copyBenchBtn = document.querySelector<HTMLButtonElement>('#copy-bench')!;
-const copyPromptsBtn = document.querySelector<HTMLButtonElement>('#copy-prompts')!;
 const form = document.querySelector<HTMLFormElement>('#composer')!;
 const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
 const sendBtn = document.querySelector<HTMLButtonElement>('#send')!;
@@ -177,10 +176,7 @@ function applyRoute(): void {
     if (task) {
       setPageMeta(task.title, task.description);
     } else {
-      setPageMeta(
-        'Local PDF tasks · tinymodel.stream',
-        'Five PDF jobs that run entirely in your browser: redact, OCR, extract text, split pages, and read offline. No uploads, no account.',
-      );
+      setPageMeta(TASK_INDEX_TITLE, TASK_INDEX_DESCRIPTION);
     }
     renderTasksPage(tasksEl, task ? task.slug : null);
   } else if (isPrivacy) {
@@ -196,12 +192,7 @@ function applyRoute(): void {
     setPageMeta('Page not found · tinymodel.stream', 'That page does not exist.');
   } else if (modelDetailId !== null) {
     const model = MODELS.find((entry) => entry.id === modelDetailId);
-    setPageMeta(
-      `${model?.name ?? 'Model'} · tinymodel.stream`,
-      model
-        ? `${model.name}: ${model.params} parameters, ${model.approxSize} download. ${model.note} Runs entirely in your browser.`
-        : 'That model is not in the catalog.',
-    );
+    setPageMeta(modelPageTitle(model), modelPageDescription(model));
     renderModelDetailPage(document.querySelector<HTMLElement>('#model-detail')!, modelDetailId, {
       readBenchmarks,
       readEvals,
@@ -407,7 +398,6 @@ let benchmark: {
   details: { prompt: string; score: number }[];
 } | null = null;
 let lastBenchSummary = '';
-let currentExamples: string[] = [];
 let sessionTurns = 0;
 let sessionTokens = 0;
 
@@ -1647,20 +1637,6 @@ copyPromptLinkBtn.addEventListener('click', () => {
   })();
 });
 
-
-copyPromptsBtn.addEventListener('click', () => {
-  void (async () => {
-    try {
-      await navigator.clipboard.writeText(currentExamples.join('\n'));
-      copyPromptsBtn.textContent = 'Copied';
-    } catch {
-      copyPromptsBtn.textContent = 'Copy failed';
-    }
-    window.setTimeout(() => {
-      copyPromptsBtn.textContent = 'Copy all';
-    }, 1500);
-  })();
-});
 
 copyBenchBtn.addEventListener('click', () => {
   void (async () => {

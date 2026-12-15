@@ -4,13 +4,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Prerender model and task routes for per-route metadata.** The served HTML
-   is the SPA shell; title, description and FAQ JSON-LD are set after JS runs.
-   _Done when_ a crawler that does not execute JavaScript sees each route's real
-   title, description, canonical and structured data in the response body.
-2. **Four agentic task cards** with local pipelines and downloadable artifacts
+1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-3. **Metrics snapshot** from Search Console + Cloudflare aggregates.
+2. **Metrics snapshot** from Search Console + Cloudflare aggregates.
+3. **Prerender the remaining static routes** (`/playground`, `/about`,
+   `/cookbook`, `/changelog`, `/pdf`, `/privacy`) so no route ships the home
+   canonical, and add a real 404 response path.
 
 ## later
 
@@ -21,6 +20,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Prerendered model and task routes** (2026-12-15) — `scripts/prerender.mjs`
+  writes a real HTML response for `/tasks`, all five task pages and all eight
+  model pages. A crawler that does not run JavaScript now sees the route's
+  title, description, canonical, FAQ or `SoftwareApplication` JSON-LD and its
+  body copy; the app still mounts over the same markup. The sitemap is generated
+  from the same data (21 URLs) instead of hand-maintained. Live fast suite
+  282/282, including raw-response checks for every route.
 - **Mobile and keyboard pass** (2026-12-15) — a `?` shortcut map (dialog with a
   focus trap, Escape, footer trigger, axe-clean in both themes), swipe-left to
   close the history drawer, a 320/360/768 overflow audit across 14 routes, and a

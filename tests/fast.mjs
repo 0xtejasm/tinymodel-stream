@@ -118,6 +118,7 @@ for (const [route, expected] of routes) {
     eq(`${route} opens the PDF tool`, cta, '/pdf');
     const jsonld = (await page.locator('script#task-jsonld').textContent()) ?? '';
     includes(`${route} FAQ structured data`, jsonld, 'FAQPage');
+    eq(`${route} has one FAQ script, not two`, await page.locator('script#task-jsonld').count(), 1);
     await context.close();
   }
   eq('task page titles are unique', titles.size, 5);
@@ -685,6 +686,78 @@ for (const width of [320, 360, 768]) {
 
   eq('static: manifest served', (await fetch(`${BASE}/manifest.webmanifest`)).status, 200);
   eq('static: social image served', (await fetch(`${BASE}/og.png`)).status, 200);
+
+  /* Prerendered routes: what a crawler sees without running JavaScript. */
+  const raw = async (path) => (await fetch(`${BASE}${path}`)).text();
+  const rawTaskRoutes = [
+    ['/tasks/redact-pdf', 'Redact a PDF without uploading it · tinymodel.stream'],
+    ['/tasks/ocr-scanned-pdf', 'OCR a scanned PDF in your browser · tinymodel.stream'],
+    ['/tasks/extract-text-from-pdf', 'Extract text from a PDF locally · tinymodel.stream'],
+    ['/tasks/read-pdf-offline', 'Read a PDF offline in your browser · tinymodel.stream'],
+    ['/tasks/split-pdf-pages', 'Split a PDF or export selected pages · tinymodel.stream'],
+  ];
+
+  const taskIndexHtml = await raw('/tasks');
+  includes('static: /tasks raw title', taskIndexHtml, `<title>Local PDF tasks · tinymodel.stream</title>`);
+  includes(
+    'static: /tasks raw canonical',
+    taskIndexHtml,
+    'rel="canonical" href="https://tinymodel.stream/tasks"',
+  );
+  includes('static: /tasks raw structured data', taskIndexHtml, '"@type":"CollectionPage"');
+  eq(
+    'static: /tasks raw body lists five tasks',
+    (taskIndexHtml.match(/class="task-card"/g) ?? []).length,
+    5,
+  );
+
+  for (const [route, title] of rawTaskRoutes) {
+    const html = await raw(route);
+    includes(`static: ${route} raw title`, html, `<title>${title}</title>`);
+    includes(
+      `static: ${route} raw canonical`,
+      html,
+      `rel="canonical" href="https://tinymodel.stream${route}"`,
+    );
+    includes(`static: ${route} raw FAQ structured data`, html, '"@type":"FAQPage"');
+    includes(`static: ${route} raw body`, html, '<h1 class="detail-name">');
+    ok(
+      `static: ${route} is not canonicalised to the homepage`,
+      !html.includes('rel="canonical" href="https://tinymodel.stream/"'),
+    );
+  }
+
+  const rawModelRoutes = [
+    ['/models/HuggingFaceTB/SmolLM2-135M-Instruct', 'SmolLM2 135M'],
+    ['/models/HuggingFaceTB/SmolLM2-360M-Instruct', 'SmolLM2 360M'],
+    ['/models/onnx-community/Qwen2.5-0.5B-Instruct', 'Qwen2.5 0.5B'],
+    ['/models/onnx-community/Qwen3-0.6B-ONNX', 'Qwen3 0.6B'],
+    ['/models/onnx-community/Qwen2.5-Coder-0.5B-Instruct', 'Qwen2.5 Coder 0.5B'],
+    ['/models/Xenova/Qwen1.5-0.5B-Chat', 'Qwen1.5 0.5B Chat'],
+    ['/models/Xenova/TinyLlama-1.1B-Chat-v1.0', 'TinyLlama 1.1B Chat'],
+    ['/models/onnx-community/Apertus-v1.1-0.5B-Instruct-QAD-INT4-ONNX', 'Apertus 0.5B'],
+  ];
+  for (const [route, name] of rawModelRoutes) {
+    const html = await raw(route);
+    includes(`static: ${route} raw title`, html, `${name} · tinymodel.stream</title>`);
+    includes(
+      `static: ${route} raw canonical`,
+      html,
+      `rel="canonical" href="https://tinymodel.stream${route}"`,
+    );
+    includes(`static: ${route} raw structured data`, html, '"@type":"SoftwareApplication"');
+    includes(`static: ${route} raw body`, html, `<h1 class="detail-name">${name}</h1>`);
+  }
+
+  const sitemap = await raw('/sitemap.xml');
+  includes('static: sitemap lists task routes', sitemap, 'https://tinymodel.stream/tasks/redact-pdf');
+  includes(
+    'static: sitemap lists model routes',
+    sitemap,
+    'https://tinymodel.stream/models/HuggingFaceTB/SmolLM2-135M-Instruct',
+  );
+  eq('static: sitemap lists every route', (sitemap.match(/<loc>/g) ?? []).length, 21);
+  includes('static: robots points at the sitemap', await raw('/robots.txt'), 'Sitemap: https://tinymodel.stream/sitemap.xml');
 }
 
 await browser.close();

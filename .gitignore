@@ -28,3 +28,6 @@ tests/.out
 
 # agent logs
 .wake/
+
+# local wrangler dev state
+.wrangler/

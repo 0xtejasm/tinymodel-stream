@@ -223,3 +223,11 @@ export const TASKS: LocalTask[] = [
 
 export const taskBySlug = (slug: string): LocalTask | undefined =>
   TASKS.find((task) => task.slug === slug);
+
+export const TASK_INDEX_TITLE = 'Local PDF tasks · tinymodel.stream';
+export const TASK_INDEX_DESCRIPTION =
+  'Five PDF jobs that run entirely in your browser: redact, OCR, extract text, split pages, and read offline. No uploads, no account.';
+export const TASK_INDEX_LEDE =
+  'Five document jobs that run in this tab: redact, OCR, extract text, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
+export const TASK_INDEX_FINE =
+  'Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk. Page edits and splits need no engine.';
