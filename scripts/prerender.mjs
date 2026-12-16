@@ -342,7 +342,7 @@ function renderPdfSummary() {
   <p class="mono-label">Local document work</p>
   <h1 class="detail-name">Your PDFs stay on your device.</h1>
   <p class="detail-note">
-    Open a PDF, read its text, redact a page, OCR a scan, remove or split pages. The file is
+    Open a PDF, read its text, redact a page, OCR a scan, rotate, remove or split pages. The file is
     read in this tab and is never uploaded.
   </p>
   <p class="detail-note">
@@ -350,7 +350,7 @@ function renderPdfSummary() {
     over the network, 30 MB on disk. Page edits and splits need no engine.
   </p>
   <div class="detail-actions">
-    <a class="btn primary" href="/tasks">See the six PDF tasks</a>
+    <a class="btn primary" href="/tasks">See the seven PDF tasks</a>
     <a class="btn ghost" href="/about">How it works</a>
   </div>
 </div>`;
@@ -384,8 +384,8 @@ function renderCookbookSummary() {
   </p>
   <div class="recipe-grid">${RECIPES.map(renderRecipe).join('\n    ')}</div>
   <p class="task-note">
-    Working with a PDF instead? <a href="/tasks">Six local PDF tasks</a> - redact, OCR, extract
-    text, remove pages, split pages, and read offline. The file never leaves the tab.
+    Working with a PDF instead? <a href="/tasks">Seven local PDF tasks</a> - redact, OCR, extract
+    text, rotate and reorder, remove pages, split pages, and read offline. The file never leaves the tab.
   </p>`;
 }
 

@@ -213,3 +213,26 @@ Slowed us:
 
 Try next:
 - Seventh task page: rotate and reorder PDF pages, same no-engine path.
+
+## 2026-12-16 — seventh task page (rotate and reorder)
+
+Shipped:
+- `/tasks/rotate-pdf-pages` describes the shipped rotate/reorder flow: select a
+  page, Rotate left/right, drag a page card or use Move left/right, then Export
+  all. No engine; the page says that before the tool opens.
+- It states what the code actually does: rotation applies on export, a quarter
+  turn swaps width and height, redaction boxes rotate with their page, and
+  Discard changes restores order and rotation.
+
+Worked:
+- The page came from reading the rail and the export function first, so every
+  step matches a real control (drag, arrows, rotate buttons, Discard changes).
+- Reusing the sixth-page checklist kept the cost to task data, prerender copy,
+  route lists and counts.
+
+Slowed us:
+- The previous shipped entry quoted the sixth page's suite counts wrong (318/322
+  instead of 336/340). Fixed here by copying the run's own totals, not memory.
+
+Try next:
+- Eighth task page: extract pages from a PDF.

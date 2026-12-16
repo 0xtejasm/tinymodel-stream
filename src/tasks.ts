@@ -259,6 +259,46 @@ export const TASKS: LocalTask[] = [
     ],
     related: ['split-pdf-pages', 'redact-pdf', 'extract-text-from-pdf'],
   },
+  {
+    slug: 'rotate-pdf-pages',
+    nav: 'Rotate & reorder',
+    h1: 'Rotate and reorder PDF pages without uploading it',
+    title: 'Rotate and reorder PDF pages · tinymodel.stream',
+    description:
+      'Straighten sideways pages and put pages in a different order in your browser, then export a new PDF. No upload, no account and no reading engine.',
+    lede: 'Turn a sideways or upside-down page upright and drag pages into a different running order. The PDF opens in this tab, the edits stay in memory, and the export writes a new file. The original on your disk is not touched.',
+    ctaLabel: 'Open a PDF to rotate and reorder',
+    time: 'No account · no reading engine needed',
+    engine: 'none',
+    engineNote: 'Page rotation and reordering use code already in the page, so there is no engine download before you start.',
+    steps: [
+      'Open the PDF, up to 60 MB. Thumbnails render in this tab so you can see which page is which.',
+      'To rotate, select a page and press Rotate left or Rotate right. Press twice for a half turn; the thumbnail turns with it.',
+      'To reorder, drag a page card in the rail to its new place, or use the Move page left and right arrows on the selected page.',
+      'Press Export all pages. A new PDF in the new order, with the rotations applied, downloads from this tab.',
+    ],
+    limits: [
+      'The export is a new file. The original PDF is not modified, so keep it if you may need the old order later.',
+      'Changes live in memory until you export. Reloading or closing the tab, or pressing Discard changes, restores the original order and rotation.',
+      'Rotation is applied on export. A quarter turn swaps the page width and height in the new file.',
+      'The remaining pages are renumbered. Links, form fields or bookmarks may not survive a page rewrite; check the new file.',
+    ],
+    faqs: [
+      {
+        q: 'Is the PDF uploaded to rotate or reorder pages?',
+        a: 'No. Rotation and order are lists held in the tab. The export writes a new PDF on your device; no request carries the file.',
+      },
+      {
+        q: 'Do I need to download the reading engine?',
+        a: 'No. Rotating and reordering use code already in the page. The engine is only for text extraction and OCR.',
+      },
+      {
+        q: 'Does rotating a page move a redaction box off the text?',
+        a: 'No. A box drawn before rotating is rotated with its page, so it still covers the same words when the page is exported.',
+      },
+    ],
+    related: ['remove-pdf-pages', 'split-pdf-pages', 'redact-pdf'],
+  },
 ];
 
 export const taskBySlug = (slug: string): LocalTask | undefined =>
@@ -266,8 +306,8 @@ export const taskBySlug = (slug: string): LocalTask | undefined =>
 
 export const TASK_INDEX_TITLE = 'Local PDF tasks · tinymodel.stream';
 export const TASK_INDEX_DESCRIPTION =
-  'Six PDF jobs that run entirely in your browser: redact, OCR, extract text, remove pages, split pages, and read offline. No uploads, no account.';
+  'Seven PDF jobs that run entirely in your browser: redact, OCR, extract text, remove pages, rotate and reorder, split pages, and read offline. No uploads, no account.';
 export const TASK_INDEX_LEDE =
-  'Six document jobs that run in this tab: redact, OCR, extract text, remove pages, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
+  'Seven document jobs that run in this tab: redact, OCR, extract text, remove pages, rotate and reorder, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
 export const TASK_INDEX_FINE =
-  'Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk. Page edits, removals and splits need no engine.';
+  'Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk. Page edits, removals, rotation and splits need no engine.';

@@ -4,10 +4,10 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Seventh task page: rotate and reorder PDF pages** — routes to the existing
-   rotate/reorder flow; no engine download.
-2. **Eighth task page: extract pages from a PDF** — routes to the existing
+1. **Eighth task page: extract pages from a PDF** — routes to the existing
    selection/export flow; no engine download.
+2. **Ninth task page: OCR an invoice offline** — routes to the shipped OCR flow;
+   names the one-time engine cost; no new pipeline.
 3. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 
@@ -20,12 +20,19 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Seventh task page: rotate and reorder PDF pages** (2026-12-16) —
+  `/tasks/rotate-pdf-pages` describes the shipped rotate/reorder flow: select a
+  page, press Rotate left/right, drag a page card or use Move left/right, then
+  Export all. It names the real limits (new file, in-memory edits, page size
+  swaps on a quarter turn, redaction boxes rotate with the page) and needs no
+  engine. Prerendered with its own title/canonical/FAQ; sitemap now 23 URLs.
+  Fast suite 354 local, 358 live; `verify:full` 354+15; Firefox 16/16; axe 0.
 - **Sixth task page: remove pages from a PDF** (2026-12-16) — `/tasks/remove-pdf-pages`
   describes the shipped delete/export flow: open, press Delete on the pages to
   drop, optionally Discard changes, then Export all. It names the real limits
   (new file, in-memory edits, renumbering, last page is kept) and needs no
   engine. Prerendered with its own title/canonical/FAQ and added to the sitemap
-  (22 URLs). Fast suite 318 local, 322 live; axe 0.
+  (then 22 URLs). Fast suite 336 local, 340 live; axe 0.
 - **Model runtime CSP regression fixed** (2026-12-16) — the anti-beacon CSP
   (`script-src 'self'`) blocked the worker's dynamic import of ONNX Runtime from
   `assets.tinymodel.stream`, so the playground showed "no available backend

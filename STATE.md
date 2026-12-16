@@ -9,22 +9,22 @@ _Last updated: 2026-12-16._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `bb59cffa-3167-48b3-a9c1-abb48145979d`
-  (fast suite: 340/340 against https://tinymodel.stream, including raw-response
-  checks, the real 404, the 22-URL sitemap, and the CSP header/meta that lets
+- Last verified live version: `1de83174-7507-4acf-a276-5914c924c927`
+  (fast suite: 358/358 against https://tinymodel.stream, including raw-response
+  checks, the real 404, the 23-URL sitemap, and the CSP header/meta that lets
   the ORT module load)
-- Previous check: `2f2fdcff-1e34-432c-8894-54372f32a699` (322/322), then
-  `f400cd36-6ef4-422e-a02f-e8f3d64c24bc` (311/311), then
-  `26c1860b-2499-499e-be45-e5aec98f8352` (311/311).
+- Previous check: `bb59cffa-3167-48b3-a9c1-abb48145979d` (340/340), then
+  `2f2fdcff-1e34-432c-8894-54372f32a699` (322/322), then
+  `f400cd36-6ef4-422e-a02f-e8f3d64c24bc` (311/311).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (336 local; 340 against
-  production, where the CSP header is also served) + axe on 17 routes × 2 themes
+- `npm run verify` — build + fast browser suite (354 local; 358 against
+  production, where the CSP header is also served) + axe on 18 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-16.
-- `npm run verify:full` — 336 fast + 15 full checks (real model load, Stop,
+- `npm run verify:full` — 354 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
   2026-12-16.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
@@ -94,18 +94,18 @@ _Last updated: 2026-12-16._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
-- **Six local PDF task pages** — `/tasks` and one page per job: redact, OCR,
-  extract text, remove pages, split pages, read offline. Each page names its
-  engine cost (or says none is needed), states what it cannot do, carries FAQ
-  structured data, and links to the real tool. No page loads a model or engine
-  on open. The six routes are in the sitemap and the test suite proves unique
-  titles, canonical URLs, no engine requests, and no horizontal overflow at
-  320/360/768px.
+- **Seven local PDF task pages** — `/tasks` and one page per job: redact, OCR,
+  extract text, remove pages, rotate and reorder, split pages, read offline.
+  Each page names its engine cost (or says none is needed), states what it
+  cannot do, carries FAQ structured data, and links to the real tool. No page
+  loads a model or engine on open. The seven routes are in the sitemap and the
+  test suite proves unique titles, canonical URLs, no engine requests, and no
+  horizontal overflow at 320/360/768px.
 - **Crawlable model and task routes** — `scripts/prerender.mjs` writes a real
-  response for `/tasks`, all six task pages and all eight model pages. The raw
+  response for `/tasks`, all seven task pages and all eight model pages. The raw
   HTML carries the route's title, description, canonical, FAQ or
   `SoftwareApplication` JSON-LD and body copy; JavaScript re-renders the same
-  content over it. The sitemap is generated from the same data (22 URLs) at
+  content over it. The sitemap is generated from the same data (23 URLs) at
   build time, so it cannot drift from the catalog. `vite preview` maps clean
   URLs to the same `.html` files Cloudflare Assets serves.
 - **Every static route has its own HTML, and unknowns are real 404s** —
@@ -187,10 +187,10 @@ the memory if a run is missed.
 
 ## Next three
 
-1. Seventh task page: **rotate and reorder PDF pages** — routes to the existing
-   rotate/reorder flow, no engine download.
-2. Eighth task page: **extract pages from a PDF** — routes to the existing
+1. Eighth task page: **extract pages from a PDF** — routes to the existing
    selection/export flow, no engine download.
+2. Ninth task page: **OCR an invoice offline** — routes to the shipped OCR
+   flow, names the engine cost, no new pipeline.
 3. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 
