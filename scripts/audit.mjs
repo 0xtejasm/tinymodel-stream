@@ -51,6 +51,7 @@ const routes = [
   '/tasks/extract-text-from-pdf',
   '/tasks/read-pdf-offline',
   '/tasks/split-pdf-pages',
+  '/tasks/remove-pdf-pages',
   '/does-not-exist',
 ];
 const themes = ['dark', 'light'];

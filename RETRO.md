@@ -189,3 +189,27 @@ Try next:
 - Keep the live fast suite in the daily health check so the production header is
   exercised, not just the preview meta.
 - Return to the queue: sixth task page (remove pages from a PDF).
+
+## 2026-12-16 — sixth task page (remove pages)
+
+Shipped:
+- `/tasks/remove-pdf-pages` describes the already-tested delete/export flow:
+  open, press Delete on the pages to drop, optionally Discard changes, then
+  Export all. No engine download; the page says so before the tool opens.
+- The index, `/pdf` note, cookbook note and prerender copy now say six tasks,
+  and the sitemap/raw-HTML/axe route lists include the new page.
+
+Worked:
+- Reading the studio before writing the page kept every claim to what ships:
+  trash button, in-memory edits, Discard changes, export-to-new-file, last page
+  kept. Each limit came from code, not marketing.
+- The route additions are mechanical (task data → prerender → tests → axe), so
+  the sixth page cost one pass and no new primitives.
+
+Slowed us:
+- Copy counts ("five tasks") were spread across the index, the studio, the
+  cookbook and prerender; grep found them, but the number is repeated in raw
+  strings. A single `TASKS.length` sentence would stop that drift next time.
+
+Try next:
+- Seventh task page: rotate and reorder PDF pages, same no-engine path.

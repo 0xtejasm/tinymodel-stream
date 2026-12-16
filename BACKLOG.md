@@ -4,10 +4,10 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Sixth task page: remove pages from a PDF** — routes to the existing
-   delete/export flow; no engine download.
-2. **Seventh task page: rotate and reorder PDF pages** — routes to the existing
+1. **Seventh task page: rotate and reorder PDF pages** — routes to the existing
    rotate/reorder flow; no engine download.
+2. **Eighth task page: extract pages from a PDF** — routes to the existing
+   selection/export flow; no engine download.
 3. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 
@@ -20,6 +20,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Sixth task page: remove pages from a PDF** (2026-12-16) — `/tasks/remove-pdf-pages`
+  describes the shipped delete/export flow: open, press Delete on the pages to
+  drop, optionally Discard changes, then Export all. It names the real limits
+  (new file, in-memory edits, renumbering, last page is kept) and needs no
+  engine. Prerendered with its own title/canonical/FAQ and added to the sitemap
+  (22 URLs). Fast suite 318 local, 322 live; axe 0.
 - **Model runtime CSP regression fixed** (2026-12-16) — the anti-beacon CSP
   (`script-src 'self'`) blocked the worker's dynamic import of ONNX Runtime from
   `assets.tinymodel.stream`, so the playground showed "no available backend

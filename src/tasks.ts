@@ -219,6 +219,46 @@ export const TASKS: LocalTask[] = [
     ],
     related: ['redact-pdf', 'extract-text-from-pdf', 'read-pdf-offline'],
   },
+  {
+    slug: 'remove-pdf-pages',
+    nav: 'Remove pages',
+    h1: 'Remove pages from a PDF without uploading it',
+    title: 'Remove pages from a PDF · tinymodel.stream',
+    description:
+      'Delete blank, duplicate or unwanted pages from a PDF in your browser, then export the rest as a new file. No upload, no account and no reading engine.',
+    lede: 'Delete the pages you do not want and export the rest as a new PDF. The file is opened in this tab, the page list is edited in memory, and no request carries the document. The original on your disk is untouched.',
+    ctaLabel: 'Open a PDF to remove pages',
+    time: 'No account · no reading engine needed',
+    engine: 'none',
+    engineNote: 'Page edits use code already in the page, so there is no engine download before you start.',
+    steps: [
+      'Open the PDF, up to 60 MB. Thumbnails render in the tab so you can see which page is which.',
+      'Select a page and press its Delete (trash) button. It leaves the working copy, not the file on your disk.',
+      'Repeat for every page to drop. Use Discard changes to restore the original page order before exporting.',
+      'Press Export all pages. A new PDF with the remaining pages downloads from this tab.',
+    ],
+    limits: [
+      'The export is a new file. The original PDF is not modified, so keep it if you may need the removed pages later.',
+      'Changes live in memory until you export. Reloading or closing the tab discards them.',
+      'The remaining pages are renumbered. Links, form fields or bookmarks may not survive a page rewrite; check the new file.',
+      'A PDF needs at least one page, so the tool refuses to remove the last one.',
+    ],
+    faqs: [
+      {
+        q: 'Is the PDF uploaded to remove pages?',
+        a: 'No. Deleting a page changes a list in the tab. The export writes a new PDF on your device; no request carries the file.',
+      },
+      {
+        q: 'Do I need to download the reading engine?',
+        a: 'No. Deleting pages uses code already in the page. The engine is only for text extraction and OCR.',
+      },
+      {
+        q: 'Can I undo a deletion?',
+        a: 'Before exporting, Discard changes restores the original page order. After export, your original file on disk is unchanged, so reopen it to start over.',
+      },
+    ],
+    related: ['split-pdf-pages', 'redact-pdf', 'extract-text-from-pdf'],
+  },
 ];
 
 export const taskBySlug = (slug: string): LocalTask | undefined =>
@@ -226,8 +266,8 @@ export const taskBySlug = (slug: string): LocalTask | undefined =>
 
 export const TASK_INDEX_TITLE = 'Local PDF tasks · tinymodel.stream';
 export const TASK_INDEX_DESCRIPTION =
-  'Five PDF jobs that run entirely in your browser: redact, OCR, extract text, split pages, and read offline. No uploads, no account.';
+  'Six PDF jobs that run entirely in your browser: redact, OCR, extract text, remove pages, split pages, and read offline. No uploads, no account.';
 export const TASK_INDEX_LEDE =
-  'Five document jobs that run in this tab: redact, OCR, extract text, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
+  'Six document jobs that run in this tab: redact, OCR, extract text, remove pages, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
 export const TASK_INDEX_FINE =
-  'Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk. Page edits and splits need no engine.';
+  'Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk. Page edits, removals and splits need no engine.';
