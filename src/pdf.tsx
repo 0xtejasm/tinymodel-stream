@@ -669,7 +669,7 @@ function PdfStudio() {
           redact. The file is opened in this tab and never uploaded.
         </p>
         <p class="pdf-task-links">
-          <a href="/tasks">Step-by-step: redact, OCR, extract text, rotate, remove or split pages →</a>
+          <a href="/tasks">Step-by-step: redact, OCR, extract text, pull pages, rotate, remove or split →</a>
         </p>
       </header>
 

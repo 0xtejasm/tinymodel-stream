@@ -299,6 +299,47 @@ export const TASKS: LocalTask[] = [
     ],
     related: ['remove-pdf-pages', 'split-pdf-pages', 'redact-pdf'],
   },
+  {
+    slug: 'extract-pdf-pages',
+    nav: 'Extract pages',
+    h1: 'Extract pages from a PDF without uploading it',
+    title: 'Extract pages from a PDF · tinymodel.stream',
+    description:
+      'Pull the pages you need out of a large PDF and save them as a smaller file, in your browser. No upload, no account and no reading engine.',
+    lede: 'Tick the pages you want and export only those into a new, smaller PDF. The file opens in this tab, the ticks stay in memory, and the export is written on your device. The original on your disk is not touched.',
+    ctaLabel: 'Open a PDF to extract pages',
+    time: 'No account · no reading engine needed',
+    engine: 'none',
+    engineNote: 'Selecting and exporting pages uses code already in the page, so there is no engine download before you start.',
+    steps: [
+      'Open the PDF, up to 60 MB. Thumbnails render in this tab so you can find the pages you need.',
+      'Tick the checkbox under each page card to include. The Export panel counts them as "ticked".',
+      'Or select one page and press Extract this page to save just that page.',
+      'Press Export N ticked. A new PDF with only those pages, in the order shown, downloads from this tab.',
+    ],
+    limits: [
+      'The export is a new file. The original PDF is not modified, so keep it if you may need the other pages later.',
+      'Only ticked pages are written. Untick everything and the "Export N ticked" button disappears.',
+      'Ticked pages keep their rotation and redactions; the extracted file is not a plain copy of the bytes.',
+      'Ticks live in memory. Reloading, closing the tab, or pressing Discard changes clears them.',
+      'Links, form fields or bookmarks may not survive a page rewrite; check the new file.',
+    ],
+    faqs: [
+      {
+        q: 'Is the PDF uploaded to extract pages?',
+        a: 'No. Ticking a page changes a list in the tab. The export writes a new PDF on your device; no request carries the file.',
+      },
+      {
+        q: 'Do I need to download the reading engine?',
+        a: 'No. Selecting and exporting pages uses code already in the page. The engine is only for text extraction and OCR.',
+      },
+      {
+        q: 'Does a page I ticked keep its rotation or redaction?',
+        a: 'Yes. The export applies the rotation you set and burns in any redaction boxes, so the extracted page matches what the tab shows.',
+      },
+    ],
+    related: ['split-pdf-pages', 'remove-pdf-pages', 'rotate-pdf-pages'],
+  },
 ];
 
 export const taskBySlug = (slug: string): LocalTask | undefined =>
@@ -306,8 +347,8 @@ export const taskBySlug = (slug: string): LocalTask | undefined =>
 
 export const TASK_INDEX_TITLE = 'Local PDF tasks · tinymodel.stream';
 export const TASK_INDEX_DESCRIPTION =
-  'Seven PDF jobs that run entirely in your browser: redact, OCR, extract text, remove pages, rotate and reorder, split pages, and read offline. No uploads, no account.';
+  'Eight PDF jobs that run entirely in your browser: redact, OCR, extract text, extract pages, remove pages, rotate and reorder, split pages, and read offline. No uploads, no account.';
 export const TASK_INDEX_LEDE =
-  'Seven document jobs that run in this tab: redact, OCR, extract text, remove pages, rotate and reorder, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
+  'Eight document jobs that run in this tab: redact, OCR, extract text, extract pages, remove pages, rotate and reorder, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
 export const TASK_INDEX_FINE =
-  'Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk. Page edits, removals, rotation and splits need no engine.';
+  'Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk. Page edits, extraction, removals, rotation and splits need no engine.';

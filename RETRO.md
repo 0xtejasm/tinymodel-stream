@@ -236,3 +236,30 @@ Slowed us:
 
 Try next:
 - Eighth task page: extract pages from a PDF.
+
+## 2026-12-16 — eighth task page (extract pages)
+
+Shipped:
+- `/tasks/extract-pdf-pages` describes the shipped selection/export flow: tick
+  page cards, or Extract this page, then Export N ticked. It says out loud that
+  ticks are in memory, only ticked pages are written, rotation and redaction
+  still apply, and the original is untouched. No engine.
+- The index, studio note, cookbook note and prerender copy now say eight tasks;
+  the sitemap is 24 URLs.
+
+Worked:
+- Reading the export panel first found the exact words the UI uses ("ticked",
+  "Extract this page"), so the page and the tool do not disagree.
+- The route checklist is now routine: task data, prerender copy, four route
+  lists, counts.
+
+Slowed us:
+- The first live fast suite after deploy failed two console checks
+  (`/privacy`, `/changelog`) with a single 404 each; an immediate rerun was
+  376/376 and a browser probe saw no failed responses. Recorded in STATE as an
+  unproven deploy-window gap instead of calling it a flake and forgetting it.
+
+Try next:
+- Ninth task page: OCR an invoice offline.
+- If the 404 returns, measure the HTML cache and the service worker during a
+  deploy before changing either.

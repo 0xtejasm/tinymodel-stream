@@ -4,15 +4,20 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Eighth task page: extract pages from a PDF** — routes to the existing
-   selection/export flow; no engine download.
-2. **Ninth task page: OCR an invoice offline** — routes to the shipped OCR flow;
+1. **Ninth task page: OCR an invoice offline** — routes to the shipped OCR flow;
    names the one-time engine cost; no new pipeline.
+2. **Tenth task page: redact a PDF for a court filing** — routes to the shipped
+   redaction export and says plainly what it does not scrub; no compliance
+   claim.
 3. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 
 ## later
 
+- Investigate the post-deploy 404: one live suite run right after deploying
+  2026-12-16 logged a single 404 resource on `/privacy` and `/changelog`; the
+  rerun was clean. Measure whether stale HTML or the service worker can hold a
+  removed hashed asset during the switch.
 - Email capture with double opt-in, after 10k monthly visits.
 - Desktop/Tauri build for files above the browser memory ceiling.
 - WebKit route run once the host has its system libraries; Firefox is the
@@ -20,6 +25,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Eighth task page: extract pages from a PDF** (2026-12-16) —
+  `/tasks/extract-pdf-pages` describes the shipped selection/export flow: tick
+  the pages, or use Extract this page, then Export N ticked. It names the real
+  limits (new file, ticks in memory, only ticked pages written, rotation and
+  redaction still applied, links may not survive) and needs no engine.
+  Prerendered with its own title/canonical/FAQ; sitemap now 24 URLs. Fast suite
+  372 local, 376 live; `verify:full` 372+15; Firefox 16/16; axe 0.
 - **Seventh task page: rotate and reorder PDF pages** (2026-12-16) —
   `/tasks/rotate-pdf-pages` describes the shipped rotate/reorder flow: select a
   page, press Rotate left/right, drag a page card or use Move left/right, then

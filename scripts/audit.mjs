@@ -53,6 +53,7 @@ const routes = [
   '/tasks/split-pdf-pages',
   '/tasks/remove-pdf-pages',
   '/tasks/rotate-pdf-pages',
+  '/tasks/extract-pdf-pages',
   '/does-not-exist',
 ];
 const themes = ['dark', 'light'];

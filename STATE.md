@@ -9,22 +9,22 @@ _Last updated: 2026-12-16._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `1de83174-7507-4acf-a276-5914c924c927`
-  (fast suite: 358/358 against https://tinymodel.stream, including raw-response
-  checks, the real 404, the 23-URL sitemap, and the CSP header/meta that lets
+- Last verified live version: `380a412c-a5d1-4b2a-9e4c-4ea077fcc25f`
+  (fast suite: 376/376 against https://tinymodel.stream, including raw-response
+  checks, the real 404, the 24-URL sitemap, and the CSP header/meta that lets
   the ORT module load)
-- Previous check: `bb59cffa-3167-48b3-a9c1-abb48145979d` (340/340), then
-  `2f2fdcff-1e34-432c-8894-54372f32a699` (322/322), then
-  `f400cd36-6ef4-422e-a02f-e8f3d64c24bc` (311/311).
+- Previous check: `1de83174-7507-4acf-a276-5914c924c927` (358/358), then
+  `bb59cffa-3167-48b3-a9c1-abb48145979d` (340/340), then
+  `2f2fdcff-1e34-432c-8894-54372f32a699` (322/322).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (354 local; 358 against
-  production, where the CSP header is also served) + axe on 18 routes × 2 themes
+- `npm run verify` — build + fast browser suite (372 local; 376 against
+  production, where the CSP header is also served) + axe on 19 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-16.
-- `npm run verify:full` — 354 fast + 15 full checks (real model load, Stop,
+- `npm run verify:full` — 372 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
   2026-12-16.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
@@ -94,18 +94,18 @@ _Last updated: 2026-12-16._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
-- **Seven local PDF task pages** — `/tasks` and one page per job: redact, OCR,
-  extract text, remove pages, rotate and reorder, split pages, read offline.
-  Each page names its engine cost (or says none is needed), states what it
-  cannot do, carries FAQ structured data, and links to the real tool. No page
-  loads a model or engine on open. The seven routes are in the sitemap and the
-  test suite proves unique titles, canonical URLs, no engine requests, and no
-  horizontal overflow at 320/360/768px.
+- **Eight local PDF task pages** — `/tasks` and one page per job: redact, OCR,
+  extract text, extract pages, remove pages, rotate and reorder, split pages,
+  read offline. Each page names its engine cost (or says none is needed), states
+  what it cannot do, carries FAQ structured data, and links to the real tool. No
+  page loads a model or engine on open. The eight routes are in the sitemap and
+  the test suite proves unique titles, canonical URLs, no engine requests, and
+  no horizontal overflow at 320/360/768px.
 - **Crawlable model and task routes** — `scripts/prerender.mjs` writes a real
-  response for `/tasks`, all seven task pages and all eight model pages. The raw
+  response for `/tasks`, all eight task pages and all eight model pages. The raw
   HTML carries the route's title, description, canonical, FAQ or
   `SoftwareApplication` JSON-LD and body copy; JavaScript re-renders the same
-  content over it. The sitemap is generated from the same data (23 URLs) at
+  content over it. The sitemap is generated from the same data (24 URLs) at
   build time, so it cannot drift from the catalog. `vite preview` maps clean
   URLs to the same `.html` files Cloudflare Assets serves.
 - **Every static route has its own HTML, and unknowns are real 404s** —
@@ -163,6 +163,14 @@ _Last updated: 2026-12-16._
   queries still have no source. The script needs `CLOUDFLARE_API_TOKEN`, which is
   not committed; a run without the local wrangler credential must say so rather
   than guess.
+- **One live run immediately after a deploy logged two 404 console errors.**
+  On 2026-12-16 the first live fast suite after deploy failed `/privacy` and
+  `/changelog` with a single 404 resource each; an immediate rerun was 376/376
+  and a third browser probe saw no failed responses. Not reproduced, cause not
+  proven. The likely candidates are an edge/browser copy of the previous HTML
+  holding a removed hashed asset, or the service worker's precache during the
+  update; HTML is served `max-age=0, must-revalidate`. Recorded rather than
+  explained away.
 - `scripts/connect-domain.sh` still describes the old Pages project and is
   unused. The domain is attached by `wrangler.jsonc`.
 
@@ -187,10 +195,11 @@ the memory if a run is missed.
 
 ## Next three
 
-1. Eighth task page: **extract pages from a PDF** — routes to the existing
-   selection/export flow, no engine download.
-2. Ninth task page: **OCR an invoice offline** — routes to the shipped OCR
+1. Ninth task page: **OCR an invoice offline** — routes to the shipped OCR
    flow, names the engine cost, no new pipeline.
+2. Tenth task page: **redact a PDF for a court filing** — routes to the shipped
+   redaction export and states plainly what it does not scrub (metadata,
+   unredacted pages); no compliance claim.
 3. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 
