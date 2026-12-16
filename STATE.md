@@ -3,18 +3,18 @@
 Where the project actually is. Read this first; reconcile it with `git log` and
 the live site before believing it.
 
-_Last updated: 2026-12-15._
+_Last updated: 2026-12-16._
 
 ## Live
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `26c1860b-2499-499e-be45-e5aec98f8352`
+- Last verified live version: `f400cd36-6ef4-422e-a02f-e8f3d64c24bc`
   (fast suite: 311/311 against https://tinymodel.stream, including raw-response
   checks for every prerendered route, a real 404, and the sitemap)
-- Previous check: `94797acb-e628-412a-91cd-4646b451c75f` (282/282), then
-  `1191fcac-bde8-419d-aa34-b1229cac7fe4` (212/212), then
-  `a6444171-67b8-4a09-b196-b034c4bba8f4` (178/178).
+- Previous check: `26c1860b-2499-499e-be45-e5aec98f8352` (311/311), then
+  `94797acb-e628-412a-91cd-4646b451c75f` (282/282), then
+  `1191fcac-bde8-419d-aa34-b1229cac7fe4` (212/212).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
@@ -30,6 +30,11 @@ _Last updated: 2026-12-15._
   console errors, `?` opens and Escape closes the shortcut map, and `/` and
   `/playground` do not overflow at 360px. Passed 2026-12-15.
 - `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-15.
+- `npm run metrics` — reads Cloudflare GraphQL edge aggregates and prints the
+  engine-parser count, egress, ORT runtime loads and top routes. Ran
+  2026-12-16: 15 parser downloads (147.8 MB) in 7 days, 0 in the last 24 h;
+  211 ORT loads; 18,957 sampled requests. It needs `CLOUDFLARE_API_TOKEN` and
+  never writes the docs itself, so no number is invented.
 - PDF: text parse, thumbnails, rotate/reorder/delete/extract, redaction export
   (redacted page has zero text operators, unmarked page keeps its text), OCRia
   on a scan.
@@ -134,8 +139,11 @@ _Last updated: 2026-12-15._
   binary, but it refuses to launch because the host is missing 101 system
   packages. Installing them is a host change, not a repo change, and was not
   done. Firefox is the current second-engine gate.
-- **Search Console is not connected.** Engine downloads were read from edge
-  aggregates on 2026-12-15; impressions, clicks and queries still have no source.
+- **Search Console is not connected.** `npm run metrics` now reads the edge half
+  (engine downloads, egress, top routes) on 2026-12-16; impressions, clicks and
+  queries still have no source. The script needs `CLOUDFLARE_API_TOKEN`, which is
+  not committed; a run without the local wrangler credential must say so rather
+  than guess.
 - `scripts/connect-domain.sh` still describes the old Pages project and is
   unused. The domain is attached by `wrangler.jsonc`.
 
@@ -161,9 +169,13 @@ the memory if a run is missed.
 ## Next three
 
 1. Four agentic task cards with local pipelines and downloadable artifacts.
-2. Metrics snapshot from Search Console + Cloudflare aggregates.
-3. Push the workflows and set the two Cloudflare secrets when the token allows;
-   then connect Search Console.
+2. Sixth task page: **remove pages from a PDF** — routes to the existing
+   delete/export flow, no engine download.
+3. Seventh task page: **rotate and reorder PDF pages** — routes to the existing
+   rotate/reorder flow, no engine download.
+
+Search Console and the workflow push stay blocked on external credentials; they
+are not `next` items until the gates move.
 
 ## Commands
 

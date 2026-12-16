@@ -14,7 +14,8 @@
     "verify": "node scripts/verify.mjs",
     "verify:full": "node scripts/verify.mjs --full",
     "verify:firefox": "node tests/firefox.mjs",
-    "trending": "node scripts/trending.mjs"
+    "trending": "node scripts/trending.mjs",
+    "metrics": "node scripts/metrics.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

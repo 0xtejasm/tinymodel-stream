@@ -122,3 +122,36 @@ Try next:
   artifacts.
 - Connect Search Console and submit the 21-URL sitemap before trusting
   impressions or query data.
+
+## 2026-12-16 — pulse
+
+Shipped:
+- `npm run metrics` reads Cloudflare GraphQL edge aggregates and prints a dated
+  snapshot: engine parser downloads and egress, ORT runtime loads, and top
+  routes. Recorded 2026-12-16 in `METRICS.md`.
+- The 7-day numbers: 15 parser downloads (147.8 MB), **0 in the last 24 h**;
+  211 ORT loads; 18,957 requests; `/` 1,844, `/playground` 355, `/pdf` 100,
+  `/tasks` 45. Search Console remains unavailable, stated in the entry.
+
+Worked:
+- Reading the edge directly with the GraphQL API required no site change and no
+  beacon; the token stayed in the shell, never in the repo.
+- The script groups by `clientRequestPath` and matches any hashed liteparse wasm,
+  so a new build hash does not reset the count.
+- The real 404 is visible in the data: `/.env` and `/.git/config` probes now
+  return 404 instead of a 200 shell.
+
+Slowed us:
+- Adaptive analytics retention here is short: a 30-day query returned zero rows,
+  so the snapshot window is 7 days. The entry says "7-day" rather than implying
+  a 30-day total.
+- The metric script needs `CLOUDFLARE_API_TOKEN`; the local wrangler OAuth token
+  works, but a run without it must fail loudly rather than guess.
+- Deploying after the 404 commit surfaced the expected changelog lag: the site's
+  `/changelog` now includes `01f9004`; the next deploy will include this pulse.
+
+Try next:
+- Add the sixth and seventh task pages (remove pages; rotate/reorder) to widen
+  the search surface with capabilities the studio already ships.
+- Connect Search Console before the monthly, or record again that it is the
+  missing half of the funnel.

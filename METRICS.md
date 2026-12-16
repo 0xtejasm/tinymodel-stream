@@ -127,3 +127,35 @@ did; it removes a technical reason the next visitor could not arrive.
 What this entry says: no route now ships the home canonical, and a missing page
 is an honest 404 instead of a 200. The download number is still 15; this pulse
 removes another reason a crawler could not index what is already built.
+
+## 2026-12-16 — edge snapshot; Search Console still absent
+
+Read with `npm run metrics -- --days 7` (Cloudflare GraphQL, edge aggregates
+only; the maintainer's local wrangler credential was used, no token is in the
+repo). Window: 2026-12-09 → 2026-12-16 UTC.
+
+| Metric | Value | Note |
+| --- | --- | --- |
+| Engine downloads (cumulative, edge-visible parser) | 15 | unchanged from 2026-12-15; **0 in the last 24 h** |
+| Engine parser egress (7-day) | 147.8 MB | 23 MB liteparse wasm, HTTP 200 |
+| Requests (7-day, adaptive groups) | 18,957 | all paths, sampled edge counter |
+| ORT runtime loads (7-day) | 211 | 26.9 MB wasm, 1,371.5 MB egress; shared by chat and PDF, not the primary metric |
+| Top route | `/` 1,844 | 7-day requests |
+| `/playground` | 355 | |
+| `/pdf` | 100 | |
+| `/cookbook` | 68 | |
+| `/changelog` | 65 | |
+| `/about` | 65 | |
+| `/privacy` | 51 | |
+| `/tasks` | 45 | five task pages 25–37 each |
+| Bot probes now 404 | `/.env` 49, `/.git/config` 37 | the real 404 answers, no 200 shell |
+| Search Console | not connected | impressions, clicks, queries unavailable |
+| Live version | `f400cd36-6ef4-422e-a02f-e8f3d64c24bc` | deployed 2026-12-16 |
+| Ladder position | M0 (instrument) | 15 / 1,000 downloads to the next gate |
+
+What this entry says: the task pages are being found (`/tasks` and each task
+route have real requests), but the 15 MB engine decision is still rare: 15
+parser downloads, all on 2026-12-13, and none in the last 24 h. The funnel's top
+is small, not broken. Search Console remains the missing half; without it we
+cannot say which queries brought those 1,844 homepage requests. The monthly must
+either connect it or keep saying it is unavailable.

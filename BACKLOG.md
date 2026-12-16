@@ -6,7 +6,10 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Metrics snapshot** from Search Console + Cloudflare aggregates.
+2. **Sixth task page: remove pages from a PDF** — routes to the existing
+   delete/export flow; no engine download.
+3. **Seventh task page: rotate and reorder PDF pages** — routes to the existing
+   rotate/reorder flow; no engine download.
 
 ## later
 
@@ -17,6 +20,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Repeatable edge metrics** (2026-12-16) — `npm run metrics` reads Cloudflare
+  GraphQL edge aggregates and prints the engine-parser downloads, egress, ORT
+  runtime loads and top routes. The 7-day snapshot is in `METRICS.md`: 15
+  parser downloads (147.8 MB), 0 in the last 24 h; 211 ORT loads; 18,957
+  requests; `/` 1,844 and `/tasks` 45. Search Console is still not connected,
+  and the script says so instead of inventing impressions or queries.
 - **Every static route prerendered, and a real 404** (2026-12-15) —
   `scripts/prerender.mjs` now also writes `/playground`, `/about`, `/cookbook`,
   `/changelog`, `/pdf`, `/privacy` and `404.html`. Each carries its own title,
