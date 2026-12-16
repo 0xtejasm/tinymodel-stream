@@ -9,26 +9,27 @@ _Last updated: 2026-12-16._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `f400cd36-6ef4-422e-a02f-e8f3d64c24bc`
-  (fast suite: 311/311 against https://tinymodel.stream, including raw-response
-  checks for every prerendered route, a real 404, and the sitemap)
-- Previous check: `26c1860b-2499-499e-be45-e5aec98f8352` (311/311), then
-  `94797acb-e628-412a-91cd-4646b451c75f` (282/282), then
-  `1191fcac-bde8-419d-aa34-b1229cac7fe4` (212/212).
+- Last verified live version: `2f2fdcff-1e34-432c-8894-54372f32a699`
+  (fast suite: 322/322 against https://tinymodel.stream, including raw-response
+  checks, the real 404, the sitemap, and the CSP header/meta that lets the ORT
+  module load)
+- Previous check: `f400cd36-6ef4-422e-a02f-e8f3d64c24bc` (311/311), then
+  `26c1860b-2499-499e-be45-e5aec98f8352` (311/311), then
+  `94797acb-e628-412a-91cd-4646b451c75f` (282/282).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (311 checks) + axe on 16 routes ×
-  2 themes and the shortcut map × 2 themes (0 violations). Passed locally and
-  against production.
-- `npm run verify:full` — 311 fast + 15 full checks (real model load, Stop,
+- `npm run verify` — build + fast browser suite (318 local; 322 against
+  production, where the CSP header is also served) + axe on 16 routes × 2 themes
+  and the shortcut map × 2 themes (0 violations). Passed 2026-12-16.
+- `npm run verify:full` — 318 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
-  2026-12-15.
+  2026-12-16.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
   console errors, `?` opens and Escape closes the shortcut map, and `/` and
-  `/playground` do not overflow at 360px. Passed 2026-12-15.
+  `/playground` do not overflow at 360px. Passed 2026-12-16.
 - `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-15.
 - `npm run metrics` — reads Cloudflare GraphQL edge aggregates and prints the
   engine-parser count, egress, ORT runtime loads and top routes. Ran
@@ -78,7 +79,18 @@ _Last updated: 2026-12-16._
   targeted CSP as a second lock. A browser load of `/`, `/playground`, `/pdf`,
   a model page and a task page makes zero requests to `cloudflareinsights.com`
   or `/cdn-cgi/rum`, and the suite fails if either returns. Compressible assets
-  detach `no-transform` so JS/CSS/fonts keep zstd/Brotli.
+  detach `no-transform` so JS/CSS/fonts keep zstd/Brotli. The CSP names
+  `https://assets.tinymodel.stream` in `script-src` because ONNX Runtime is
+  dynamic-imported from R2; the beacon origin is still absent.
+- **Model runtime CSP regression fixed** — the first anti-beacon CSP said only
+  `script-src 'self'`, which blocked the worker's dynamic import of
+  `ort-wasm-simd-threaded.asyncify.mjs` from `assets.tinymodel.stream`. A real
+  phone showed "no available backend found … Failed to fetch dynamically
+  imported module". Both the meta policy and the `_headers` response now name
+  the R2 origin; the beacon origin remains excluded. A live Chromium run
+  imports the ORT module successfully in the page and a worker, the live fast
+  suite 322/322 includes header and meta assertions, `verify:full` 318+15 and
+  Firefox 16/16 are green.
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
@@ -134,6 +146,12 @@ _Last updated: 2026-12-16._
   turn the site off under Cloudflare → Web Analytics (or run a token refresh
   with analytics write and disable it). If a future header change drops
   `no-transform`, the beacon returns; the fast suite catches it.
+- **The production CSP lives in two places.** `index.html` carries the meta
+  policy and `public/_headers` carries the response header. `vite preview` does
+  not serve `_headers`, so `npm run verify` proves the meta but only the live
+  fast suite proves the header. Both must name
+  `https://assets.tinymodel.stream` in `script-src`; omitting it blocks the ORT
+  module and the model cannot load.
 - **WebKit has not been run.** `firefox` is installed and `npm run
   verify:firefox` passes 16/16; `playwright install webkit` downloaded the
   binary, but it refuses to launch because the host is missing 101 system

@@ -20,6 +20,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Model runtime CSP regression fixed** (2026-12-16) — the anti-beacon CSP
+  (`script-src 'self'`) blocked the worker's dynamic import of ONNX Runtime from
+  `assets.tinymodel.stream`, so the playground showed "no available backend
+  found … Failed to fetch dynamically imported module" on a real phone. The meta
+  policy and the `_headers` response now name the R2 origin; the beacon origin
+  stays out. Live Chromium imports the module in the page and a worker; fast
+  suite 322/322 live, `verify:full` 318+15, Firefox 16/16.
 - **Repeatable edge metrics** (2026-12-16) — `npm run metrics` reads Cloudflare
   GraphQL edge aggregates and prints the engine-parser downloads, egress, ORT
   runtime loads and top routes. The 7-day snapshot is in `METRICS.md`: 15

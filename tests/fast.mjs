@@ -170,6 +170,49 @@ for (const [route, expected, status = 200] of routes) {
   }
 }
 
+/* ---------- model runtime CSP ---------- */
+
+// Cloudflare delivers ONNX Runtime as an ES module from our own R2 origin and
+// the worker dynamic-imports it. `script-src 'self'` alone blocks that import
+// in production (the header is not applied by `vite preview`), so both the meta
+// policy and any served header must name the asset origin.
+{
+  const workerSource = await readFile(new URL('../src/worker.ts', import.meta.url), 'utf8');
+  const ortVersion = /const ORT_VERSION = '([^']+)'/.exec(workerSource)?.[1];
+  ok('csp: ORT version is declared', Boolean(ortVersion));
+  for (const route of ['/playground', '/pdf']) {
+    const { context, page, errors } = await open();
+    const response = await visit(page, route, errors);
+    const meta =
+      (await page
+        .locator('meta[http-equiv="Content-Security-Policy"]')
+        .getAttribute('content')) ?? '';
+    includes(
+      `csp: ${route} meta allows the ORT origin`,
+      meta,
+      'https://assets.tinymodel.stream',
+    );
+    includes(`csp: ${route} meta keeps the self-only base`, meta, "script-src 'self'");
+    ok(
+      `csp: ${route} meta does not allow the beacon origin`,
+      !meta.includes('cloudflareinsights.com'),
+    );
+    const header = response?.headers()['content-security-policy'] ?? '';
+    if (header) {
+      includes(
+        `csp: ${route} header allows the ORT origin`,
+        header,
+        'https://assets.tinymodel.stream',
+      );
+      ok(
+        `csp: ${route} header does not allow the beacon origin`,
+        !header.includes('cloudflareinsights.com'),
+      );
+    }
+    await context.close();
+  }
+}
+
 /* ---------- landing contract ---------- */
 
 {

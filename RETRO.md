@@ -155,3 +155,37 @@ Try next:
   the search surface with capabilities the studio already ships.
 - Connect Search Console before the monthly, or record again that it is the
   missing half of the funnel.
+
+## 2026-12-16 — hotfix pulse
+
+Shipped:
+- Allowed `https://assets.tinymodel.stream` in `script-src` in both the
+  `index.html` meta policy and the `public/_headers` response. The worker
+  dynamic-imports ONNX Runtime from that origin; `script-src 'self'` blocked it.
+- Added CSP assertions to `tests/fast.mjs`: the meta and, when served, the
+  header must name the ORT origin and must not name the beacon origin.
+- Live Chromium now imports the ORT module in the page and in a worker;
+  `verify:full` still loads a real model (318 fast + 15 full), Firefox 16/16,
+  live fast suite 322/322.
+
+Worked:
+- Reproducing against production in a real browser showed the exact CSP
+  violation, not a network flake: the same URL imported fine once the header
+  allowed it.
+- The header assertion fails on the old deploy and passes on the new one, so the
+  guard now covers the place that was actually broken.
+- Keeping the beacon origin out of `script-src` means the anti-tracking lock
+  stays intact; the exception is our own R2 origin.
+
+Slowed us:
+- The anti-beacon CSP shipped green because `verify:full` runs on `vite
+  preview`, which does not serve `_headers`, and the meta policy alone did not
+  block the module in Chromium. The suite checked the policy string, not the
+  behavior it governs.
+- A real phone found it first. The live fast suite now catches the header, but
+  only when pointed at production.
+
+Try next:
+- Keep the live fast suite in the daily health check so the production header is
+  exercised, not just the preview meta.
+- Return to the queue: sixth task page (remove pages from a PDF).

@@ -305,3 +305,24 @@ shift so the two never fire together.
 The drawer closes on a leftward drag but does not open on an edge swipe: the
 latter competes with text selection and browser back gestures, and the History
 button already opens it. A vertical drag is treated as a scroll, not a swipe.
+
+## 2026-12-16 — the CSP names our own R2 origin, and only that one
+
+The first anti-beacon CSP said `script-src 'self'`. That blocked the model
+worker's dynamic import of ONNX Runtime from `assets.tinymodel.stream`, so the
+playground failed on a real phone with "no available backend found … Failed to
+fetch dynamically imported module". The fix names `https://assets.tinymodel.stream`
+in `script-src`; the beacon origin (`static.cloudflareinsights.com`) stays out.
+
+This is a narrow exception, not a general loosening: the R2 bucket serves only
+the ORT runtime and the PDF parser we built, and the fast suite asserts the
+beacon origin is absent from both the meta policy and the header. Do not replace
+this with `default-src 'self'`; model weights come from `huggingface.co` and its
+CDN, and the build intentionally leaves `connect-src` unset so those fetches
+work.
+
+The policy is duplicated in `index.html` and `public/_headers`. `vite preview`
+does not serve `_headers`, so only the live fast suite proves the header; both
+places must change together.
+_Reopen only if_ the runtime moves onto the main origin, or a full CSP is
+designed and `verify:full` plus a real-device model load pass.

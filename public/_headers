@@ -12,8 +12,13 @@
 # Do not replace the CSP with a full default-src policy without re-running
 # `npm run verify:full`: model weights, the R2 engine and both workers depend on
 # origins outside the document.
+#
+# assets.tinymodel.stream is our own R2 origin. ONNX Runtime is delivered as an
+# ES module (`ort-wasm-simd-threaded.asyncify.mjs`) and dynamic-imported by the
+# worker, so `script-src` must name it or the model fails with "Failed to fetch
+# dynamically imported module". The beacon origin stays out of the policy.
 /*
-  Content-Security-Policy: script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'
+  Content-Security-Policy: script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://assets.tinymodel.stream; worker-src 'self' blob:; object-src 'none'; base-uri 'self'
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
 /assets/*
