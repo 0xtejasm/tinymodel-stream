@@ -4,12 +4,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Four agentic task cards** with local pipelines and downloadable artifacts
-   (Mon 4 Jan).
-2. **Sixth task page: remove pages from a PDF** — routes to the existing
+1. **Sixth task page: remove pages from a PDF** — routes to the existing
    delete/export flow; no engine download.
-3. **Seventh task page: rotate and reorder PDF pages** — routes to the existing
+2. **Seventh task page: rotate and reorder PDF pages** — routes to the existing
    rotate/reorder flow; no engine download.
+3. **Four agentic task cards** with local pipelines and downloadable artifacts
+   (Mon 4 Jan).
 
 ## later
 

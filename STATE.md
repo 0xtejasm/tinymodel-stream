@@ -168,11 +168,12 @@ the memory if a run is missed.
 
 ## Next three
 
-1. Four agentic task cards with local pipelines and downloadable artifacts.
-2. Sixth task page: **remove pages from a PDF** — routes to the existing
+1. Sixth task page: **remove pages from a PDF** — routes to the existing
    delete/export flow, no engine download.
-3. Seventh task page: **rotate and reorder PDF pages** — routes to the existing
+2. Seventh task page: **rotate and reorder PDF pages** — routes to the existing
    rotate/reorder flow, no engine download.
+3. Four agentic task cards with local pipelines and downloadable artifacts
+   (Mon 4 Jan).
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.
