@@ -30,10 +30,24 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage'],
 });
 
+// Failed same-origin responses are recorded with their URL, so a broken hashed
+// asset names itself instead of surfacing only as "Failed to load resource".
+const failuresByPage = new WeakMap();
+
 async function open({ width = 1440, height = 900, colorScheme = 'dark' } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme });
   const page = await context.newPage();
   const errors = [];
+  const failures = [];
+  failuresByPage.set(page, failures);
+  page.on('response', (response) => {
+    const status = response.status();
+    if (status < 400) return;
+    const url = response.url();
+    if (!url.startsWith(BASE)) return;
+    if (/cloudflareinsights\.com|\/cdn-cgi\/rum/.test(url)) return;
+    failures.push(`response ${status}: ${url}`);
+  });
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
     if (message.type() !== 'error') return;
@@ -49,8 +63,13 @@ async function open({ width = 1440, height = 900, colorScheme = 'dark' } = {}) {
 
 async function visit(page, path, errors) {
   errors.length = 0;
+  const failures = failuresByPage.get(page);
+  if (failures) failures.length = 0;
   const response = await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(450);
+  for (const failure of failures ?? []) {
+    if (!errors.some((message) => String(message).includes(failure))) errors.push(failure);
+  }
   return response;
 }
 
@@ -89,13 +108,34 @@ for (const [route, expected, status = 200] of routes) {
   if (status === 200) {
     eq(`${route} has no console errors`, errors, []);
   } else {
-    // A real 404 makes the browser log the failed document request. Nothing
-    // else may be logged: no broken script, style or image on top of it.
-    const unexpected = errors.filter(
-      (message) => !/Failed to load resource.*404/.test(String(message)),
-    );
+    // A real 404 makes the browser log the failed document request, and the
+    // response listener names that same URL. Nothing else may be logged: no
+    // broken script, style or image on top of it.
+    const expectedDocument404 = `response 404: ${BASE}${route}`;
+    const unexpected = errors.filter((message) => {
+      const text = String(message);
+      if (/Failed to load resource.*404/.test(text)) return false;
+      if (text === expectedDocument404) return false;
+      return true;
+    });
     eq(`${route} has no unexpected console errors`, unexpected, []);
   }
+  await context.close();
+}
+
+/* ---------- the suite names a failed asset ---------- */
+
+{
+  const { context, page, errors } = await open();
+  await page.route('**/assets/index-*.js', (route) =>
+    route.fulfill({ status: 404, contentType: 'text/javascript', body: '' }),
+  );
+  await visit(page, '/', errors);
+  ok(
+    'suite: a 404 asset is named in the failure detail',
+    errors.some((message) => /response 404: .*\/assets\/index-[^/]+\.js$/.test(String(message))),
+    errors.join(' | '),
+  );
   await context.close();
 }
 

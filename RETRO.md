@@ -344,3 +344,27 @@ Slowed us:
 Try next:
 - Eleventh task page: flatten a PDF before sharing, now that the toggle is real.
 - Then name the post-deploy 404 URL in the suite.
+
+## 2026-12-17 — name the failed asset
+
+Shipped:
+- `open()` in the fast suite now records same-origin responses with status ≥ 400
+  as `response <status>: <url>` and appends them to the route's console-error
+  detail. The suite's self-check intercepts `/assets/index-*.js` with a 404 and
+  proves the URL lands in the failure text.
+- The 404-route exemption now allows only that route's own document URL, so a
+  broken script or image on a real 404 page would still fail the run.
+
+Worked:
+- A WeakMap keyed by page kept `visit(page, path, errors)` and its ~30 call
+  sites unchanged; no test had to learn a new argument.
+- The self-check turns the instrument into something provable today instead of
+  a promise that it will help next time.
+
+Slowed us:
+- Nothing on the shipped path; this was a test-only change, so the full suite
+  was not re-run and `STATE.md` says so rather than quoting an old pass as new.
+
+Try next:
+- Eleventh task page: flatten a PDF before sharing.
+- Then read the next named 404 and fix the actual cause.

@@ -9,24 +9,24 @@ _Last updated: 2026-12-17._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `1b2fa56f-f5d3-469d-93b5-6dc598e6d97d`
-  (fast suite: 415/415 against https://tinymodel.stream, including raw-response
-  checks, the real 404, the 26-URL sitemap, the flatten export, and the CSP
-  header/meta that lets the ORT module load)
-- Previous check: `bcae4b0e-21a8-4f5f-a470-f45c9bce5dc9` (412/412 after one
-  transient 404), then `1f261a9e-70c0-4711-a0f3-83ffb7debf28` (394/394), then
-  `380a412c-a5d1-4b2a-9e4c-4ea077fcc25f` (376/376).
+- Last verified live version: `42413110-7d5d-47f5-9c48-ea0317eaa8e2`
+  (fast suite: 416/416 against https://tinymodel.stream, including raw-response
+  checks, the real 404, the 26-URL sitemap, the flatten export, the named-asset
+  check, and the CSP header/meta that lets the ORT module load)
+- Previous check: `1b2fa56f-f5d3-469d-93b5-6dc598e6d97d` (415/415), then
+  `bcae4b0e-21a8-4f5f-a470-f45c9bce5dc9` (412/412 after one transient 404),
+  then `1f261a9e-70c0-4711-a0f3-83ffb7debf28` (394/394).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (411 local; 415 against
+- `npm run verify` — build + fast browser suite (412 local; 416 against
   production, where the CSP header is also served) + axe on 21 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-17.
 - `npm run verify:full` — 411 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
-  2026-12-17.
+  2026-12-17; not re-run for the suite-only change later that day.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
   console errors, `?` opens and Escape closes the shortcut map, and `/` and
   `/playground` do not overflow at 360px. Passed 2026-12-16.
@@ -167,15 +167,16 @@ _Last updated: 2026-12-17._
   queries still have no source. The script needs `CLOUDFLARE_API_TOKEN`, which is
   not committed; a run without the local wrangler credential must say so rather
   than guess.
-- **A live run immediately after a deploy can log a transient 404.** It has now
+- **A live run immediately after a deploy can log a transient 404.** It has
   happened twice: 2026-12-16 on `/privacy` and `/changelog`, and 2026-12-17 on
   `/playground`, one 404 resource each; on both days the immediate rerun was
-  fully green. The suite records only the console text, not the failing URL, so
-  the asset is unnamed. The likely candidates are a previous-version HTML
-  response holding a removed hashed asset during the switch, or the service
-  worker precache during the update; HTML is served `max-age=0,
-  must-revalidate` and `dist/sw.js` matched `dist/index.html` in the 2026-12-17
-  build. Next step is to make the check name the URL rather than guess.
+  fully green. The suite now records every failed same-origin response with its
+  status and URL and folds it into the console-error detail, and a self-check in
+  the suite intercepts a hashed bundle with a 404 and proves the URL is named.
+  The cause is still unproven; the next occurrence will name the asset instead
+  of leaving only "Failed to load resource". Candidates remain a
+  previous-version HTML response or the service-worker precache during the
+  switch.
 - `scripts/connect-domain.sh` still describes the old Pages project and is
   unused. The domain is attached by `wrangler.jsonc`.
 
@@ -200,12 +201,12 @@ the memory if a run is missed.
 
 ## Next three
 
-1. **Name the post-deploy 404** — make the fast suite record the failing URL and
-   status in the console-error detail so the next occurrence is evidence, not a
-   guess.
-2. **Eleventh task page: flatten a PDF before sharing** — now that flatten
+1. **Eleventh task page: flatten a PDF before sharing** — now that flatten
    ships, the page can route to the real toggle and name its cost (larger file,
    no selectable text, ~144 dpi).
+2. **Fix the deploy-window 404 when the instrument names it** — read the next
+   live failure's URL, decide between HTML freshness and asset overlap, and fix
+   that cause; if it does not recur in a week, close it as unproven.
 3. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 

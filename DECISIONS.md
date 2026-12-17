@@ -356,3 +356,18 @@ on it, so covered text still needs a box. Do not fold the two controls together
 or make flatten imply redaction.
 _Reopen only if_ the export flow is redesigned so a visitor chooses an explicit
 output profile before editing, with the text-layer trade-off stated up front.
+
+## 2026-12-17 — the suite records same-origin failures, not every 404
+
+The fast suite now appends `response <status>: <url>` for same-origin responses
+at or above 400. Cross-origin responses are deliberately excluded: model weights
+and the OCR runtime come from `huggingface.co`, `hf-mirror.com`, `modelscope.cn`
+and `assets.tinymodel.stream`, and a legitimate cross-origin 404 should fail the
+specific test that needed the file, not every route on the page.
+
+The check is a diagnostic, not a policy: it names the asset that broke so the
+next deploy-window failure can be fixed instead of re-guessed. Keep it
+same-origin unless the site starts depending on a cross-origin asset for
+rendering.
+_Reopen only if_ a first-party feature renders from a cross-origin URL that the
+suite must police route by route.

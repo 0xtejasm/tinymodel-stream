@@ -4,10 +4,11 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Name the post-deploy 404** — record the failing URL and status in the fast
-   suite's console-error detail so the next occurrence is evidence, not a guess.
-2. **Eleventh task page: flatten a PDF before sharing** — routes to the shipped
+1. **Eleventh task page: flatten a PDF before sharing** — routes to the shipped
    flatten toggle and names its cost (larger file, no selectable text, ~144 dpi).
+2. **Fix the deploy-window 404 when the instrument names it** — read the next
+   live failure's URL, decide between HTML freshness and asset overlap, and fix
+   that cause; if it does not recur in a week, close it as unproven.
 3. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 
@@ -20,6 +21,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **The suite names a failed asset** (2026-12-17) — `tests/fast.mjs` now records
+  every same-origin response with status ≥ 400 as `response <status>: <url>` and
+  folds it into the console-error detail for the route. A new self-check
+  intercepts the hashed entry bundle with a 404 and asserts the failure detail
+  contains `/assets/index-….js`, so the mechanism is proven, not assumed. The
+  expected-document-404 exception is narrowed to that route's own URL, so a
+  broken subresource on a real 404 page still fails. Fast suite 412 local, 416
+  live; axe 0. This is a test-only change: `verify:full` was not re-run.
 - **Flatten a PDF on export** (2026-12-17) — the export panel has an opt-in
   "Flatten every page" checkbox. With it on, `buildPdf` rasterizes every page,
   including pages with no redaction boxes, so the exported file has no text
