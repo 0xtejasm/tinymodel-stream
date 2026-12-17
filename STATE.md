@@ -9,23 +9,22 @@ _Last updated: 2026-12-17._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `bcae4b0e-21a8-4f5f-a470-f45c9bce5dc9`
-  (fast suite: 412/412 against https://tinymodel.stream, including raw-response
-  checks, the real 404, the 26-URL sitemap, and the CSP header/meta that lets
-  the ORT module load; the first run after deploy was 411/412 with the
-  recurring transient 404 below, and the rerun was clean)
-- Previous check: `1f261a9e-70c0-4711-a0f3-83ffb7debf28` (394/394), then
-  `380a412c-a5d1-4b2a-9e4c-4ea077fcc25f` (376/376), then
-  `1de83174-7507-4acf-a276-5914c924c927` (358/358).
+- Last verified live version: `1b2fa56f-f5d3-469d-93b5-6dc598e6d97d`
+  (fast suite: 415/415 against https://tinymodel.stream, including raw-response
+  checks, the real 404, the 26-URL sitemap, the flatten export, and the CSP
+  header/meta that lets the ORT module load)
+- Previous check: `bcae4b0e-21a8-4f5f-a470-f45c9bce5dc9` (412/412 after one
+  transient 404), then `1f261a9e-70c0-4711-a0f3-83ffb7debf28` (394/394), then
+  `380a412c-a5d1-4b2a-9e4c-4ea077fcc25f` (376/376).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (408 local; 412 against
+- `npm run verify` — build + fast browser suite (411 local; 415 against
   production, where the CSP header is also served) + axe on 21 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-17.
-- `npm run verify:full` — 408 fast + 15 full checks (real model load, Stop,
+- `npm run verify:full` — 411 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
   2026-12-17.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
@@ -38,8 +37,11 @@ _Last updated: 2026-12-17._
   211 ORT loads; 18,957 sampled requests. It needs `CLOUDFLARE_API_TOKEN` and
   never writes the docs itself, so no number is invented.
 - PDF: text parse, thumbnails, rotate/reorder/delete/extract, redaction export
-  (redacted page has zero text operators, unmarked page keeps its text), OCRia
-  on a scan.
+  (redacted page has zero text operators, unmarked page keeps its text), an
+  opt-in "Flatten every page" export that rasterizes all pages so the file has
+  no text layer at all, and OCRia on a scan. Flatten is off by default and
+  resets when the document closes. The export copy says 144 dpi, which is what
+  scale 2 actually produces; the earlier 180 dpi line was wrong and is gone.
 - Consent: bar + modal, three storage rows, engine row, delete-everything,
   versioned record, no pre-ticked option. The model gate blocks the download
   before consent and fetches nothing.
@@ -198,12 +200,12 @@ the memory if a run is missed.
 
 ## Next three
 
-1. **Flatten a PDF on export** — an option that rasterizes untouched pages too,
-   so the exported file has no text layer at all; needs a size warning and a
-   test that proves zero text operators on a flattened page.
-2. **Name the post-deploy 404** — make the fast suite record the failing URL and
+1. **Name the post-deploy 404** — make the fast suite record the failing URL and
    status in the console-error detail so the next occurrence is evidence, not a
    guess.
+2. **Eleventh task page: flatten a PDF before sharing** — now that flatten
+   ships, the page can route to the real toggle and name its cost (larger file,
+   no selectable text, ~144 dpi).
 3. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 

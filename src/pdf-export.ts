@@ -29,11 +29,15 @@ interface SequenceItem {
   height: number;
 }
 
-/** Build a new PDF from the chosen pages. Redacted pages become images. */
+/**
+ * Build a new PDF from the chosen pages. Redacted pages become images. With
+ * `flatten`, every page becomes an image, so the export has no text layer.
+ */
 export async function buildPdf(
   source: Uint8Array,
   pdf: PDFDocumentProxy,
   pages: ExportPage[],
+  flatten = false,
 ): Promise<Blob> {
   const { PDFDocument, degrees } = await import('pdf-lib');
   const src = await PDFDocument.load(source.slice(), { ignoreEncryption: true });
@@ -45,7 +49,7 @@ export async function buildPdf(
 
   const sequence: SequenceItem[] = [];
   for (const entry of pages) {
-    if (entry.redactions.length > 0) {
+    if (flatten || entry.redactions.length > 0) {
       const page = await pdf.getPage(entry.sourceIndex + 1);
       const image = await rasterizeRedacted(page, entry.rotation, entry.redactions);
       sequence.push({ image, width: image.width, height: image.height });
@@ -87,6 +91,7 @@ export async function downloadPdf(
   pdf: PDFDocumentProxy,
   pages: ExportPage[],
   filename: string,
+  flatten = false,
 ): Promise<void> {
-  downloadBlob(await buildPdf(source, pdf, pages), filename);
+  downloadBlob(await buildPdf(source, pdf, pages, flatten), filename);
 }

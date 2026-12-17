@@ -317,3 +317,30 @@ Slowed us:
 Try next:
 - Flatten on export, with a zero-text-operator test.
 - Then make the suite name the failing asset when the post-deploy 404 recurs.
+
+## 2026-12-17 — flatten on export
+
+Shipped:
+- The export panel now has an opt-in "Flatten every page" checkbox. On, every
+  page is rasterized, so the exported file has no text layer; off, only pages
+  with redaction boxes are flattened, as before.
+- New fast-suite checks: a flattened export keeps the page count, has zero
+  `Tj`/`TJ` operators across all three pages, and draws an image on each. The
+  same run still proves an unmarked, unflattened page keeps its text.
+- Corrected the export note and the court-filing page from "about 180 dpi" to
+  "about 144 dpi": scale 2 against PDF points is 144, not 180.
+
+Worked:
+- Reusing `rasterizeRedacted(page, rotation, [])` for flatten meant one condition
+  in `buildPdf`, not a second render path.
+- The existing content-stream reader in the PDF test block made the guarantee
+  cheap to extend from one page to all pages.
+
+Slowed us:
+- The 180 dpi copy had been shipped twice without anyone checking the
+  arithmetic; the flatten work surfaced it. A number that describes output
+  quality deserves the same test-first treatment as a byte count.
+
+Try next:
+- Eleventh task page: flatten a PDF before sharing, now that the toggle is real.
+- Then name the post-deploy 404 URL in the suite.

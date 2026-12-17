@@ -341,3 +341,18 @@ a table extractor is ever built, it needs its own verification against a fixture
 before the page may mention it. _Reopen only if_ that extractor ships with a
 test that compares extracted rows to a known invoice, and the page can name the
 error rate honestly.
+
+## 2026-12-17 — flatten is opt-in and never the default
+
+"Flatten every page" is a checkbox, off on every document, reset when the
+document closes. A default-on flatten would quietly destroy the text layer of
+every export, including files the visitor needed to stay searchable; the
+privacy benefit only exists for pages that actually carry something to hide, and
+that judgement belongs to the person holding the file.
+
+The checkbox says the file gets much larger, because every page becomes a PNG.
+It is not a substitute for redaction: a flattened page still shows whatever was
+on it, so covered text still needs a box. Do not fold the two controls together
+or make flatten imply redaction.
+_Reopen only if_ the export flow is redesigned so a visitor chooses an explicit
+output profile before editing, with the text-layer trade-off stated up front.

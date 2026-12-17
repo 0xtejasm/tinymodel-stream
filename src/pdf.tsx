@@ -297,6 +297,7 @@ function PdfStudio() {
     setNotice('');
     setRedactMode(false);
     setRendered({ w: 0, h: 0 });
+    setFlatten(false);
   }
 
   async function openFile(file: File): Promise<void> {
@@ -523,6 +524,7 @@ function PdfStudio() {
   /* ---------- export ---------- */
 
   const [exporting, setExporting] = createSignal(false);
+  const [flatten, setFlatten] = createSignal(false);
 
   function exportPages(which: 'all' | 'selected' | 'active'): ExportPage[] {
     const list = order();
@@ -561,7 +563,13 @@ function PdfStudio() {
     setExporting(true);
     try {
       const suffix = which === 'all' ? '-edited' : which === 'active' ? '-page' : '-selected';
-      await downloadPdf(current.bytes, current.pdf, pages, `${baseName(current.name)}${suffix}.pdf`);
+      await downloadPdf(
+        current.bytes,
+        current.pdf,
+        pages,
+        `${baseName(current.name)}${suffix}.pdf`,
+        flatten(),
+      );
       setNotice(
         `Exported ${pages.length} page${pages.length === 1 ? '' : 's'} as ${baseName(current.name)}${suffix}.pdf.`,
       );
@@ -1266,8 +1274,23 @@ function PdfStudio() {
                       Export {selected().length} ticked
                     </button>
                   </Show>
+                  <label class="pdf-flatten">
+                    <input
+                      type="checkbox"
+                      checked={flatten()}
+                      onChange={(event) => setFlatten(event.currentTarget.checked)}
+                    />
+                    <span>
+                      Flatten every page
+                      <span class="pdf-flatten-note">
+                        Each page becomes an image with no selectable text. The exported file
+                        gets much larger.
+                      </span>
+                    </span>
+                  </label>
+
                   <p class="pdf-note">
-                    Redacted pages become flat images at about 180 dpi. Text under a box is
+                    Redacted pages become flat images at about 144 dpi. Text under a box is
                     removed, not just covered.
                   </p>
 

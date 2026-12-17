@@ -4,11 +4,10 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Flatten a PDF on export** — an option that rasterizes untouched pages too
-   so the exported file has no text layer at all; needs a size warning and a
-   test that proves zero text operators on a flattened page.
-2. **Name the post-deploy 404** — record the failing URL and status in the fast
+1. **Name the post-deploy 404** — record the failing URL and status in the fast
    suite's console-error detail so the next occurrence is evidence, not a guess.
+2. **Eleventh task page: flatten a PDF before sharing** — routes to the shipped
+   flatten toggle and names its cost (larger file, no selectable text, ~144 dpi).
 3. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 
@@ -21,6 +20,15 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Flatten a PDF on export** (2026-12-17) — the export panel has an opt-in
+  "Flatten every page" checkbox. With it on, `buildPdf` rasterizes every page,
+  including pages with no redaction boxes, so the exported file has no text
+  operators at all. It is off by default, resets when the document closes, and
+  says on the page that the file gets much larger. New fast-suite checks export
+  a flattened copy and prove zero `Tj`/`TJ` operators with an image on every
+  page. The export copy was corrected from 180 dpi to 144 dpi, which is what
+  scale 2 actually produces. Fast suite 411 local, 415 live; `verify:full`
+  411+15; Firefox 16/16; axe 0.
 - **Tenth task page: redact a PDF for a court filing** (2026-12-17) —
   `/tasks/redact-pdf-court-filing` routes to the shipped redaction export and is
   explicit that it is not legal advice or a compliance certificate: only marked

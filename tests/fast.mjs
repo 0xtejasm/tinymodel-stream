@@ -605,6 +605,39 @@ for (const [route, expected, status = 200] of routes) {
     }
   }
   atLeast('pdf: unmarked page keeps its text', (secondOps.match(/\bTj\b|\bTJ\b/g) ?? []).length, 1);
+
+  await page.locator('.pdf-flatten input').check();
+  const flattenEvent = page.waitForEvent('download', { timeout: 60000 });
+  await page.getByRole('button', { name: /^Export 3 pages$/ }).click();
+  const flattened = await flattenEvent;
+  const flatOut = join(tmpdir(), 'tinymodel-flattened.pdf');
+  await flattened.saveAs(flatOut);
+  const flatDoc = await PDFDocument.load(await readFile(flatOut));
+  eq('pdf: flatten keeps the page count', flatDoc.getPageCount(), 3);
+  let flatText = 0;
+  let flatImages = 0;
+  for (let index = 0; index < flatDoc.getPageCount(); index += 1) {
+    const pageRef = flatDoc.getPage(index);
+    const contents = flatDoc.context.lookup(pageRef.node.Contents());
+    const pageParts = contents?.asArray ? contents.asArray() : [pageRef.node.Contents()];
+    let pageOps = '';
+    for (const ref of pageParts) {
+      const stream = flatDoc.context.lookup(ref);
+      if (!stream) continue;
+      const raw = stream.getContents ? stream.getContents() : stream.contents;
+      const buffer = raw instanceof Uint8Array ? raw : raw?.contents;
+      if (!buffer) continue;
+      try {
+        pageOps += zlib.inflateSync(Buffer.from(buffer)).toString('latin1');
+      } catch {
+        pageOps += Buffer.from(buffer).toString('latin1');
+      }
+    }
+    flatText += (pageOps.match(/\bTj\b|\bTJ\b/g) ?? []).length;
+    flatImages += (pageOps.match(/\bDo\b/g) ?? []).length;
+  }
+  eq('pdf: flattened export has no text operators', flatText, 0);
+  atLeast('pdf: flattened export is images on every page', flatImages, 3);
   eq('pdf: no engine fetched during editing', engineRequests, []);
   await context.close();
 }

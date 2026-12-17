@@ -403,7 +403,7 @@ export const TASKS: LocalTask[] = [
     limits: [
       'This is not legal advice and not a compliance certificate. Court rules differ; inspect the exported file and follow the filing instructions you were given.',
       'Only a page with at least one box is flattened. A page you leave unmarked keeps its selectable text, so check the whole document, not just the marked pages.',
-      'A flattened page is an image at about 180 dpi. Very small print can soften; read the export at 100% before filing.',
+      'A flattened page is an image at about 144 dpi. Very small print can soften; read the export at 100% before filing.',
       'The export is a new PDF. It does not copy the Title, Author or Subject fields from the source, but the new file names pdf-lib as its Producer. This is not a metadata scrubber.',
       'Comments, annotations or attachments on unmarked pages may survive the rewrite. Open the export in a viewer that lists annotations before relying on it.',
     ],
