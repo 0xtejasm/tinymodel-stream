@@ -288,3 +288,32 @@ Slowed us:
 Try next:
 - Tenth task page: redact a PDF for a court filing, with the same discipline
   about metadata and unredacted pages.
+
+## 2026-12-17 — tenth task page (redact for a filing)
+
+Shipped:
+- `/tasks/redact-pdf-court-filing` routes to the shipped redaction export and
+  refuses the easy lie: not legal advice, not a compliance certificate, only
+  marked pages flattened, ~180 dpi, source Title/Author/Subject not copied but
+  pdf-lib named as Producer, annotations may survive. The FAQ keeps the one hard
+  guarantee: a marked page is an image with no text operators.
+- Verified the metadata claim in Node before writing it: a fresh pdf-lib
+  document reports `pdf-lib` as Producer and Creator, and `copyPages` does not
+  carry the source Info dictionary.
+- Index, studio note, cookbook note and prerender copy now say ten tasks; the
+  sitemap is 26 URLs.
+
+Worked:
+- Reading `buildPdf` and `rasterizeRedacted` first made the page's strongest
+  claim testable and its weakest claims explicit.
+- The build caught an unescaped apostrophe immediately; the fix was one line.
+
+Slowed us:
+- The first live run after deploy logged one transient 404 on `/playground`
+  (411/412); the rerun was 412/412. That is the second occurrence in two days on
+  a different route, so the investigation is now a `next` item to name the URL,
+  not another "later".
+
+Try next:
+- Flatten on export, with a zero-text-operator test.
+- Then make the suite name the failing asset when the post-deploy 404 recurs.

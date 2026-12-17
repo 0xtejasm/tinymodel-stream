@@ -4,21 +4,16 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Tenth task page: redact a PDF for a court filing** — routes to the shipped
-   redaction export and says plainly what it does not scrub; no compliance
-   claim.
-2. **Flatten a PDF on export** — an option that rasterizes untouched pages too
+1. **Flatten a PDF on export** — an option that rasterizes untouched pages too
    so the exported file has no text layer at all; needs a size warning and a
    test that proves zero text operators on a flattened page.
+2. **Name the post-deploy 404** — record the failing URL and status in the fast
+   suite's console-error detail so the next occurrence is evidence, not a guess.
 3. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 
 ## later
 
-- Investigate the post-deploy 404: one live suite run right after deploying
-  2026-12-16 logged a single 404 resource on `/privacy` and `/changelog`; the
-  rerun was clean. Measure whether stale HTML or the service worker can hold a
-  removed hashed asset during the switch.
 - Email capture with double opt-in, after 10k monthly visits.
 - Desktop/Tauri build for files above the browser memory ceiling.
 - WebKit route run once the host has its system libraries; Firefox is the
@@ -26,6 +21,15 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Tenth task page: redact a PDF for a court filing** (2026-12-17) —
+  `/tasks/redact-pdf-court-filing` routes to the shipped redaction export and is
+  explicit that it is not legal advice or a compliance certificate: only marked
+  pages are flattened (unmarked pages keep text), flattened pages are ~180 dpi,
+  the export drops the source Title/Author/Subject but names pdf-lib as
+  Producer, and annotations on unmarked pages may survive. Its FAQ states the
+  real guarantee — marked pages are images with no text operators. Sitemap now
+  26 URLs. Fast suite 408 local, 412 live; `verify:full` 408+15; Firefox 16/16;
+  axe 0.
 - **Ninth task page: OCR an invoice offline** (2026-12-17) —
   `/tasks/ocr-invoice-offline` routes to the shipped OCR flow and is blunt about
   what it is not: text extraction, not invoice parsing; no table, CSV or

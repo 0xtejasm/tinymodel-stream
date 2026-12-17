@@ -9,22 +9,23 @@ _Last updated: 2026-12-17._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `1f261a9e-70c0-4711-a0f3-83ffb7debf28`
-  (fast suite: 394/394 against https://tinymodel.stream, including raw-response
-  checks, the real 404, the 25-URL sitemap, and the CSP header/meta that lets
-  the ORT module load)
-- Previous check: `380a412c-a5d1-4b2a-9e4c-4ea077fcc25f` (376/376), then
-  `1de83174-7507-4acf-a276-5914c924c927` (358/358), then
-  `bb59cffa-3167-48b3-a9c1-abb48145979d` (340/340).
+- Last verified live version: `bcae4b0e-21a8-4f5f-a470-f45c9bce5dc9`
+  (fast suite: 412/412 against https://tinymodel.stream, including raw-response
+  checks, the real 404, the 26-URL sitemap, and the CSP header/meta that lets
+  the ORT module load; the first run after deploy was 411/412 with the
+  recurring transient 404 below, and the rerun was clean)
+- Previous check: `1f261a9e-70c0-4711-a0f3-83ffb7debf28` (394/394), then
+  `380a412c-a5d1-4b2a-9e4c-4ea077fcc25f` (376/376), then
+  `1de83174-7507-4acf-a276-5914c924c927` (358/358).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (390 local; 394 against
-  production, where the CSP header is also served) + axe on 20 routes × 2 themes
+- `npm run verify` — build + fast browser suite (408 local; 412 against
+  production, where the CSP header is also served) + axe on 21 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-17.
-- `npm run verify:full` — 390 fast + 15 full checks (real model load, Stop,
+- `npm run verify:full` — 408 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
   2026-12-17.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
@@ -94,18 +95,19 @@ _Last updated: 2026-12-17._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
-- **Nine local PDF task pages** — `/tasks` and one page per job: redact, OCR a
-  scan, OCR an invoice, extract text, extract pages, remove pages, rotate and
-  reorder, split pages, read offline. Each page names its engine cost (or says
-  none is needed), states what it cannot do, carries FAQ structured data, and
-  links to the real tool. No page loads a model or engine on open. The nine
-  routes are in the sitemap and the test suite proves unique titles, canonical
-  URLs, no engine requests, and no horizontal overflow at 320/360/768px.
+- **Ten local PDF task pages** — `/tasks` and one page per job: redact a page,
+  redact for a filing, OCR a scan, OCR an invoice, extract text, extract pages,
+  remove pages, rotate and reorder, split pages, read offline. Each page names
+  its engine cost (or says none is needed), states what it cannot do, carries
+  FAQ structured data, and links to the real tool. No page loads a model or
+  engine on open. The ten routes are in the sitemap and the test suite proves
+  unique titles, canonical URLs, no engine requests, and no horizontal overflow
+  at 320/360/768px.
 - **Crawlable model and task routes** — `scripts/prerender.mjs` writes a real
-  response for `/tasks`, all nine task pages and all eight model pages. The raw
+  response for `/tasks`, all ten task pages and all eight model pages. The raw
   HTML carries the route's title, description, canonical, FAQ or
   `SoftwareApplication` JSON-LD and body copy; JavaScript re-renders the same
-  content over it. The sitemap is generated from the same data (25 URLs) at
+  content over it. The sitemap is generated from the same data (26 URLs) at
   build time, so it cannot drift from the catalog. `vite preview` maps clean
   URLs to the same `.html` files Cloudflare Assets serves.
 - **Every static route has its own HTML, and unknowns are real 404s** —
@@ -163,14 +165,15 @@ _Last updated: 2026-12-17._
   queries still have no source. The script needs `CLOUDFLARE_API_TOKEN`, which is
   not committed; a run without the local wrangler credential must say so rather
   than guess.
-- **One live run immediately after a deploy logged two 404 console errors.**
-  On 2026-12-16 the first live fast suite after deploy failed `/privacy` and
-  `/changelog` with a single 404 resource each; an immediate rerun was 376/376
-  and a third browser probe saw no failed responses. Not reproduced, cause not
-  proven. The likely candidates are an edge/browser copy of the previous HTML
-  holding a removed hashed asset, or the service worker's precache during the
-  update; HTML is served `max-age=0, must-revalidate`. Recorded rather than
-  explained away.
+- **A live run immediately after a deploy can log a transient 404.** It has now
+  happened twice: 2026-12-16 on `/privacy` and `/changelog`, and 2026-12-17 on
+  `/playground`, one 404 resource each; on both days the immediate rerun was
+  fully green. The suite records only the console text, not the failing URL, so
+  the asset is unnamed. The likely candidates are a previous-version HTML
+  response holding a removed hashed asset during the switch, or the service
+  worker precache during the update; HTML is served `max-age=0,
+  must-revalidate` and `dist/sw.js` matched `dist/index.html` in the 2026-12-17
+  build. Next step is to make the check name the URL rather than guess.
 - `scripts/connect-domain.sh` still describes the old Pages project and is
   unused. The domain is attached by `wrangler.jsonc`.
 
@@ -195,12 +198,12 @@ the memory if a run is missed.
 
 ## Next three
 
-1. Tenth task page: **redact a PDF for a court filing** — routes to the shipped
-   redaction export and states plainly what it does not scrub (metadata,
-   unredacted pages); no compliance claim.
-2. **Flatten a PDF on export** — an option that rasterizes untouched pages too,
+1. **Flatten a PDF on export** — an option that rasterizes untouched pages too,
    so the exported file has no text layer at all; needs a size warning and a
    test that proves zero text operators on a flattened page.
+2. **Name the post-deploy 404** — make the fast suite record the failing URL and
+   status in the console-error detail so the next occurrence is evidence, not a
+   guess.
 3. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 

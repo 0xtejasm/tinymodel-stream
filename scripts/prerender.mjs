@@ -350,7 +350,7 @@ function renderPdfSummary() {
     over the network, 30 MB on disk. Page edits and splits need no engine.
   </p>
   <div class="detail-actions">
-    <a class="btn primary" href="/tasks">See the nine PDF tasks</a>
+    <a class="btn primary" href="/tasks">See the ten PDF tasks</a>
     <a class="btn ghost" href="/about">How it works</a>
   </div>
 </div>`;
@@ -384,9 +384,9 @@ function renderCookbookSummary() {
   </p>
   <div class="recipe-grid">${RECIPES.map(renderRecipe).join('\n    ')}</div>
   <p class="task-note">
-    Working with a PDF instead? <a href="/tasks">Nine local PDF tasks</a> - redact, OCR a scan
-    or an invoice, extract text, extract pages, remove pages, rotate and reorder, split pages,
-    and read offline. The file never leaves the tab.
+    Working with a PDF instead? <a href="/tasks">Ten local PDF tasks</a> - redact a page or a
+    filing, OCR a scan or an invoice, extract text, pull or remove pages, rotate and reorder,
+    split, and read offline. The file never leaves the tab.
   </p>`;
 }
 

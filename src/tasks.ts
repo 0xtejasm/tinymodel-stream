@@ -382,6 +382,47 @@ export const TASKS: LocalTask[] = [
     ],
     related: ['ocr-scanned-pdf', 'extract-text-from-pdf', 'split-pdf-pages'],
   },
+  {
+    slug: 'redact-pdf-court-filing',
+    nav: 'Redact for filing',
+    h1: 'Redact a PDF for a court filing without uploading it',
+    title: 'Redact a PDF for a court filing · tinymodel.stream',
+    description:
+      'Black out sealed names, addresses and account numbers before a filing, with the text under each box removed rather than covered. The file stays in your browser; inspect the export before you file it.',
+    lede: 'A filing redaction has to survive someone selecting the page. Here the page you mark becomes an image with the covered text gone from the file, not a black rectangle over selectable words. The PDF never leaves this tab. What this cannot do is decide what is confidential or certify that your court will accept the result; that is still your check.',
+    ctaLabel: 'Open a PDF to redact',
+    time: 'No account · no reading engine needed',
+    engine: 'none',
+    engineNote: 'Redaction uses the renderer already in the page, so there is no engine download before you start.',
+    steps: [
+      'Open the PDF, up to 60 MB. Every page is rendered from the bytes in this tab.',
+      'Select a page, press Redact, and drag a box over each name, address or number that must not be filed as text.',
+      'Repeat on every page that needs it. Undo box and Clear page fix a mistake before export; boxes follow the page if you rotate it.',
+      'Press Export all pages, or tick only the pages to file. Marked pages are flattened; the new PDF downloads from this tab.',
+    ],
+    limits: [
+      'This is not legal advice and not a compliance certificate. Court rules differ; inspect the exported file and follow the filing instructions you were given.',
+      'Only a page with at least one box is flattened. A page you leave unmarked keeps its selectable text, so check the whole document, not just the marked pages.',
+      'A flattened page is an image at about 180 dpi. Very small print can soften; read the export at 100% before filing.',
+      'The export is a new PDF. It does not copy the Title, Author or Subject fields from the source, but the new file names pdf-lib as its Producer. This is not a metadata scrubber.',
+      'Comments, annotations or attachments on unmarked pages may survive the rewrite. Open the export in a viewer that lists annotations before relying on it.',
+    ],
+    faqs: [
+      {
+        q: 'Is the text under the box really removed?',
+        a: 'Yes, on a marked page. The page is rendered to an image and the original text operators are not written, so selecting the export cannot reveal what was covered. A page with no box is copied and keeps its text.',
+      },
+      {
+        q: 'Is the result ready to file?',
+        a: 'That is your call. The tool removes covered text from marked pages, but it cannot know your court rules, your protective order or what else in the document is sensitive. Inspect every page of the export before filing.',
+      },
+      {
+        q: 'Does it strip the document metadata?',
+        a: 'Not as a guarantee. The new file does not copy the source Title, Author or Subject, but it identifies pdf-lib as Producer and Creator. Treat metadata as something to inspect, not something this tool scrubs.',
+      },
+    ],
+    related: ['redact-pdf', 'extract-pdf-pages', 'split-pdf-pages'],
+  },
 ];
 
 export const taskBySlug = (slug: string): LocalTask | undefined =>
@@ -389,8 +430,8 @@ export const taskBySlug = (slug: string): LocalTask | undefined =>
 
 export const TASK_INDEX_TITLE = 'Local PDF tasks · tinymodel.stream';
 export const TASK_INDEX_DESCRIPTION =
-  'Nine PDF jobs that run entirely in your browser: redact, OCR a scan, OCR an invoice, extract text, extract pages, remove pages, rotate and reorder, split pages, and read offline. No uploads, no account.';
+  'Ten PDF jobs that run entirely in your browser: redact a page or a filing, OCR a scan or an invoice, extract text, pull or remove pages, rotate and reorder, split pages, and read offline. No uploads, no account.';
 export const TASK_INDEX_LEDE =
-  'Nine document jobs that run in this tab: redact, OCR a scan, OCR an invoice, extract text, extract pages, remove pages, rotate and reorder, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
+  'Ten document jobs that run in this tab: redact a page or a filing, OCR a scan or an invoice, extract text, pull or remove pages, rotate and reorder, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
 export const TASK_INDEX_FINE =
   'Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk. Page edits, extraction, removals, rotation and splits need no engine.';

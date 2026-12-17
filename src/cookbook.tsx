@@ -166,9 +166,9 @@ function Cookbook() {
       </p>
       <p class="task-note">
         Working with a PDF instead?{' '}
-        <a href="/tasks">Nine local PDF tasks</a> - redact, OCR a scan or an invoice, extract
-        text, extract pages, remove pages, rotate and reorder, split pages, and read offline. The
-        file never leaves the tab.
+        <a href="/tasks">Ten local PDF tasks</a> - redact a page or a filing, OCR a scan or an
+        invoice, extract text, pull or remove pages, rotate and reorder, split, and read offline.
+        The file never leaves the tab.
       </p>
       <div class="table-wrap">
         <table class="compare-table score-table">
