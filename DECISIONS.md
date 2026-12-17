@@ -326,3 +326,18 @@ does not serve `_headers`, so only the live fast suite proves the header; both
 places must change together.
 _Reopen only if_ the runtime moves onto the main origin, or a full CSP is
 designed and `verify:full` plus a real-device model load pass.
+
+## 2026-12-17 — the invoice page is not an invoice parser
+
+`/tasks/ocr-invoice-offline` targets a real query but promises only what ships:
+text read from the page, copyable and downloadable as Markdown or plain text. It
+does not claim line-item extraction, a CSV, an accounting entry or field
+detection, because none of those exist and a table built from noisy OCR would
+look authoritative while being wrong about money.
+
+The page also says the text view covers the first 100 pages and the OCR model
+reads Latin script only, because both are true limits of the shipped worker. If
+a table extractor is ever built, it needs its own verification against a fixture
+before the page may mention it. _Reopen only if_ that extractor ships with a
+test that compares extracted rows to a known invoice, and the page can name the
+error rate honestly.

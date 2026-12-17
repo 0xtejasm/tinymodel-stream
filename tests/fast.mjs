@@ -74,6 +74,7 @@ const routes = [
   ['/tasks/remove-pdf-pages', 'Remove pages from a PDF', 200],
   ['/tasks/rotate-pdf-pages', 'Rotate and reorder PDF pages', 200],
   ['/tasks/extract-pdf-pages', 'Extract pages from a PDF', 200],
+  ['/tasks/ocr-invoice-offline', 'OCR an invoice offline', 200],
   ['/tasks/does-not-exist', 'not found', 404],
   ['/does-not-exist', 'not found', 404],
 ];
@@ -110,6 +111,7 @@ for (const [route, expected, status = 200] of routes) {
     ['/tasks/remove-pdf-pages', 'Remove pages from a PDF'],
     ['/tasks/rotate-pdf-pages', 'Rotate and reorder PDF pages'],
     ['/tasks/extract-pdf-pages', 'Extract pages from a PDF'],
+    ['/tasks/ocr-invoice-offline', 'OCR an invoice offline'],
   ]) {
     const { context, page, errors } = await open();
     const engineRequests = [];
@@ -136,17 +138,17 @@ for (const [route, expected, status = 200] of routes) {
     eq(`${route} has one FAQ script, not two`, await page.locator('script#task-jsonld').count(), 1);
     await context.close();
   }
-  eq('task page titles are unique', titles.size, 8);
+  eq('task page titles are unique', titles.size, 9);
 
   const { context, page, errors } = await open();
   await visit(page, '/tasks', errors);
-  eq('/tasks lists eight tasks', await page.locator('.task-card').count(), 8);
+  eq('/tasks lists nine tasks', await page.locator('.task-card').count(), 9);
   const links = await page
     .locator('.task-card')
     .evaluateAll((items) => items.map((item) => item.getAttribute('href')));
   ok(
     '/tasks links every task',
-    links.length === 8 &&
+    links.length === 9 &&
       links.every((href) => typeof href === 'string' && href.startsWith('/tasks/')),
     links.join(', '),
   );
@@ -680,6 +682,7 @@ const overflowRoutes = [
   '/tasks/remove-pdf-pages',
   '/tasks/rotate-pdf-pages',
   '/tasks/extract-pdf-pages',
+  '/tasks/ocr-invoice-offline',
   '/models/HuggingFaceTB/SmolLM2-135M-Instruct',
 ];
 
@@ -759,6 +762,7 @@ for (const width of [320, 360, 768]) {
     ['/tasks/remove-pdf-pages', 'Remove pages from a PDF · tinymodel.stream'],
     ['/tasks/rotate-pdf-pages', 'Rotate and reorder PDF pages · tinymodel.stream'],
     ['/tasks/extract-pdf-pages', 'Extract pages from a PDF · tinymodel.stream'],
+    ['/tasks/ocr-invoice-offline', 'OCR an invoice offline · tinymodel.stream'],
   ];
 
   const taskIndexHtml = await raw('/tasks');
@@ -770,9 +774,9 @@ for (const width of [320, 360, 768]) {
   );
   includes('static: /tasks raw structured data', taskIndexHtml, '"@type":"CollectionPage"');
   eq(
-    'static: /tasks raw body lists eight tasks',
+    'static: /tasks raw body lists nine tasks',
     (taskIndexHtml.match(/class="task-card"/g) ?? []).length,
-    8,
+    9,
   );
 
   for (const [route, title] of rawTaskRoutes) {
@@ -855,7 +859,7 @@ for (const width of [320, 360, 768]) {
     sitemap,
     'https://tinymodel.stream/models/HuggingFaceTB/SmolLM2-135M-Instruct',
   );
-  eq('static: sitemap lists every route', (sitemap.match(/<loc>/g) ?? []).length, 24);
+  eq('static: sitemap lists every route', (sitemap.match(/<loc>/g) ?? []).length, 25);
   includes('static: robots points at the sitemap', await raw('/robots.txt'), 'Sitemap: https://tinymodel.stream/sitemap.xml');
 }
 

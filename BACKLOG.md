@@ -4,11 +4,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Ninth task page: OCR an invoice offline** — routes to the shipped OCR flow;
-   names the one-time engine cost; no new pipeline.
-2. **Tenth task page: redact a PDF for a court filing** — routes to the shipped
+1. **Tenth task page: redact a PDF for a court filing** — routes to the shipped
    redaction export and says plainly what it does not scrub; no compliance
    claim.
+2. **Flatten a PDF on export** — an option that rasterizes untouched pages too
+   so the exported file has no text layer at all; needs a size warning and a
+   test that proves zero text operators on a flattened page.
 3. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
 
@@ -25,6 +26,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Ninth task page: OCR an invoice offline** (2026-12-17) —
+  `/tasks/ocr-invoice-offline` routes to the shipped OCR flow and is blunt about
+  what it is not: text extraction, not invoice parsing; no table, CSV or
+  accounting entry; Latin script only; every total has to be checked against the
+  page; the text view covers the first 100 pages. Names the one-time 15 MB wire
+  / 30 MB disk engine cost. Prerendered with its own title/canonical/FAQ;
+  sitemap now 25 URLs. Fast suite 390 local, 394 live; `verify:full` 390+15;
+  Firefox 16/16; axe 0.
 - **Eighth task page: extract pages from a PDF** (2026-12-16) —
   `/tasks/extract-pdf-pages` describes the shipped selection/export flow: tick
   the pages, or use Extract this page, then Export N ticked. It names the real

@@ -340,6 +340,48 @@ export const TASKS: LocalTask[] = [
     ],
     related: ['split-pdf-pages', 'remove-pdf-pages', 'rotate-pdf-pages'],
   },
+  {
+    slug: 'ocr-invoice-offline',
+    nav: 'OCR an invoice',
+    h1: 'OCR an invoice offline without uploading it',
+    title: 'OCR an invoice offline · tinymodel.stream',
+    description:
+      'Turn a scanned invoice into selectable text on your device, then copy it or download Markdown or plain text. The invoice is never uploaded; the OCR model is a one-time 7 MB download.',
+    lede: 'An invoice is a scan full of numbers, and the numbers are the part you cannot retype wrong. OCRia-nano reads the page in a worker on this device and gives you text you can copy or download. The invoice never leaves the tab, and the line items still have to be checked against the page by eye.',
+    ctaLabel: 'Open a scanned invoice',
+    time: 'One-time engine download · 15 MB wire, 30 MB on disk',
+    engine: 'reader',
+    engineNote:
+      'The reader engine is a one-time download: about 15 MB over the network (23 MB parser plus the 7 MB OCR model), 30 MB on disk, then cached.',
+    steps: [
+      'Open the scanned invoice, up to 60 MB. If the PDF already has a text layer, the page reads it locally and OCR is not needed.',
+      'Allow the one-time engine download when the page offers it. It is sized before it starts and cached for later visits.',
+      'On a page with no usable text, press Run OCR · 7 MB, or OCR the scans in the document. Each page takes about 1–4 seconds on a CPU.',
+      'Check every total, tax line and invoice number against the image, then Copy the text or download it as .md or .txt.',
+    ],
+    limits: [
+      'The bundled OCRia-nano model reads Latin script only. Other scripts are outside what this tool can do.',
+      'This is text extraction, not invoice parsing. It does not build a line-item table, a CSV or an accounting entry, and the reading order of a complex layout may not match the printed one.',
+      'Faint scans, stamps, handwriting and coloured backgrounds produce errors. Treat the OCR output as a draft and verify the numbers.',
+      'The text view covers the first 100 pages of a document; page editing and export cover all of them.',
+      'OCR runs page by page on your device. A long invoice takes seconds per page and is not sent anywhere.',
+    ],
+    faqs: [
+      {
+        q: 'Is the invoice uploaded to OCR it?',
+        a: 'No. The page image is passed to a worker in the same tab. No image, text or number is sent to a server.',
+      },
+      {
+        q: 'Does it extract invoice fields or export a CSV?',
+        a: 'No. It returns the text it reads, which you can copy or download as Markdown or plain text. Line items and totals still need checking against the page.',
+      },
+      {
+        q: 'How large is the download?',
+        a: 'About 15 MB over the network the first time: a 23 MB WebAssembly parser compressed by the CDN plus the 7 MB OCR model. It takes about 30 MB on disk and is cached after that.',
+      },
+    ],
+    related: ['ocr-scanned-pdf', 'extract-text-from-pdf', 'split-pdf-pages'],
+  },
 ];
 
 export const taskBySlug = (slug: string): LocalTask | undefined =>
@@ -347,8 +389,8 @@ export const taskBySlug = (slug: string): LocalTask | undefined =>
 
 export const TASK_INDEX_TITLE = 'Local PDF tasks · tinymodel.stream';
 export const TASK_INDEX_DESCRIPTION =
-  'Eight PDF jobs that run entirely in your browser: redact, OCR, extract text, extract pages, remove pages, rotate and reorder, split pages, and read offline. No uploads, no account.';
+  'Nine PDF jobs that run entirely in your browser: redact, OCR a scan, OCR an invoice, extract text, extract pages, remove pages, rotate and reorder, split pages, and read offline. No uploads, no account.';
 export const TASK_INDEX_LEDE =
-  'Eight document jobs that run in this tab: redact, OCR, extract text, extract pages, remove pages, rotate and reorder, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
+  'Nine document jobs that run in this tab: redact, OCR a scan, OCR an invoice, extract text, extract pages, remove pages, rotate and reorder, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
 export const TASK_INDEX_FINE =
   'Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk. Page edits, extraction, removals, rotation and splits need no engine.';

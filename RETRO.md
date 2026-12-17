@@ -263,3 +263,28 @@ Try next:
 - Ninth task page: OCR an invoice offline.
 - If the 404 returns, measure the HTML cache and the service worker during a
   deploy before changing either.
+
+## 2026-12-17 — ninth task page (OCR an invoice)
+
+Shipped:
+- `/tasks/ocr-invoice-offline` routes to the shipped OCR flow and says what it
+  is not: no line-item table, no CSV, no accounting entry, Latin script only,
+  verify every total by eye, text view covers the first 100 pages.
+- The index, studio note, cookbook note and prerender copy now say nine tasks;
+  the sitemap is 25 URLs.
+
+Worked:
+- Reading the OCR offer and the text panel before writing kept the page to real
+  controls: "Run OCR · 7 MB", "OCR N scans", Copy/.md/.txt, and the 100-page
+  text limit that the UI itself discloses.
+- The live fast suite passed first time (394/394), so yesterday's two ephemeral
+  404s did not recur.
+
+Slowed us:
+- The invoice page is the first one whose honesty depends on what the tool does
+  *not* do. It took longer to write the limits than the steps, which is the
+  right trade for a page aimed at money numbers.
+
+Try next:
+- Tenth task page: redact a PDF for a court filing, with the same discipline
+  about metadata and unredacted pages.
