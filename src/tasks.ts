@@ -404,7 +404,7 @@ export const TASKS: LocalTask[] = [
       'This is not legal advice and not a compliance certificate. Court rules differ; inspect the exported file and follow the filing instructions you were given.',
       'Only a page with at least one box is flattened. A page you leave unmarked keeps its selectable text, so check the whole document, not just the marked pages.',
       'A flattened page is an image at about 144 dpi. Very small print can soften; read the export at 100% before filing.',
-      'The export is a new PDF. It does not copy the Title, Author or Subject fields from the source, but the new file names pdf-lib as its Producer. This is not a metadata scrubber.',
+      'The export is a new PDF with no Title, Author, Subject, Keywords, Producer, Creator or dates written into it. Attachments or annotations on unmarked pages may still travel with the file, so this is not a complete metadata scrubber.',
       'Comments, annotations or attachments on unmarked pages may survive the rewrite. Open the export in a viewer that lists annotations before relying on it.',
     ],
     faqs: [
@@ -418,7 +418,7 @@ export const TASKS: LocalTask[] = [
       },
       {
         q: 'Does it strip the document metadata?',
-        a: 'Not as a guarantee. The new file does not copy the source Title, Author or Subject, but it identifies pdf-lib as Producer and Creator. Treat metadata as something to inspect, not something this tool scrubs.',
+        a: 'The new file has no Title, Author, Subject, Keywords, Producer, Creator or dates. What it does not promise is everything else: attachments or annotations on copied pages may still carry information. Treat metadata as something to inspect, not something this tool fully scrubs.',
       },
     ],
     related: ['redact-pdf', 'extract-pdf-pages', 'split-pdf-pages'],
@@ -446,7 +446,7 @@ export const TASKS: LocalTask[] = [
       'The file gets much larger, because every page becomes a PNG. A 40-page document can grow several times over.',
       'Pages are rendered at about 144 dpi. Very small print can soften; read the export at 100% before sending it.',
       'This is not redaction. A flattened page still shows everything that was visible, so box anything sensitive with Redact before exporting.',
-      'The export is a new PDF and does not copy the source Title, Author or Subject fields, but it names pdf-lib as Producer. It is not a metadata scrubber.',
+      'The export is a new PDF with no Title, Author, Subject, Keywords, Producer, Creator or dates written into it. Attachments or annotations on copied pages may still carry information, so this is not a complete metadata scrubber.',
     ],
     faqs: [
       {

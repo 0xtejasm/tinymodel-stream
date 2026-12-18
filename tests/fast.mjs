@@ -124,19 +124,30 @@ for (const [route, expected, status = 200] of routes) {
   await context.close();
 }
 
-/* ---------- the suite names a failed asset ---------- */
+/* ---------- the suite names a failed asset, and the page retries once ---------- */
 
 {
   const { context, page, errors } = await open();
-  await page.route('**/assets/index-*.js', (route) =>
-    route.fulfill({ status: 404, contentType: 'text/javascript', body: '' }),
-  );
+  let bundleHits = 0;
+  await page.route('**/assets/index-*.js', (route) => {
+    bundleHits += 1;
+    if (bundleHits === 1) {
+      return route.fulfill({ status: 404, contentType: 'text/javascript', body: '' });
+    }
+    return route.continue();
+  });
   await visit(page, '/', errors);
+  await page.waitForURL(/asset-retry=1/, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(600);
   ok(
     'suite: a 404 asset is named in the failure detail',
     errors.some((message) => /response 404: .*\/assets\/index-[^/]+\.js$/.test(String(message))),
     errors.join(' | '),
   );
+  includes('suite: a missing bundle retries once', page.url(), 'asset-retry=1');
+  atLeast('suite: the retry fetches the bundle again', bundleHits, 2);
+  const retriedHeading = (await page.locator('h1:visible').first().textContent().catch(() => '')) ?? '';
+  ok('suite: the retried page renders', retriedHeading.trim().length > 0, retriedHeading);
   await context.close();
 }
 
@@ -602,8 +613,17 @@ for (const [route, expected, status = 200] of routes) {
   eq('pdf: export filename', download.suggestedFilename().endsWith('.pdf'), true);
 
   const bytes = await readFile(out);
-  const exported = await PDFDocument.load(bytes);
+  const exported = await PDFDocument.load(bytes, { updateMetadata: false });
   eq('pdf: exported page count', exported.getPageCount(), 3);
+  ok('pdf: export carries no Info dict', !exported.context.trailerInfo.Info);
+  eq('pdf: export has no Title', exported.getTitle(), undefined);
+  eq('pdf: export has no Author', exported.getAuthor(), undefined);
+  eq('pdf: export has no Subject', exported.getSubject(), undefined);
+  eq('pdf: export has no Keywords', exported.getKeywords(), undefined);
+  eq('pdf: export has no Producer', exported.getProducer(), undefined);
+  eq('pdf: export has no Creator', exported.getCreator(), undefined);
+  eq('pdf: export has no CreationDate', exported.getCreationDate(), undefined);
+  eq('pdf: export has no ModificationDate', exported.getModificationDate(), undefined);
   const first = exported.getPage(0);
   // A redacted page is rasterised, so rotation shows up in the raster's
   // dimensions rather than as a page /Rotate flag.

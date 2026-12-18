@@ -9,12 +9,13 @@ _Last updated: 2026-12-18._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `c16aa86e-5c61-4ccf-a556-84ec85f8e5a2`
-  (fast suite: 437/437 against https://tinymodel.stream, including raw-response
-  checks, the real 404, the 27-URL sitemap, the flatten export, the named-asset
-  check, a real `/favicon.ico`, and the CSP header/meta that lets the ORT module
-  load)
-- Previous check: `de527f90-2211-453a-93cd-790d111a941b` (434/434), then
+- Last verified live version: `9a961cdf-d256-492d-a2eb-d35d1adf36fa`
+  (fast suite: 449/449 against https://tinymodel.stream, including raw-response
+  checks, the real 404, the 27-URL sitemap, the flatten export, the clean-info
+  export, the named-asset check, the one-reload deploy recovery, a real
+  `/favicon.ico`, and the CSP header/meta that lets the ORT module load)
+- Previous check: `c16aa86e-5c61-4ccf-a556-84ec85f8e5a2` (437/437), then
+  `de527f90-2211-453a-93cd-790d111a941b` (434/434), then
   `42413110-7d5d-47f5-9c48-ea0317eaa8e2` (416/416), then
   `1b2fa56f-f5d3-469d-93b5-6dc598e6d97d` (415/415), then
   `bcae4b0e-21a8-4f5f-a470-f45c9bce5dc9` (412/412 after one transient 404).
@@ -23,16 +24,15 @@ _Last updated: 2026-12-18._
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (433 local; 437 against
+- `npm run verify` — build + fast browser suite (445 local; 449 against
   production, where the CSP header is also served) + axe on 22 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-18.
-- `npm run verify:full` — 430 fast + 15 full checks (real model load, Stop,
+- `npm run verify:full` — 445 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
-  2026-12-18, before this pulse's three static-asset checks were added; those
-  touch neither the model nor the PDF path.
+  2026-12-18.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
   console errors, `?` opens and Escape closes the shortcut map, and `/` and
-  `/playground` do not overflow at 360px. Passed 2026-12-16.
+  `/playground` do not overflow at 360px. Passed 2026-12-18.
 - `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-15.
 - `npm run metrics` — reads Cloudflare GraphQL edge aggregates and prints the
   engine-parser count, egress, ORT runtime loads and top routes. Ran
@@ -45,6 +45,12 @@ _Last updated: 2026-12-18._
   no text layer at all, and OCRia on a scan. Flatten is off by default and
   resets when the document closes. The export copy says 144 dpi, which is what
   scale 2 actually produces; the earlier 180 dpi line was wrong and is gone.
+- PDF metadata: every export is a new document with no Info dict — no Title,
+  Author, Subject, Keywords, Producer, Creator, CreationDate or ModDate. A fast
+  check loads the export with `updateMetadata: false` and asserts the trailer
+  has no Info reference and every getter returns undefined. Task copy says the
+  same, and still admits that attachments or annotations on copied pages may
+  travel with the file.
 - Consent: bar + modal, three storage rows, engine row, delete-everything,
   versioned record, no pre-ticked option. The model gate blocks the download
   before consent and fetches nothing.
@@ -170,16 +176,19 @@ _Last updated: 2026-12-18._
   queries still have no source. The script needs `CLOUDFLARE_API_TOKEN`, which is
   not committed; a run without the local wrangler credential must say so rather
   than guess.
-- **A live run immediately after a deploy can log a transient 404.** It has
-  happened twice: 2026-12-16 on `/privacy` and `/changelog`, and 2026-12-17 on
-  `/playground`, one 404 resource each; on both days the immediate rerun was
-  fully green. The suite now records every failed same-origin response with its
-  status and URL and folds it into the console-error detail, and a self-check in
-  the suite intercepts a hashed bundle with a 404 and proves the URL is named.
-  The cause is still unproven; the next occurrence will name the asset instead
-  of leaving only "Failed to load resource". Candidates remain a
-  previous-version HTML response or the service-worker precache during the
-  switch.
+- **The deploy-window 404 has a proven cause and a one-reload recovery.** On
+  2026-12-18 the instrument named the missing file:
+  `response 404: /assets/index-BeYBlevG.js`, which was the *new* entry bundle.
+  The HTML was already the new document, so this was not a stale-HTML response
+  or a service-worker precache: an edge served the new document before it could
+  read the new hashed bundle. The page now carries a tiny inline listener that
+  reloads once with `?asset-retry=1` when a `/assets/` script, stylesheet or
+  Vite preload fails; the second failure is left visible instead of looping. A
+  fast self-check 404s the first entry-bundle request, proves the URL gains
+  `asset-retry=1`, proves the second fetch happens and the page renders. The
+  suite still records the original 404 strictly, so a real broken build is not
+  hidden. It happened three times: 2026-12-16 (`/privacy`, `/changelog`),
+  2026-12-17 (`/playground`) and 2026-12-18 (`/changelog`).
 - `scripts/connect-domain.sh` still describes the old Pages project and is
   unused. The domain is attached by `wrangler.jsonc`.
 
@@ -204,14 +213,14 @@ the memory if a run is missed.
 
 ## Next three
 
-1. **Fix the deploy-window 404 when the instrument names it** — read the next
-   live failure's URL, decide between HTML freshness and asset overlap, and fix
-   that cause; if it does not recur by 2026-12-24, close it as unproven.
-2. Four agentic task cards with local pipelines and downloadable artifacts
+1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-3. **Clean PDF metadata on export** — empty Title, Author, Subject, Keywords,
-   Producer and Creator on the new file, with a test that loads the export and
-   proves the fields are gone. Some exports still name pdf-lib today.
+2. **Harden the deploy retry** — a self-check proves a bundle that stays missing
+   stops after one reload (no loop), and a successful retry removes
+   `asset-retry` from the URL so a copied link is clean.
+3. **Twelfth task page: remove metadata from a PDF** — describes the now-tested
+   clean export honestly, names the one-engine-free path, and repeats that
+   attachments or annotations on copied pages may survive.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

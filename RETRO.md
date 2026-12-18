@@ -419,3 +419,35 @@ Slowed us:
 Try next:
 - Clean the exported PDF metadata (empty Title/Author/Subject/Keywords/Creator/
   Producer, with a test), then start the four agentic task cards.
+
+## 2026-12-18 — clean metadata, and the deploy 404 finally names itself
+
+Shipped:
+- Exports are now created with `updateMetadata: false`, so the new PDF has no
+  Info dict: no Title/Author/Subject/Keywords/Producer/Creator/dates. The fast
+  suite loads the export without metadata updates and asserts every getter is
+  undefined.
+- The redact and flatten task pages say that, instead of warning that pdf-lib
+  signs the file.
+- The deploy-window 404 recurred during live verification and named the asset:
+  the *new* entry bundle. The page now reloads once with `?asset-retry=1` when a
+  hashed script, stylesheet or Vite preload fails.
+
+Worked:
+- Loading the exported bytes with `updateMetadata: false` was the missing test
+  detail: the previous probe loaded with the default, which made pdf-lib rewrite
+  the fields in memory and made the result look unfixable.
+- The instrument paid off. Instead of guessing between stale HTML and the
+  service worker, the URL immediately showed the new bundle was missing at an
+  edge.
+
+Slowed us:
+- Two fixes in one pulse. The metadata item was done and verified when the
+  live run exposed the race; leaving it would have meant committing a red live
+  state, so both landed together.
+- `verify:full` is slow enough that it was run twice in this pulse.
+
+Try next:
+- Prove the retry does not loop, and strip `asset-retry` after a successful
+  load.
+- Then the twelfth task page (remove metadata) and the agentic cards.

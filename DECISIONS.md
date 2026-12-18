@@ -386,3 +386,21 @@ source larger than 255px because the ICO directory entry cannot describe it. Do
 not add a converter or a second source image for this.
 _Reopen only if_ a browser we actually test rejects the PNG payload, or the icon
 needs multiple sizes.
+
+## 2026-12-18 — a missing hashed asset gets one reload, not a cache trick
+
+The deploy window produced a named failure: the new HTML referenced
+`/assets/index-BeYBlevG.js` and an edge answered 404, so the document had
+switched before its bundle was readable there. Caching rules cannot make two
+independent responses atomic, and stable bundle filenames would give up
+cache-busting. The page therefore listens for a failed `/assets/` script,
+stylesheet or Vite preload and reloads once with `?asset-retry=1`; the guard is
+the query parameter itself, so a permanently missing bundle shows a broken page
+instead of a reload loop.
+
+The listener is inline because it must exist before the module script and must
+not be another asset that can miss. The CSP already allows inline script for the
+theme bootstrap. The test suite still records the original 404 as a failure, so
+this recovery never hides a broken build from us.
+_Reopen only if_ Cloudflare provides atomic HTML/asset activation, or if the
+parameter starts leaking into shared links (then strip it after mount).

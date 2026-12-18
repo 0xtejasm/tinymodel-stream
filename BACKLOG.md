@@ -4,14 +4,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Fix the deploy-window 404 when the instrument names it** — read the next
-   live failure's URL, decide between HTML freshness and asset overlap, and fix
-   that cause; if it does not recur by 2026-12-24, close it as unproven.
-2. **Four agentic task cards** with local pipelines and downloadable artifacts
+1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-3. **Clean PDF metadata on export** — empty Title, Author, Subject, Keywords,
-   Producer and Creator on the new file, with a test that loads the export and
-   proves the fields are gone.
+2. **Harden the deploy retry** — prove a bundle that stays missing stops after
+   one reload (no loop), and remove `asset-retry` from the URL after a
+   successful retry so a copied link is clean.
+3. **Twelfth task page: remove metadata from a PDF** — describe the now-tested
+   clean export, name the no-engine path, and repeat that attachments or
+   annotations on copied pages may survive.
 
 ## later
 
@@ -22,6 +22,24 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Clean PDF metadata, proved on the export** (2026-12-18) — `buildPdf` now
+  creates the output with `updateMetadata: false`, so the new file has no Info
+  dict at all: no Title, Author, Subject, Keywords, Producer, Creator,
+  CreationDate or ModDate. pdf-lib used to stamp itself and the current time on
+  every save. A fast check loads the export with `updateMetadata: false` and
+  asserts there is no Info reference and every getter is undefined. The redact
+  and flatten task pages stop saying "names pdf-lib as Producer" and state the
+  new fact while still admitting attachments/annotations may survive. Fast
+  suite 442 local before the recovery checks.
+- **The deploy-window 404 named its cause, and the page retries once**
+  (2026-12-18) — the instrument named the new entry bundle
+  (`/assets/index-BeYBlevG.js`) for a document that was already the new HTML, so
+  the cause is an edge serving the new document before it can read the new
+  hashed file, not stale HTML or a precache. A tiny inline listener reloads once
+  with `?asset-retry=1` when an `/assets/` script, stylesheet or Vite preload
+  fails; a second failure stays visible instead of looping. A fast self-check
+  proves the retry, the second fetch and the rendered page. Fast suite 445 local,
+  449 live; `verify:full` 445+15; Firefox 16/16; axe 0.
 - **A real favicon, and the 404 page points at the tasks** (2026-12-18) —
   `/favicon.ico` answered 404 because the page declared only an SVG icon;
   browsers and crawlers still ask for the ICO. `scripts/favicon.mjs` now writes

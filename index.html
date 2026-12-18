@@ -7,6 +7,27 @@
       content="script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://assets.tinymodel.stream; worker-src 'self' blob:; object-src 'none'; base-uri 'self'"
     />
     <script>document.documentElement.classList.add('js');</script>
+    <script>
+      // A deploy can briefly serve an HTML document before every edge can read
+      // the hashed bundle it names. Reload once so the visitor gets a matching
+      // pair; a second failure is left visible instead of looping.
+      (function () {
+        if (location.search.indexOf('asset-retry=1') !== -1) return;
+        function retry(event) {
+          var el = event.target;
+          var tag = el && el.tagName;
+          var url = el ? el.src || el.href || '' : '';
+          if (event.type !== 'vite:preloadError' && tag !== 'SCRIPT' && tag !== 'LINK') return;
+          if (!url && event.type !== 'vite:preloadError') return;
+          if (url && url.indexOf('/assets/') === -1) return;
+          var next = new URL(location.href);
+          next.searchParams.set('asset-retry', '1');
+          location.replace(next.href);
+        }
+        window.addEventListener('error', retry, true);
+        window.addEventListener('vite:preloadError', retry);
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/tinymodels-logo.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icon-192.png" />

@@ -40,8 +40,14 @@ export async function buildPdf(
   flatten = false,
 ): Promise<Blob> {
   const { PDFDocument, degrees } = await import('pdf-lib');
-  const src = await PDFDocument.load(source.slice(), { ignoreEncryption: true });
-  const out = await PDFDocument.create();
+  const src = await PDFDocument.load(source.slice(), {
+    ignoreEncryption: true,
+    updateMetadata: false,
+  });
+  // A fresh document with no Info dict: no Title, Author, Subject, Keywords,
+  // Producer, Creator or dates are written. pdf-lib would otherwise stamp
+  // itself and the current time on every save.
+  const out = await PDFDocument.create({ updateMetadata: false });
 
   const plain = [...new Set(pages.filter((page) => page.redactions.length === 0).map((page) => page.sourceIndex))];
   const copied = plain.length > 0 ? await out.copyPages(src, plain) : [];
