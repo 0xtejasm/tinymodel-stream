@@ -514,3 +514,23 @@ Try next:
 - A fake-env test for the edge Worker (R2 hit, miss fallback, HEAD, cached GET)
   so the routing is covered locally instead of only by the live suite.
 - Then the twelfth task page and the agentic cards.
+
+## 2026-12-18 — twelfth task page, and the honest half of the metadata claim
+
+Shipped:
+- `/tasks/remove-pdf-metadata`: the export drops the document Info dictionary,
+  and the page says exactly that while admitting attachments, annotations and
+  anything hidden in the pages are not inventoried. No engine needed.
+
+Worked:
+- The page could be written from the existing export test instead of new code;
+  the check that fails today is simply that the route did not exist.
+
+Slowed us:
+- Nothing in the build. The weak part is discovery: the page is linked only from
+  `/tasks`, so the next item adds it to the three sibling pages that mention
+  metadata.
+
+Try next:
+- Reciprocal related links for the metadata page, then the edge-Worker fake-env
+  tests.

@@ -464,6 +464,46 @@ export const TASKS: LocalTask[] = [
     ],
     related: ['redact-pdf', 'split-pdf-pages', 'extract-pdf-pages'],
   },
+  {
+    slug: 'remove-pdf-metadata',
+    nav: 'Remove PDF metadata',
+    h1: 'Remove PDF metadata without uploading it',
+    title: 'Remove PDF metadata without uploading it · tinymodel.stream',
+    description:
+      'Open a PDF and export a fresh copy with no Title, Author, Subject, Keywords, Producer, Creator or dates in it, in your browser. The file is never uploaded and no reading engine is needed.',
+    lede: 'Open the PDF in this tab and export it. The export is a new document assembled from the pages, so the original Title, Author, Subject, Keywords, Producer, Creator and dates are not carried over. The file never leaves this tab; you get a new PDF on your device and the original on disk stays as it was.',
+    ctaLabel: 'Open a PDF to export a clean copy',
+    time: 'No account · no reading engine needed',
+    engine: 'none',
+    engineNote: 'The export uses code already in the page, so there is no engine download before you start.',
+    steps: [
+      'Open the PDF, up to 60 MB. It is read in this tab; no request carries the document.',
+      'Leave the pages as they are, or rotate, reorder, delete or redact them first. Exporting always builds a new file.',
+      'Press Export all pages, or export only the ticked pages.',
+      'Check the new file in another viewer: Properties or Get Info should show no Title, Author or Producer from the original.',
+    ],
+    limits: [
+      'It removes the document information fields only: Title, Author, Subject, Keywords, Producer, Creator, creation date and modification date. It is not a full metadata audit.',
+      'Attachments or annotations on copied pages may still carry information, so this is not a complete scrubber. Inspect the export if the file must be anonymous.',
+      'The export is a new file. The original on disk keeps its metadata until you delete or replace it.',
+      'A flattened page is an image and carries no text or document fields, but it is also no longer searchable; flattening is a separate choice from removing metadata.',
+    ],
+    faqs: [
+      {
+        q: 'Which metadata is removed?',
+        a: 'The new file has no document Info dictionary: no Title, Author, Subject, Keywords, Producer, Creator, CreationDate or ModDate. A fast check loads an export with metadata updates disabled and asserts the trailer has no Info reference and every getter is undefined.',
+      },
+      {
+        q: 'Is the PDF uploaded to do this?',
+        a: 'No. The file is parsed and rebuilt in this tab. The PDF page only fetches the optional reading engine, and this export does not need it. No request carries the document.',
+      },
+      {
+        q: 'Does this remove metadata hidden inside the pages?',
+        a: 'Not necessarily. It removes the document information fields. Attachments or annotations on copied pages may still travel with the file, and a PDF can carry information the page never shows. Inspect the export if it must be anonymous.',
+      },
+    ],
+    related: ['flatten-pdf-before-sharing', 'redact-pdf', 'split-pdf-pages'],
+  },
 ];
 
 export const taskBySlug = (slug: string): LocalTask | undefined =>
@@ -471,8 +511,8 @@ export const taskBySlug = (slug: string): LocalTask | undefined =>
 
 export const TASK_INDEX_TITLE = 'Local PDF tasks · tinymodel.stream';
 export const TASK_INDEX_DESCRIPTION =
-  'Eleven PDF jobs that run entirely in your browser: redact a page or a filing, flatten, OCR a scan or an invoice, extract text, pull or remove pages, rotate and reorder, split pages, and read offline. No uploads, no account.';
+  'Twelve PDF jobs that run entirely in your browser: redact a page or a filing, flatten, remove document metadata, OCR a scan or an invoice, extract text, pull or remove pages, rotate and reorder, split pages, and read offline. No uploads, no account.';
 export const TASK_INDEX_LEDE =
-  'Eleven document jobs that run in this tab: redact a page or a filing, flatten, OCR a scan or an invoice, extract text, pull or remove pages, rotate and reorder, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
+  'Twelve document jobs that run in this tab: redact a page or a filing, flatten, remove document metadata, OCR a scan or an invoice, extract text, pull or remove pages, rotate and reorder, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
 export const TASK_INDEX_FINE =
   'Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk. Page edits, flattening, extraction, removals, rotation and splits need no engine.';

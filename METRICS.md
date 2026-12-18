@@ -159,3 +159,18 @@ parser downloads, all on 2026-12-13, and none in the last 24 h. The funnel's top
 is small, not broken. Search Console remains the missing half; without it we
 cannot say which queries brought those 1,844 homepage requests. The monthly must
 either connect it or keep saying it is unavailable.
+
+## 2026-12-18 — twelfth task page (structure only)
+
+| Metric | Value | Note |
+| --- | --- | --- |
+| Task pages | 12 | adds `/tasks/remove-pdf-metadata` to the eleven already shipped |
+| Sitemap URLs | 28 | generated from `src/tasks.ts` and `src/models.ts` |
+| Fast suite | 476 local / 480 live | includes the new route at three widths |
+| Axe | 0 | 23 routes × 2 themes + shortcut map × 2 themes |
+| Firefox / WebKit | 16/16 / 16/16 | unchanged route sample |
+| Live version | `f613e614-3916-4e55-8458-959613c91791` | deployed 2026-12-18 |
+
+Traffic numbers were not re-read this pulse; the last measured snapshot is
+2026-12-16. This entry records structural counts, not a new download or visit
+number, and does not move the ladder.

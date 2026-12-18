@@ -350,7 +350,7 @@ function renderPdfSummary() {
     over the network, 30 MB on disk. Page edits and splits need no engine.
   </p>
   <div class="detail-actions">
-    <a class="btn primary" href="/tasks">See the eleven PDF tasks</a>
+    <a class="btn primary" href="/tasks">See the twelve PDF tasks</a>
     <a class="btn ghost" href="/about">How it works</a>
   </div>
 </div>`;

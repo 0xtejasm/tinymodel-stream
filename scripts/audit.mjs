@@ -57,6 +57,7 @@ const routes = [
   '/tasks/ocr-invoice-offline',
   '/tasks/redact-pdf-court-filing',
   '/tasks/flatten-pdf-before-sharing',
+  '/tasks/remove-pdf-metadata',
   '/does-not-exist',
 ];
 const themes = ['dark', 'light'];

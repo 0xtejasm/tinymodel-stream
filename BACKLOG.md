@@ -6,12 +6,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Twelfth task page: remove metadata from a PDF** — describe the now-tested
-   clean export, name the no-engine path, and repeat that attachments or
-   annotations on copied pages may survive.
-3. **Test the edge Worker's routing without a deploy** — a fake env proves an
+2. **Test the edge Worker's routing without a deploy** — a fake env proves an
    R2 hit, an R2 miss falls back to `ASSETS.fetch`, a HEAD has no body, and a
    repeated GET is served from the cache.
+3. **Link the metadata page from the pages that mention it** — the new route is
+   reachable only from `/tasks` today. Add it to the related lists on
+   `/tasks/flatten-pdf-before-sharing`, `/tasks/redact-pdf` and
+   `/tasks/redact-pdf-court-filing`, and prove two-way links with a static
+   check.
 
 ## later
 
@@ -21,6 +23,16 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Twelfth task page: remove PDF metadata** (2026-12-18) —
+  `/tasks/remove-pdf-metadata` describes the shipped clean export: open a PDF,
+  export, and the new file has no Info dictionary — no Title, Author, Subject,
+  Keywords, Producer, Creator, CreationDate or ModDate. It names the no-engine
+  path, says the original on disk keeps its metadata, and states plainly that
+  attachments or annotations on copied pages may survive, so it is not a
+  complete scrubbing service. Index copy now says twelve jobs, the sitemap is 28
+  URLs, and the suite proves the route's title/canonical/FAQ, unique titles, no
+  engine requests and no overflow. Fast suite 476 local, 480 live; axe 0 on 23
+  routes × 2 themes; Firefox and WebKit 16/16.
 - **Version-pinned assets on R2: deploy skew removed for `/assets/*`**
   (2026-12-18) — `src/edge-worker.ts` (a new Worker entry, separate from the
   app's `src/worker.ts`) serves `/assets/*` from `tinymodel-assets/build/assets/`
