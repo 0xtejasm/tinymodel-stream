@@ -9,12 +9,14 @@ _Last updated: 2026-12-18._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `9a961cdf-d256-492d-a2eb-d35d1adf36fa`
-  (fast suite: 449/449 against https://tinymodel.stream, including raw-response
+- Last verified live version: `96425eed-a60d-464b-9add-7bffac398e51`
+  (fast suite: 452/452 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 27-URL sitemap, the flatten export, the clean-info
-  export, the named-asset check, the one-reload deploy recovery, a real
-  `/favicon.ico`, and the CSP header/meta that lets the ORT module load)
-- Previous check: `c16aa86e-5c61-4ccf-a556-84ec85f8e5a2` (437/437), then
+  export, the named-asset check, the one-reload deploy recovery with no loop and
+  a cleared marker, retained old chunks, a real `/favicon.ico`, and the CSP
+  header/meta that lets the ORT module load)
+- Previous check: `9a961cdf-d256-492d-a2eb-d35d1adf36fa` (449/449), then
+  `c16aa86e-5c61-4ccf-a556-84ec85f8e5a2` (437/437), then
   `de527f90-2211-453a-93cd-790d111a941b` (434/434), then
   `42413110-7d5d-47f5-9c48-ea0317eaa8e2` (416/416), then
   `1b2fa56f-f5d3-469d-93b5-6dc598e6d97d` (415/415), then
@@ -24,10 +26,11 @@ _Last updated: 2026-12-18._
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (445 local; 449 against
-  production, where the CSP header is also served) + axe on 22 routes × 2 themes
-  and the shortcut map × 2 themes (0 violations). Passed 2026-12-18.
-- `npm run verify:full` — 445 fast + 15 full checks (real model load, Stop,
+- `npm run verify` — asset-archive self-test, build, fast browser suite (448
+  local; 452 against production, where the CSP header is also served) + axe on
+  22 routes × 2 themes and the shortcut map × 2 themes (0 violations). Passed
+  2026-12-18.
+- `npm run verify:full` — 448 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
   2026-12-18.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
@@ -176,19 +179,23 @@ _Last updated: 2026-12-18._
   queries still have no source. The script needs `CLOUDFLARE_API_TOKEN`, which is
   not committed; a run without the local wrangler credential must say so rather
   than guess.
-- **The deploy-window 404 has a proven cause and a one-reload recovery.** On
-  2026-12-18 the instrument named the missing file:
-  `response 404: /assets/index-BeYBlevG.js`, which was the *new* entry bundle.
-  The HTML was already the new document, so this was not a stale-HTML response
-  or a service-worker precache: an edge served the new document before it could
-  read the new hashed bundle. The page now carries a tiny inline listener that
-  reloads once with `?asset-retry=1` when a `/assets/` script, stylesheet or
-  Vite preload fails; the second failure is left visible instead of looping. A
-  fast self-check 404s the first entry-bundle request, proves the URL gains
-  `asset-retry=1`, proves the second fetch happens and the page renders. The
-  suite still records the original 404 strictly, so a real broken build is not
-  hidden. It happened three times: 2026-12-16 (`/privacy`, `/changelog`),
-  2026-12-17 (`/playground`) and 2026-12-18 (`/changelog`).
+- **Version skew is documented behavior, not a bug we can switch off.**
+  Cloudflare's "Version skew and static assets" page says a deployment takes
+  time to reach every location, and HTML and assets can use different versions
+  until it does; version affinity only helps traffic splits, not propagation.
+  The site now does the two things we control: (1) a blank first load that
+  cannot fetch a `/assets/` file reloads once with `?asset-retry=1`, never loops
+  (a missing bundle is proven to load exactly twice), and clears the marker after
+  mount; after mount it never reloads, so a failed lazy chunk cannot discard an
+  open PDF. (2) `scripts/retain-assets.mjs` merges the last 30 days of hashed
+  assets into every build before deploy, so an older page's lazy chunks still
+  resolve on the new version; the archive is updated only after a successful
+  deploy. The outgoing build's lazy PDF chunk was fetched into the archive
+  before this switch. The suite still records the original 404 strictly. Full
+  elimination would need version-pinned assets (for example R2), which is in
+  `later` because it moves assets off the origin the local suite verifies. It
+  happened three times: 2026-12-16 (`/privacy`, `/changelog`), 2026-12-17
+  (`/playground`) and 2026-12-18 (`/changelog`).
 - `scripts/connect-domain.sh` still describes the old Pages project and is
   unused. The domain is attached by `wrangler.jsonc`.
 
@@ -215,12 +222,12 @@ the memory if a run is missed.
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Harden the deploy retry** — a self-check proves a bundle that stays missing
-   stops after one reload (no loop), and a successful retry removes
-   `asset-retry` from the URL so a copied link is clean.
-3. **Twelfth task page: remove metadata from a PDF** — describes the now-tested
-   clean export honestly, names the one-engine-free path, and repeats that
-   attachments or annotations on copied pages may survive.
+2. **Twelfth task page: remove metadata from a PDF** — describes the now-tested
+   clean export honestly, names the no-engine path, and repeats that attachments
+   or annotations on copied pages may survive.
+3. **Prove retention across a code-changing deploy** — keep `/pdf` open, deploy
+   a real chunk change, then export: the old chunk must answer 200 and the
+   archive must still hold it.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

@@ -6,15 +6,18 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Harden the deploy retry** — prove a bundle that stays missing stops after
-   one reload (no loop), and remove `asset-retry` from the URL after a
-   successful retry so a copied link is clean.
-3. **Twelfth task page: remove metadata from a PDF** — describe the now-tested
+2. **Twelfth task page: remove metadata from a PDF** — describe the now-tested
    clean export, name the no-engine path, and repeat that attachments or
    annotations on copied pages may survive.
+3. **Prove retention across a code-changing deploy** — keep `/pdf` open, deploy
+   a real chunk change, then export: the old chunk must answer 200 and the
+   archive must still hold it.
 
 ## later
 
+- Version-pinned asset hosting (for example R2) to eliminate deploy skew
+  entirely. Deferred: it moves build assets off the origin the local suite
+  verifies and needs a deploy-pipeline rewrite.
 - Email capture with double opt-in, after 10k monthly visits.
 - Desktop/Tauri build for files above the browser memory ceiling.
 - WebKit route run once the host has its system libraries; Firefox is the
@@ -22,6 +25,18 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Deploy skew: researched, then mitigated twice** (2026-12-18) — Cloudflare
+  documents version skew as inherent: a deployment takes time to reach every
+  location, and HTML and assets can use different versions meanwhile; version
+  affinity only covers traffic splits, not propagation. The retry now runs only
+  before mount (a failed lazy chunk cannot discard an open PDF), is proven to
+  stop after exactly two document loads when the bundle stays missing, and
+  clears `?asset-retry=1` once the app mounts. `scripts/retain-assets.mjs`
+  merges the last 30 days of hashed assets into each build before deploy, so an
+  older page's lazy chunks still answer 200 on the new version; its self-test
+  runs in `npm run verify`. The outgoing build's lazy PDF chunk was fetched into
+  the archive for this switch. Fast suite 448 local, 452 live; `verify:full`
+  448+15; Firefox 16/16; axe 0.
 - **Clean PDF metadata, proved on the export** (2026-12-18) — `buildPdf` now
   creates the output with `updateMetadata: false`, so the new file has no Info
   dict at all: no Title, Author, Subject, Keywords, Producer, Creator,

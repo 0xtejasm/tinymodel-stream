@@ -129,6 +129,10 @@ for (const [route, expected, status = 200] of routes) {
 {
   const { context, page, errors } = await open();
   let bundleHits = 0;
+  const navigations = [];
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame()) navigations.push(frame.url());
+  });
   await page.route('**/assets/index-*.js', (route) => {
     bundleHits += 1;
     if (bundleHits === 1) {
@@ -137,17 +141,42 @@ for (const [route, expected, status = 200] of routes) {
     return route.continue();
   });
   await visit(page, '/', errors);
-  await page.waitForURL(/asset-retry=1/, { timeout: 10000 }).catch(() => {});
-  await page.waitForTimeout(600);
+  await page
+    .waitForFunction(() => document.documentElement.dataset.appReady === '1', { timeout: 15000 })
+    .catch(() => {});
+  await page.waitForTimeout(200);
   ok(
     'suite: a 404 asset is named in the failure detail',
     errors.some((message) => /response 404: .*\/assets\/index-[^/]+\.js$/.test(String(message))),
     errors.join(' | '),
   );
-  includes('suite: a missing bundle retries once', page.url(), 'asset-retry=1');
+  ok(
+    'suite: a missing bundle reloads once',
+    navigations.some((url) => url.includes('asset-retry=1')),
+    navigations.join(' | '),
+  );
   atLeast('suite: the retry fetches the bundle again', bundleHits, 2);
+  ok('suite: the retried page clears the marker', !page.url().includes('asset-retry'), page.url());
   const retriedHeading = (await page.locator('h1:visible').first().textContent().catch(() => '')) ?? '';
   ok('suite: the retried page renders', retriedHeading.trim().length > 0, retriedHeading);
+  await context.close();
+}
+
+/* ---------- a bundle that stays missing must not loop ---------- */
+
+{
+  const { context, page } = await open();
+  let documents = 0;
+  page.on('request', (request) => {
+    if (request.resourceType() === 'document') documents += 1;
+  });
+  await page.route('**/assets/index-*.js', (route) =>
+    route.fulfill({ status: 404, contentType: 'text/javascript', body: '' }),
+  );
+  await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' }).catch(() => {});
+  await page.waitForTimeout(1500);
+  eq('suite: a permanently missing bundle loads twice, not more', documents, 2);
+  includes('suite: the marker stays after the second failure', page.url(), 'asset-retry=1');
   await context.close();
 }
 

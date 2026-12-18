@@ -6,6 +6,12 @@
 #
 #   npm run deploy
 #   scripts/deploy.sh
+#
+# Hashed assets from earlier releases are merged into this build before it is
+# uploaded (Cloudflare's "include assets needed by older pages" guidance), so a
+# page that loaded before the deploy can still fetch its lazy chunks. The
+# archive is updated only after a successful deploy; a failed archive is a
+# warning, not a failed deploy.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,4 +20,7 @@ if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
 fi
 
 npm run build
-exec npx wrangler deploy
+node scripts/retain-assets.mjs prepare
+npx wrangler deploy
+node scripts/retain-assets.mjs archive ||
+  echo "warning: could not archive assets; older pages will not be retained"

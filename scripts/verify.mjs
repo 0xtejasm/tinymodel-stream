@@ -60,6 +60,8 @@ if (await portBusy()) {
   process.exit(1);
 }
 
+run(process.execPath, ['scripts/retain-assets.mjs', 'self-test'], 'asset archive self-test');
+
 if (!process.env.SKIP_BUILD) run('npm', ['run', 'build'], 'build');
 
 const vite = join(process.cwd(), 'node_modules', 'vite', 'bin', 'vite.js');

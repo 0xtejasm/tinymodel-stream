@@ -451,3 +451,32 @@ Try next:
 - Prove the retry does not loop, and strip `asset-retry` after a successful
   load.
 - Then the twelfth task page (remove metadata) and the agentic cards.
+
+## 2026-12-18 — researched the skew, then made the retry safe
+
+Shipped:
+- Read Cloudflare's version-skew documentation. It confirms the named cause and
+  says the window is inherent; version affinity only covers traffic splits.
+- Added `scripts/retain-assets.mjs`: the last 30 days of hashed assets are
+  merged into each build before deploy, so an older page's lazy chunks still
+  resolve on the new version. Its self-test runs inside `npm run verify`.
+- The recovery reload now happens only before mount, so a failed lazy chunk
+  cannot throw away an open PDF; the marker is removed after mount; a permanent
+  miss is proven to load the document exactly twice.
+- Fetched the outgoing build's lazy PDF chunk into the archive so open tabs
+  survive this first switch; the deploy uploaded 32 files and the old chunk
+  answers 200 live.
+
+Worked:
+- The official docs matched the instrument exactly, which turned "maybe stale
+  HTML" into a documented platform behavior and a short list of real options.
+- The archive self-test covers no-clobber and pruning without needing a deploy.
+
+Slowed us:
+- The first deploy with retention could not know the outgoing build's asset
+  list locally, so that one chunk had to be fetched by hand. From the next
+  deploy the archive already holds the previous set.
+
+Try next:
+- Prove retention across a real code-changing deploy with `/pdf` open.
+- Then the twelfth task page and the agentic cards.

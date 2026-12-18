@@ -31,3 +31,6 @@ tests/.out
 
 # local wrangler dev state
 .wrangler/
+
+# local deploy asset archive
+.deploy/

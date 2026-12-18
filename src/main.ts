@@ -1756,3 +1756,17 @@ if (isPlayground) {
   cacheRow.refresh();
   void updateModelOptions();
 }
+
+// The deploy-recovery listener may reload only before this point: after the
+// app has mounted, a failed lazy chunk must not discard in-progress work.
+document.documentElement.dataset.appReady = '1';
+
+// A reload that recovered from a missing deploy asset leaves a marker. Drop it
+// now that the page is running, so the address bar and copied links stay clean.
+{
+  const url = new URL(location.href);
+  if (url.searchParams.has('asset-retry')) {
+    url.searchParams.delete('asset-retry');
+    history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  }
+}

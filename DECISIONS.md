@@ -404,3 +404,31 @@ theme bootstrap. The test suite still records the original 404 as a failure, so
 this recovery never hides a broken build from us.
 _Reopen only if_ Cloudflare provides atomic HTML/asset activation, or if the
 parameter starts leaking into shared links (then strip it after mount).
+
+## 2026-12-18 — deploy skew: reload before mount, retain old assets for 30 days
+
+Cloudflare's "Version skew and static assets" page documents the failure as
+normal: a deployment takes time to reach every location, and a document and its
+assets can use different versions during that window. Version affinity does not
+help here (it only keeps requests on one version during a traffic split, not
+while a deployment propagates), and there is no switch that makes HTML and
+assets atomic. Two mitigations are ours to make:
+
+1. The inline recovery listener reloads only while the app has not mounted
+   (`data-app-ready` is set at the end of `main.ts`). After mount, a failed lazy
+   chunk is shown, not reloaded, so an open PDF or an unfinished edit is never
+   discarded. The marker is removed once the app runs, and a bundle that stays
+   missing is proven to load the document exactly twice, never in a loop.
+2. `scripts/retain-assets.mjs` merges archived hashed assets into each build
+   before `wrangler deploy`, following the docs' "include assets needed by
+   older pages" advice. Files older than 30 days are pruned; a build that is
+   still referenced keeps its fresh timestamp and survives. The archive is
+   updated only after a successful deploy, and a failed archive is a warning,
+   not a failed deploy.
+
+Full elimination would need version-pinned asset URLs outside the Worker version
+(for example the existing R2 origin), which would move the bundle off the origin
+the local suite verifies and require a new upload path. That stays in `later`
+until the retention and reload evidence says it is worth the rewrite.
+_Reopen only if_ 30-day retention proves insufficient, or Cloudflare ships
+atomic asset activation.
