@@ -927,6 +927,20 @@ for (const width of [320, 360, 768]) {
   includes('static: 404 has its own title', missingHtml, '<title>Page not found · tinymodel.stream</title>');
   includes('static: 404 is noindex', missingHtml, 'name="robots" content="noindex, follow"');
   ok('static: 404 has no canonical', !missingHtml.includes('rel="canonical"'));
+  includes('static: 404 links to the task index', missingHtml, 'href="/tasks"');
+
+  const favicon = await fetch(`${BASE}/favicon.ico`);
+  eq('static: /favicon.ico answers 200', favicon.status, 200);
+  const faviconBytes = new Uint8Array(await favicon.arrayBuffer());
+  ok(
+    'static: /favicon.ico is a real icon',
+    faviconBytes.length > 1000 &&
+      faviconBytes[0] === 0 &&
+      faviconBytes[1] === 0 &&
+      faviconBytes[2] === 1 &&
+      faviconBytes[3] === 0,
+    `${faviconBytes.length} bytes`,
+  );
   eq(
     'static: unknown task route is a real 404',
     (await fetch(`${BASE}/tasks/does-not-exist`)).status,

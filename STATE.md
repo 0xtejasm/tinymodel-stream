@@ -3,17 +3,19 @@
 Where the project actually is. Read this first; reconcile it with `git log` and
 the live site before believing it.
 
-_Last updated: 2026-12-17._
+_Last updated: 2026-12-18._
 
 ## Live
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `de527f90-2211-453a-93cd-790d111a941b`
-  (fast suite: 434/434 against https://tinymodel.stream, including raw-response
+- Last verified live version: `c16aa86e-5c61-4ccf-a556-84ec85f8e5a2`
+  (fast suite: 437/437 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 27-URL sitemap, the flatten export, the named-asset
-  check, and the CSP header/meta that lets the ORT module load)
-- Previous check: `42413110-7d5d-47f5-9c48-ea0317eaa8e2` (416/416), then
+  check, a real `/favicon.ico`, and the CSP header/meta that lets the ORT module
+  load)
+- Previous check: `de527f90-2211-453a-93cd-790d111a941b` (434/434), then
+  `42413110-7d5d-47f5-9c48-ea0317eaa8e2` (416/416), then
   `1b2fa56f-f5d3-469d-93b5-6dc598e6d97d` (415/415), then
   `bcae4b0e-21a8-4f5f-a470-f45c9bce5dc9` (412/412 after one transient 404).
 - No cookies set; no server runtime; engine wasm served from
@@ -21,12 +23,13 @@ _Last updated: 2026-12-17._
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (430 local; 434 against
+- `npm run verify` — build + fast browser suite (433 local; 437 against
   production, where the CSP header is also served) + axe on 22 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-18.
 - `npm run verify:full` — 430 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
-  2026-12-18.
+  2026-12-18, before this pulse's three static-asset checks were added; those
+  touch neither the model nor the PDF path.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
   console errors, `?` opens and Escape closes the shortcut map, and `/` and
   `/playground` do not overflow at 360px. Passed 2026-12-16.

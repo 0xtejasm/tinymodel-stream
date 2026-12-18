@@ -22,6 +22,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **A real favicon, and the 404 page points at the tasks** (2026-12-18) —
+  `/favicon.ico` answered 404 because the page declared only an SVG icon;
+  browsers and crawlers still ask for the ICO. `scripts/favicon.mjs` now writes
+  `public/favicon.ico` from the committed 192px PNG (PNG payload in an ICO
+  container, so no image dependency), `npm run favicon` regenerates it, and the
+  fast suite asserts 200 plus a valid ICO header. The 404 body also gained a
+  link to `/tasks`. Fast suite 433 local, 437 live; axe 0; `verify:full` not
+  re-run because no model or PDF path changed.
 - **Eleventh task page: flatten a PDF before sharing** (2026-12-18) —
   `/tasks/flatten-pdf-before-sharing` routes to the shipped "Flatten every page"
   checkbox and states its cost: no text layer (no select/copy/search, no text

@@ -395,3 +395,27 @@ Try next:
   2026-12-24 if it stays silent.
 - Then clean the exported PDF metadata, which two pages already admit is not
   scrubbed.
+
+## 2026-12-18 — a real favicon, and a useful 404
+
+Shipped:
+- `/favicon.ico` now exists. It used to 404 on every request because the page
+  declared only the SVG logo; the script wraps the committed 192px PNG in an ICO
+  container, so no new dependency and no second source image.
+- The 404 page now links to `/tasks` alongside the playground, PDF tool,
+  cookbook and catalog.
+- The fast suite asserts the favicon status and ICO header, so it cannot silently
+  regress to a 404 again.
+
+Worked:
+- Probing live routes turned up a reproducible defect instead of chasing the
+  unproven deploy-window 404. The favicon was a constant 404, not a race.
+- The PNG-in-ICO trick avoided installing ImageMagick or a conversion library.
+
+Slowed us:
+- The deploy-window item stays open with no new evidence; the instrument did not
+  fire again.
+
+Try next:
+- Clean the exported PDF metadata (empty Title/Author/Subject/Keywords/Creator/
+  Producer, with a test), then start the four agentic task cards.

@@ -371,3 +371,18 @@ same-origin unless the site starts depending on a cross-origin asset for
 rendering.
 _Reopen only if_ a first-party feature renders from a cross-origin URL that the
 suite must police route by route.
+
+## 2026-12-18 — the favicon is a PNG inside an ICO
+
+Browsers and crawlers request `/favicon.ico` even when the document declares an
+SVG icon, so the site answered 404 on every one of those requests. Fixing it
+meant either a new image-conversion dependency, committing a second bitmap, or
+wrapping the existing 192px PNG in an ICO container. The container is 22 bytes
+of header before the same PNG bytes, and every browser we support reads it since
+Windows Vista.
+
+The generator is `scripts/favicon.mjs`, run by `npm run favicon`; it refuses a
+source larger than 255px because the ICO directory entry cannot describe it. Do
+not add a converter or a second source image for this.
+_Reopen only if_ a browser we actually test rejects the PNG payload, or the icon
+needs multiple sizes.

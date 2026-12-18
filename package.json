@@ -15,6 +15,7 @@
     "verify:full": "node scripts/verify.mjs --full",
     "verify:firefox": "node tests/firefox.mjs",
     "trending": "node scripts/trending.mjs",
+    "favicon": "node scripts/favicon.mjs",
     "metrics": "node scripts/metrics.mjs"
   },
   "devDependencies": {
