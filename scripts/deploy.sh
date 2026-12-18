@@ -21,6 +21,7 @@ fi
 
 npm run build
 node scripts/retain-assets.mjs prepare
+node scripts/upload-assets.mjs
 npx wrangler deploy
 node scripts/retain-assets.mjs archive ||
   echo "warning: could not archive assets; older pages will not be retained"

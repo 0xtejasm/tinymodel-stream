@@ -37,7 +37,7 @@ monthly is where the destination is re-checked. None of them may be marked
 2. Write the observable outcome and the check that fails today and passes after.
 3. Build the smallest reversible increment.
 4. Verify: `npm run verify`; add `verify:full` for model/PDF paths and
-   `verify:firefox` for UI paths.
+   `verify:firefox` / `verify:webkit` for UI paths.
 5. Deploy, then check the live route and the browser console.
 6. Commit, push, update `STATE.md`; add a dated `METRICS.md` line if a number
    moved.
@@ -56,7 +56,7 @@ An item may enter `next` only when it:
 
 ## Definition of done
 
-- `npm run verify` green, plus the relevant full/Firefox gate.
+- `npm run verify` green, plus the relevant full/Firefox/WebKit gate.
 - Deployed and live-checked: status, console, and no analytics beacon.
 - `STATE.md` updated; `METRICS.md` if a number moved; `DECISIONS.md` if a "no"
   was made.

@@ -879,6 +879,34 @@ for (const width of [320, 360, 768]) {
   eq('static: manifest served', (await fetch(`${BASE}/manifest.webmanifest`)).status, 200);
   eq('static: social image served', (await fetch(`${BASE}/og.png`)).status, 200);
 
+  /* The model worker and the edge worker are two different files. Swapping
+     them once made the page load an empty worker and broke the playground;
+     this names the mistake instead of leaving a silent 0-byte chunk. */
+  const modelWorker = await readFile(fileURLToPath(new URL('../src/worker.ts', import.meta.url)), 'utf8');
+  const edgeWorker = await readFile(fileURLToPath(new URL('../src/edge-worker.ts', import.meta.url)), 'utf8');
+  includes('worker: src/worker.ts imports the runtime', modelWorker, '@huggingface/transformers');
+  ok(
+    'worker: src/worker.ts is not the asset server',
+    !modelWorker.includes('writeHttpMetadata'),
+    modelWorker.slice(0, 80),
+  );
+  includes('worker: src/edge-worker.ts serves R2 assets', edgeWorker, 'writeHttpMetadata');
+  ok('worker: src/edge-worker.ts is not the model', !edgeWorker.includes('@huggingface/transformers'), '');
+
+  const entryHtml = await (await fetch(`${BASE}/`)).text();
+  const entryMatch = entryHtml.match(/src="(\/assets\/index-[^"]+\.js)"/);
+  ok('worker: the page names its entry bundle', Boolean(entryMatch), entryHtml.slice(0, 200));
+  const entrySource = await (await fetch(`${BASE}${entryMatch?.[1] ?? '/assets/missing.js'}`)).text();
+  const workerMatch = entrySource.match(/\/assets\/worker-[A-Za-z0-9_-]+\.js/);
+  ok('worker: the entry names its model worker', Boolean(workerMatch), workerMatch?.[0] ?? 'none');
+  const workerResponse = await fetch(`${BASE}${workerMatch?.[0] ?? '/assets/missing-worker.js'}`);
+  const workerBody = Buffer.from(await workerResponse.arrayBuffer());
+  eq('worker: the model worker answers 200', workerResponse.status, 200);
+  atLeast('worker: the model worker chunk is substantial', workerBody.byteLength, 100_000);
+  const workerSource = workerBody.toString('utf8');
+  includes('worker: the served worker is the model runtime', workerSource, 'huggingface');
+  ok('worker: the served worker is not the asset server', !workerSource.includes('writeHttpMetadata'), '');
+
   /* Prerendered routes: what a crawler sees without running JavaScript. */
   const raw = async (path) => (await fetch(`${BASE}${path}`)).text();
   const rawTaskRoutes = [

@@ -432,3 +432,33 @@ the local suite verifies and require a new upload path. That stays in `later`
 until the retention and reload evidence says it is worth the rewrite.
 _Reopen only if_ 30-day retention proves insufficient, or Cloudflare ships
 atomic asset activation.
+
+## 2026-12-18 — `/assets/*` is served from R2, so a document never asks for a file its version lacks
+
+Cloudflare's version-skew page is explicit: a deployment reaches locations at
+different times, and a document and its assets can be different versions during
+that window. Version affinity does not apply. The one complete fix in our
+control is to stop tying asset URLs to a Worker version:
+
+- `wrangler.jsonc` sets `main: "src/edge-worker.ts"` and
+  `run_worker_first: ["/assets/*"]`. Every other path still comes from the
+  static assets binding, so prerendered HTML, `_headers`, the 404 page and
+  `not_found_handling` are unchanged.
+- `scripts/upload-assets.mjs` uploads the build's `dist/assets` files to
+  `tinymodel-assets/build/assets/` before `wrangler deploy`, with a checked MIME
+  type, `cache-control: public, max-age=31536000, immutable`, and
+  `x-content-type-options: nosniff`. Keys are content-hashed and never deleted,
+  so a build's files outlive the version that introduced them.
+- If R2 has no key, the Worker calls `env.ASSETS.fetch(request)`, which is the
+  previous behaviour. A missing upload is therefore not an outage.
+- `scripts/retain-assets.mjs` and the one-reload recovery stay as fallbacks for
+  non-`/assets/` paths and for an R2 failure. They are no longer the primary
+  answer to skew.
+
+The edge Worker lives in its own file. `src/worker.ts` remains the app's model
+worker and must never carry the asset handler; the fast suite asserts each
+file's role and that the chunk the page loads is over 100 kB and contains the
+runtime, after a first attempt swapped them and shipped a 0-byte worker.
+
+_Reopen only if_ R2 request cost or latency becomes the dominant cost, or
+Cloudflare ships atomic asset activation that makes the extra hop unnecessary.

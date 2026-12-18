@@ -8,14 +8,18 @@ _Last updated: 2026-12-18._
 ## Live
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
-- Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `96425eed-a60d-464b-9add-7bffac398e51`
-  (fast suite: 452/452 against https://tinymodel.stream, including raw-response
+- Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
+  `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
+- Last verified live version: `584d0d12-9cda-49a6-bd6c-57df7ea8a94d`
+  (fast suite: 462/462 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 27-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
-  a cleared marker, retained old chunks, a real `/favicon.ico`, and the CSP
-  header/meta that lets the ORT module load)
-- Previous check: `9a961cdf-d256-492d-a2eb-d35d1adf36fa` (449/449), then
+  a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
+  the CSP header/meta that lets the ORT module load)
+- Previous check: `a1af6fa2-2979-4d2a-b908-fc485ed54511` (462/462), then
+  `3e8442d9-6650-45fd-a717-477f683015a2` (462/462), then
+  `96425eed-a60d-464b-9add-7bffac398e51` (452/452), then
+  `9a961cdf-d256-492d-a2eb-d35d1adf36fa` (449/449), then
   `c16aa86e-5c61-4ccf-a556-84ec85f8e5a2` (437/437), then
   `de527f90-2211-453a-93cd-790d111a941b` (434/434), then
   `42413110-7d5d-47f5-9c48-ea0317eaa8e2` (416/416), then
@@ -23,19 +27,29 @@ _Last updated: 2026-12-18._
   `bcae4b0e-21a8-4f5f-a470-f45c9bce5dc9` (412/412 after one transient 404).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
+- `/assets/*` is served by `src/edge-worker.ts` from R2
+  (`tinymodel-assets/build/assets/`), which is uploaded before `wrangler deploy`.
+  Every build's hashed files stay there, so an older document still finds its
+  bundle on a newer Worker version. Non-asset paths still come from the static
+  assets binding, a missing R2 key falls back to the version's own assets, and a
+  non-GET/HEAD request keeps the binding's answer (a POST to an asset is 405).
 
 ## Green
 
-- `npm run verify` — asset-archive self-test, build, fast browser suite (448
-  local; 452 against production, where the CSP header is also served) + axe on
-  22 routes × 2 themes and the shortcut map × 2 themes (0 violations). Passed
-  2026-12-18.
-- `npm run verify:full` — 448 fast + 15 full checks (real model load, Stop,
+- `npm run verify` — asset-archive and asset-upload self-tests, build, fast
+  browser suite (458 local; 462 against production, where the CSP header is also
+  served) + axe on 22 routes × 2 themes and the shortcut map × 2 themes (0
+  violations). Passed 2026-12-18.
+- `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
   2026-12-18.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
   console errors, `?` opens and Escape closes the shortcut map, and `/` and
   `/playground` do not overflow at 360px. Passed 2026-12-18.
+- `npm run verify:webkit` — 16/16 in real WebKit 27.2 (Safari's engine), the same
+  checks against the same six routes. WebKit was installed on this host with
+  `npx playwright-core install --with-deps webkit`; that command installs system
+  packages, so it is a host change, not a repo change. Passed 2026-12-18.
 - `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-15.
 - `npm run metrics` — reads Cloudflare GraphQL edge aggregates and prints the
   engine-parser count, egress, ORT runtime loads and top routes. Ran
@@ -158,6 +172,8 @@ _Last updated: 2026-12-18._
   Until then the local timer is the active clock.
 - **No deploy secret in CI.** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
   are not GitHub secrets; `deploy.yml` skips automatic deploys until they are.
+  The token also needs R2 write on `tinymodel-assets`, because the deploy uploads
+  the build's assets there before `wrangler deploy`.
 - **Cloudflare Web Analytics is still enabled at the account level.** The
   `no-transform` header suppresses the edge injection, but the clean fix is to
   turn the site off under Cloudflare → Web Analytics (or run a token refresh
@@ -169,33 +185,45 @@ _Last updated: 2026-12-18._
   fast suite proves the header. Both must name
   `https://assets.tinymodel.stream` in `script-src`; omitting it blocks the ORT
   module and the model cannot load.
-- **WebKit has not been run.** `firefox` is installed and `npm run
-  verify:firefox` passes 16/16; `playwright install webkit` downloaded the
-  binary, but it refuses to launch because the host is missing 101 system
-  packages. Installing them is a host change, not a repo change, and was not
-  done. Firefox is the current second-engine gate.
+- **WebKit passes here but is not installed by CI.** `npm run verify:webkit`
+  passes 16/16 on this host after `npx playwright-core install --with-deps
+  webkit` (system packages, so a host change). The CI workflow does not run that
+  command yet, so a fresh runner has Chromium only. Firefox and WebKit are both
+  runnable second and third engine gates locally.
 - **Search Console is not connected.** `npm run metrics` now reads the edge half
   (engine downloads, egress, top routes) on 2026-12-16; impressions, clicks and
   queries still have no source. The script needs `CLOUDFLARE_API_TOKEN`, which is
   not committed; a run without the local wrangler credential must say so rather
   than guess.
-- **Version skew is documented behavior, not a bug we can switch off.**
-  Cloudflare's "Version skew and static assets" page says a deployment takes
-  time to reach every location, and HTML and assets can use different versions
-  until it does; version affinity only helps traffic splits, not propagation.
-  The site now does the two things we control: (1) a blank first load that
-  cannot fetch a `/assets/` file reloads once with `?asset-retry=1`, never loops
-  (a missing bundle is proven to load exactly twice), and clears the marker after
-  mount; after mount it never reloads, so a failed lazy chunk cannot discard an
-  open PDF. (2) `scripts/retain-assets.mjs` merges the last 30 days of hashed
-  assets into every build before deploy, so an older page's lazy chunks still
-  resolve on the new version; the archive is updated only after a successful
-  deploy. The outgoing build's lazy PDF chunk was fetched into the archive
-  before this switch. The suite still records the original 404 strictly. Full
-  elimination would need version-pinned assets (for example R2), which is in
-  `later` because it moves assets off the origin the local suite verifies. It
-  happened three times: 2026-12-16 (`/privacy`, `/changelog`), 2026-12-17
-  (`/playground`) and 2026-12-18 (`/changelog`).
+- **Deploy skew is now removed for `/assets/*`, and the fallback layers stay.**
+  Cloudflare's "Version skew and static assets" page documents the window: a
+  deployment reaches locations at different times, and HTML and assets can use
+  different versions until it does. The site now serves every hashed asset from
+  R2 through `src/edge-worker.ts` (`run_worker_first: ["/assets/*"]`); each build
+  uploads its files under `build/assets/` before `wrangler deploy` and nothing is
+  ever deleted, so an older document's chunk resolves on any newer version.
+  Proven live: after the `3e8442d9` deploy, the previous entry
+  `/assets/index-BePzTPop.js` (167,463 bytes) still answered 200; after the
+  `a1af6fa2` deploy it still did, and a three-builds-old `/assets/pdf-*.js`
+  answered 200 too. Assets come back with `cache-control: immutable` and
+  `x-content-type-options: nosniff`. If R2 has no key, the Worker falls back to
+  the version's own assets, so a failed upload is the old behaviour, not a 404.
+  Two fallback layers remain for paths outside `/assets/` and for R2 failure:
+  (1) a blank first load that cannot fetch a `/assets/` file reloads once with
+  `?asset-retry=1`, is proven to stop after exactly two document loads, and
+  clears the marker after mount; after mount it never reloads, so a failed lazy
+  chunk cannot discard an open PDF; (2) `scripts/retain-assets.mjs` merges the
+  last 30 days of hashed assets into each build.
+- **The model worker and the edge worker are separate files, and a check says
+  so.** On 2026-12-18 a first attempt put the edge code in `src/worker.ts`, which
+  is the app's model worker; Vite emitted a 0-byte `worker-*.js` and the
+  playground could not start a model for a few minutes. `src/worker.ts` was
+  restored from git, the edge code moved to `src/edge-worker.ts`, and the fast
+  suite now asserts each file's role plus that the chunk the page actually loads
+  is over 100 kB and contains the runtime. A 0-byte object from that build
+  (`build/assets/worker-BvRk9kiK.js`) was deleted from R2; its public URL may
+  still answer a cached empty 200 until that edge entry expires, and no page
+  references it.
 - `scripts/connect-domain.sh` still describes the old Pages project and is
   unused. The domain is attached by `wrangler.jsonc`.
 
@@ -225,9 +253,10 @@ the memory if a run is missed.
 2. **Twelfth task page: remove metadata from a PDF** — describes the now-tested
    clean export honestly, names the no-engine path, and repeats that attachments
    or annotations on copied pages may survive.
-3. **Prove retention across a code-changing deploy** — keep `/pdf` open, deploy
-   a real chunk change, then export: the old chunk must answer 200 and the
-   archive must still hold it.
+3. **Test the edge Worker's routing without a deploy** — a fake env proves an
+   R2 hit, an R2 miss falls back to `ASSETS.fetch`, a HEAD has no body, and a
+   repeated GET is served from the cache; then the R2 path is covered by
+   `npm run verify` instead of only by the live suite.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.
@@ -238,6 +267,7 @@ are not `next` items until the gates move.
 npm run verify          # build + fast browser suite + axe
 npm run verify:full     # + real model load/Stop + OCRia
 npm run verify:firefox  # second-engine route run (Firefox installed)
-npm run deploy          # wrangler deploy (Worker + assets)
+npm run verify:webkit   # third-engine route run (WebKit installed here)
+npm run deploy          # upload assets to R2, then wrangler deploy
 scripts/wake.sh daily   # what the timer runs
 ```

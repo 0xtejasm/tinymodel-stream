@@ -23,7 +23,8 @@ Then, for every mode:
 4. Pick exactly ONE item from `BACKLOG.md` → `next` that moves the current
    milestone. If `next` is empty, follow *Never-empty queue* in `AGILE.md`.
 5. Ship it: implement; `npm run verify`; add `verify:full` when the change
-   touches the model/PDF paths and `verify:firefox` when it touches UI; deploy
+   touches the model/PDF paths and `verify:firefox` (plus `verify:webkit` where
+   the engine is installed) when it touches UI; deploy
    with `npx wrangler deploy`; check the live route, the browser console, and
    that no `cloudflareinsights.com` or `/cdn-cgi/rum` request appears.
 6. Commit with a factual message and push to `main`.

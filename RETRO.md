@@ -480,3 +480,37 @@ Slowed us:
 Try next:
 - Prove retention across a real code-changing deploy with `/pdf` open.
 - Then the twelfth task page and the agentic cards.
+
+## 2026-12-18 — skew removed at the source; a self-inflicted regression caught and fenced
+
+Shipped:
+- `npm run verify:webkit` — 16/16 in real WebKit 27.2. The missing host packages
+  were installed with `npx playwright-core install --with-deps webkit`, the step
+  that had been pending approval.
+- `/assets/*` now served by `src/edge-worker.ts` from R2, uploaded before deploy
+  and never deleted. After two further deploys the earlier entry bundle and a
+  three-builds-old PDF chunk still answered 200, which is the proof the old
+  fallbacks could not give.
+- The upload path has a self-test (MIME types, keys, unknown extension rejected)
+  that runs inside `npm run verify`.
+
+Worked:
+- Reading the platform page first turned a vague race into a short list of real
+  options, and the R2 option was already half-built (the bucket and origin
+  existed for ORT).
+- The fallback in the Worker meant the switch could ship without a risky window:
+  a missing object is the old behaviour.
+
+Slowed us:
+- The first attempt wrote the edge code into `src/worker.ts`, the app's model
+  worker. Vite emitted a 0-byte `worker-*.js`, and the live playground could not
+  start a model for a few minutes. It was caught by checking the chunk the page
+  actually loads, not by the fast suite, which had no such check.
+- `wrangler r2 object delete` does not purge the public cached URL, so the
+  deleted 0-byte object may still answer an empty 200 from the edge until it
+  expires. No page references it.
+
+Try next:
+- A fake-env test for the edge Worker (R2 hit, miss fallback, HEAD, cached GET)
+  so the routing is covered locally instead of only by the live suite.
+- Then the twelfth task page and the agentic cards.

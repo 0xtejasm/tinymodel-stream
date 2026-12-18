@@ -9,22 +9,36 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 2. **Twelfth task page: remove metadata from a PDF** — describe the now-tested
    clean export, name the no-engine path, and repeat that attachments or
    annotations on copied pages may survive.
-3. **Prove retention across a code-changing deploy** — keep `/pdf` open, deploy
-   a real chunk change, then export: the old chunk must answer 200 and the
-   archive must still hold it.
+3. **Test the edge Worker's routing without a deploy** — a fake env proves an
+   R2 hit, an R2 miss falls back to `ASSETS.fetch`, a HEAD has no body, and a
+   repeated GET is served from the cache.
 
 ## later
 
-- Version-pinned asset hosting (for example R2) to eliminate deploy skew
-  entirely. Deferred: it moves build assets off the origin the local suite
-  verifies and needs a deploy-pipeline rewrite.
 - Email capture with double opt-in, after 10k monthly visits.
 - Desktop/Tauri build for files above the browser memory ceiling.
-- WebKit route run once the host has its system libraries; Firefox is the
-  current second-engine gate (`npm run verify:firefox`).
+- Install Firefox and WebKit in CI (the workflows are still not on `main`).
 
 ## shipped
 
+- **Version-pinned assets on R2: deploy skew removed for `/assets/*`**
+  (2026-12-18) — `src/edge-worker.ts` (a new Worker entry, separate from the
+  app's `src/worker.ts`) serves `/assets/*` from `tinymodel-assets/build/assets/`
+  under `run_worker_first`. `scripts/upload-assets.mjs` uploads each build's
+  hashed files before `wrangler deploy`, with a checked MIME type and an
+  immutable cache header, and nothing is ever deleted, so every document can
+  find the bundle it was built against no matter which Worker version answers.
+  A missing key falls back to the version's own assets, so an upload failure is
+  the old behaviour rather than a 404. Proven live: after the next two deploys
+  the earlier entry `/assets/index-BePzTPop.js` (167,463 bytes) still answered
+  200, and a three-builds-old PDF chunk answered 200. The retry and 30-day
+  retention stay as fallbacks. Fast suite 458 local, 462 live; `verify:full`
+  458+15; Firefox 16/16; WebKit 16/16; axe 0.
+- **WebKit is now a third engine gate** (2026-12-18) — `tests/webkit.mjs` runs
+  the same six-route/no-console-error/shortcut/overflow checks in real WebKit
+  27.2 (`npm run verify:webkit`, 16/16). It needed
+  `npx playwright-core install --with-deps webkit`, a host package install that
+  had been pending approval; the gate is local only until CI installs it.
 - **Deploy skew: researched, then mitigated twice** (2026-12-18) — Cloudflare
   documents version skew as inherent: a deployment takes time to reach every
   location, and HTML and assets can use different versions meanwhile; version
@@ -35,8 +49,9 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
   merges the last 30 days of hashed assets into each build before deploy, so an
   older page's lazy chunks still answer 200 on the new version; its self-test
   runs in `npm run verify`. The outgoing build's lazy PDF chunk was fetched into
-  the archive for this switch. Fast suite 448 local, 452 live; `verify:full`
-  448+15; Firefox 16/16; axe 0.
+  the archive for this switch. Superseded for `/assets/*` by R2 version-pinned
+  assets the same day; both layers remain as fallbacks. Fast suite 448 local,
+  452 live; `verify:full` 448+15; Firefox 16/16; axe 0.
 - **Clean PDF metadata, proved on the export** (2026-12-18) — `buildPdf` now
   creates the output with `updateMetadata: false`, so the new file has no Info
   dict at all: no Title, Author, Subject, Keywords, Producer, Creator,
