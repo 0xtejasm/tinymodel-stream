@@ -95,6 +95,7 @@ const routes = [
   ['/tasks/extract-pdf-pages', 'Extract pages from a PDF', 200],
   ['/tasks/ocr-invoice-offline', 'OCR an invoice offline', 200],
   ['/tasks/redact-pdf-court-filing', 'Redact a PDF for a court filing', 200],
+  ['/tasks/flatten-pdf-before-sharing', 'Flatten a PDF before sharing', 200],
   ['/tasks/does-not-exist', 'not found', 404],
   ['/does-not-exist', 'not found', 404],
 ];
@@ -154,6 +155,7 @@ for (const [route, expected, status = 200] of routes) {
     ['/tasks/extract-pdf-pages', 'Extract pages from a PDF'],
     ['/tasks/ocr-invoice-offline', 'OCR an invoice offline'],
     ['/tasks/redact-pdf-court-filing', 'Redact a PDF for a court filing'],
+    ['/tasks/flatten-pdf-before-sharing', 'Flatten a PDF before sharing'],
   ]) {
     const { context, page, errors } = await open();
     const engineRequests = [];
@@ -180,17 +182,17 @@ for (const [route, expected, status = 200] of routes) {
     eq(`${route} has one FAQ script, not two`, await page.locator('script#task-jsonld').count(), 1);
     await context.close();
   }
-  eq('task page titles are unique', titles.size, 10);
+  eq('task page titles are unique', titles.size, 11);
 
   const { context, page, errors } = await open();
   await visit(page, '/tasks', errors);
-  eq('/tasks lists ten tasks', await page.locator('.task-card').count(), 10);
+  eq('/tasks lists eleven tasks', await page.locator('.task-card').count(), 11);
   const links = await page
     .locator('.task-card')
     .evaluateAll((items) => items.map((item) => item.getAttribute('href')));
   ok(
     '/tasks links every task',
-    links.length === 10 &&
+    links.length === 11 &&
       links.every((href) => typeof href === 'string' && href.startsWith('/tasks/')),
     links.join(', '),
   );
@@ -759,6 +761,7 @@ const overflowRoutes = [
   '/tasks/extract-pdf-pages',
   '/tasks/ocr-invoice-offline',
   '/tasks/redact-pdf-court-filing',
+  '/tasks/flatten-pdf-before-sharing',
   '/models/HuggingFaceTB/SmolLM2-135M-Instruct',
 ];
 
@@ -840,6 +843,7 @@ for (const width of [320, 360, 768]) {
     ['/tasks/extract-pdf-pages', 'Extract pages from a PDF · tinymodel.stream'],
     ['/tasks/ocr-invoice-offline', 'OCR an invoice offline · tinymodel.stream'],
     ['/tasks/redact-pdf-court-filing', 'Redact a PDF for a court filing · tinymodel.stream'],
+    ['/tasks/flatten-pdf-before-sharing', 'Flatten a PDF before sharing · tinymodel.stream'],
   ];
 
   const taskIndexHtml = await raw('/tasks');
@@ -851,9 +855,9 @@ for (const width of [320, 360, 768]) {
   );
   includes('static: /tasks raw structured data', taskIndexHtml, '"@type":"CollectionPage"');
   eq(
-    'static: /tasks raw body lists ten tasks',
+    'static: /tasks raw body lists eleven tasks',
     (taskIndexHtml.match(/class="task-card"/g) ?? []).length,
-    10,
+    11,
   );
 
   for (const [route, title] of rawTaskRoutes) {
@@ -936,7 +940,7 @@ for (const width of [320, 360, 768]) {
     sitemap,
     'https://tinymodel.stream/models/HuggingFaceTB/SmolLM2-135M-Instruct',
   );
-  eq('static: sitemap lists every route', (sitemap.match(/<loc>/g) ?? []).length, 26);
+  eq('static: sitemap lists every route', (sitemap.match(/<loc>/g) ?? []).length, 27);
   includes('static: robots points at the sitemap', await raw('/robots.txt'), 'Sitemap: https://tinymodel.stream/sitemap.xml');
 }
 

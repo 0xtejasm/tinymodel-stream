@@ -4,13 +4,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## next
 
-1. **Eleventh task page: flatten a PDF before sharing** — routes to the shipped
-   flatten toggle and names its cost (larger file, no selectable text, ~144 dpi).
-2. **Fix the deploy-window 404 when the instrument names it** — read the next
+1. **Fix the deploy-window 404 when the instrument names it** — read the next
    live failure's URL, decide between HTML freshness and asset overlap, and fix
-   that cause; if it does not recur in a week, close it as unproven.
-3. **Four agentic task cards** with local pipelines and downloadable artifacts
+   that cause; if it does not recur by 2026-12-24, close it as unproven.
+2. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
+3. **Clean PDF metadata on export** — empty Title, Author, Subject, Keywords,
+   Producer and Creator on the new file, with a test that loads the export and
+   proves the fields are gone.
 
 ## later
 
@@ -21,6 +22,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Eleventh task page: flatten a PDF before sharing** (2026-12-18) —
+  `/tasks/flatten-pdf-before-sharing` routes to the shipped "Flatten every page"
+  checkbox and states its cost: no text layer (no select/copy/search, no text
+  for a screen reader), a much larger file, ~144 dpi, and that flattening is not
+  redaction because visible content stays visible. It also says the export drops
+  the source Title/Author/Subject without being a metadata scrubber. Sitemap now
+  27 URLs. Fast suite 430 local, 434 live; `verify:full` 430+15; Firefox 16/16;
+  axe 0.
 - **The suite names a failed asset** (2026-12-17) — `tests/fast.mjs` now records
   every same-origin response with status ≥ 400 as `response <status>: <url>` and
   folds it into the console-error detail for the route. A new self-check

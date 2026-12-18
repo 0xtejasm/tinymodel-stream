@@ -9,24 +9,24 @@ _Last updated: 2026-12-17._
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `42413110-7d5d-47f5-9c48-ea0317eaa8e2`
-  (fast suite: 416/416 against https://tinymodel.stream, including raw-response
-  checks, the real 404, the 26-URL sitemap, the flatten export, the named-asset
+- Last verified live version: `de527f90-2211-453a-93cd-790d111a941b`
+  (fast suite: 434/434 against https://tinymodel.stream, including raw-response
+  checks, the real 404, the 27-URL sitemap, the flatten export, the named-asset
   check, and the CSP header/meta that lets the ORT module load)
-- Previous check: `1b2fa56f-f5d3-469d-93b5-6dc598e6d97d` (415/415), then
-  `bcae4b0e-21a8-4f5f-a470-f45c9bce5dc9` (412/412 after one transient 404),
-  then `1f261a9e-70c0-4711-a0f3-83ffb7debf28` (394/394).
+- Previous check: `42413110-7d5d-47f5-9c48-ea0317eaa8e2` (416/416), then
+  `1b2fa56f-f5d3-469d-93b5-6dc598e6d97d` (415/415), then
+  `bcae4b0e-21a8-4f5f-a470-f45c9bce5dc9` (412/412 after one transient 404).
 - No cookies set; no server runtime; engine wasm served from
   `https://assets.tinymodel.stream`.
 
 ## Green
 
-- `npm run verify` — build + fast browser suite (412 local; 416 against
-  production, where the CSP header is also served) + axe on 21 routes × 2 themes
-  and the shortcut map × 2 themes (0 violations). Passed 2026-12-17.
-- `npm run verify:full` — 411 fast + 15 full checks (real model load, Stop,
+- `npm run verify` — build + fast browser suite (430 local; 434 against
+  production, where the CSP header is also served) + axe on 22 routes × 2 themes
+  and the shortcut map × 2 themes (0 violations). Passed 2026-12-18.
+- `npm run verify:full` — 430 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Passed
-  2026-12-17; not re-run for the suite-only change later that day.
+  2026-12-18.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
   console errors, `?` opens and Escape closes the shortcut map, and `/` and
   `/playground` do not overflow at 360px. Passed 2026-12-16.
@@ -97,19 +97,19 @@ _Last updated: 2026-12-17._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
-- **Ten local PDF task pages** — `/tasks` and one page per job: redact a page,
-  redact for a filing, OCR a scan, OCR an invoice, extract text, extract pages,
-  remove pages, rotate and reorder, split pages, read offline. Each page names
-  its engine cost (or says none is needed), states what it cannot do, carries
-  FAQ structured data, and links to the real tool. No page loads a model or
-  engine on open. The ten routes are in the sitemap and the test suite proves
-  unique titles, canonical URLs, no engine requests, and no horizontal overflow
-  at 320/360/768px.
+- **Eleven local PDF task pages** — `/tasks` and one page per job: redact a
+  page, redact for a filing, flatten, OCR a scan, OCR an invoice, extract text,
+  extract pages, remove pages, rotate and reorder, split pages, read offline.
+  Each page names its engine cost (or says none is needed), states what it
+  cannot do, carries FAQ structured data, and links to the real tool. No page
+  loads a model or engine on open. The eleven routes are in the sitemap and the
+  test suite proves unique titles, canonical URLs, no engine requests, and no
+  horizontal overflow at 320/360/768px.
 - **Crawlable model and task routes** — `scripts/prerender.mjs` writes a real
-  response for `/tasks`, all ten task pages and all eight model pages. The raw
+  response for `/tasks`, all eleven task pages and all eight model pages. The raw
   HTML carries the route's title, description, canonical, FAQ or
   `SoftwareApplication` JSON-LD and body copy; JavaScript re-renders the same
-  content over it. The sitemap is generated from the same data (26 URLs) at
+  content over it. The sitemap is generated from the same data (27 URLs) at
   build time, so it cannot drift from the catalog. `vite preview` maps clean
   URLs to the same `.html` files Cloudflare Assets serves.
 - **Every static route has its own HTML, and unknowns are real 404s** —
@@ -201,14 +201,14 @@ the memory if a run is missed.
 
 ## Next three
 
-1. **Eleventh task page: flatten a PDF before sharing** — now that flatten
-   ships, the page can route to the real toggle and name its cost (larger file,
-   no selectable text, ~144 dpi).
-2. **Fix the deploy-window 404 when the instrument names it** — read the next
+1. **Fix the deploy-window 404 when the instrument names it** — read the next
    live failure's URL, decide between HTML freshness and asset overlap, and fix
-   that cause; if it does not recur in a week, close it as unproven.
-3. Four agentic task cards with local pipelines and downloadable artifacts
+   that cause; if it does not recur by 2026-12-24, close it as unproven.
+2. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
+3. **Clean PDF metadata on export** — empty Title, Author, Subject, Keywords,
+   Producer and Creator on the new file, with a test that loads the export and
+   proves the fields are gone. Some exports still name pdf-lib today.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

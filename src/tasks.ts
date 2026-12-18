@@ -423,6 +423,47 @@ export const TASKS: LocalTask[] = [
     ],
     related: ['redact-pdf', 'extract-pdf-pages', 'split-pdf-pages'],
   },
+  {
+    slug: 'flatten-pdf-before-sharing',
+    nav: 'Flatten a PDF',
+    h1: 'Flatten a PDF before sharing without uploading it',
+    title: 'Flatten a PDF before sharing · tinymodel.stream',
+    description:
+      'Turn every page of a PDF into an image so the file carries no selectable text, in your browser. No upload, no account, no reading engine; the file gets larger.',
+    lede: 'Sometimes a document should travel as pictures, not as editable text. Tick Flatten every page and the export writes each page as an image, so nothing in it can be selected, searched or copied. The PDF never leaves this tab. Flattening is not redaction: whatever is visible on the page is still visible in the image.',
+    ctaLabel: 'Open a PDF to flatten',
+    time: 'No account · no reading engine needed',
+    engine: 'none',
+    engineNote: 'Flattening uses the renderer already in the page, so there is no engine download before you start.',
+    steps: [
+      'Open the PDF, up to 60 MB. Every page is rendered from the bytes in this tab.',
+      'Make any page edits first: rotate, reorder, delete or redact. Flattening happens at export, after those edits.',
+      'In the Export panel, tick Flatten every page. The note under it says the file will get larger.',
+      'Press Export all pages, or export only the ticked ones. Each exported page is an image in a new PDF.',
+    ],
+    limits: [
+      'A flattened page has no text layer: you cannot select, search or copy its words, and a screen reader gets an image unless it runs its own OCR.',
+      'The file gets much larger, because every page becomes a PNG. A 40-page document can grow several times over.',
+      'Pages are rendered at about 144 dpi. Very small print can soften; read the export at 100% before sending it.',
+      'This is not redaction. A flattened page still shows everything that was visible, so box anything sensitive with Redact before exporting.',
+      'The export is a new PDF and does not copy the source Title, Author or Subject fields, but it names pdf-lib as Producer. It is not a metadata scrubber.',
+    ],
+    faqs: [
+      {
+        q: 'Is the PDF uploaded to flatten it?',
+        a: 'No. Each page is rendered to an image in the tab and written into a new file on your device. No request carries the document.',
+      },
+      {
+        q: 'Does flattening remove hidden or invisible text?',
+        a: 'On a flattened page, yes: the page is an image, so every text operator is gone, including an invisible OCR layer. Text that is visible on the page is still visible as pixels, which is why flattening is not redaction.',
+      },
+      {
+        q: 'Do I need to download the reading engine?',
+        a: 'No. Flattening uses the renderer already in the page. The engine is only for text extraction and OCR.',
+      },
+    ],
+    related: ['redact-pdf', 'split-pdf-pages', 'extract-pdf-pages'],
+  },
 ];
 
 export const taskBySlug = (slug: string): LocalTask | undefined =>
@@ -430,8 +471,8 @@ export const taskBySlug = (slug: string): LocalTask | undefined =>
 
 export const TASK_INDEX_TITLE = 'Local PDF tasks · tinymodel.stream';
 export const TASK_INDEX_DESCRIPTION =
-  'Ten PDF jobs that run entirely in your browser: redact a page or a filing, OCR a scan or an invoice, extract text, pull or remove pages, rotate and reorder, split pages, and read offline. No uploads, no account.';
+  'Eleven PDF jobs that run entirely in your browser: redact a page or a filing, flatten, OCR a scan or an invoice, extract text, pull or remove pages, rotate and reorder, split pages, and read offline. No uploads, no account.';
 export const TASK_INDEX_LEDE =
-  'Ten document jobs that run in this tab: redact a page or a filing, OCR a scan or an invoice, extract text, pull or remove pages, rotate and reorder, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
+  'Eleven document jobs that run in this tab: redact a page or a filing, flatten, OCR a scan or an invoice, extract text, pull or remove pages, rotate and reorder, split pages, and read offline. No account, no server copy, and no request carries your PDF.';
 export const TASK_INDEX_FINE =
-  'Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk. Page edits, extraction, removals, rotation and splits need no engine.';
+  'Text and OCR need a one-time reader engine: about 15 MB over the network, 30 MB on disk. Page edits, flattening, extraction, removals, rotation and splits need no engine.';

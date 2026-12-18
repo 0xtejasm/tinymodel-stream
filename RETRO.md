@@ -368,3 +368,30 @@ Slowed us:
 Try next:
 - Eleventh task page: flatten a PDF before sharing.
 - Then read the next named 404 and fix the actual cause.
+
+## 2026-12-18 — eleventh task page (flatten before sharing)
+
+Shipped:
+- `/tasks/flatten-pdf-before-sharing` routes to the shipped "Flatten every page"
+  checkbox and states the cost: no text layer, larger file, ~144 dpi, and the
+  distinction that matters — flattening is not redaction.
+- Its FAQ answers "does it remove hidden text?" honestly: yes, because the page
+  becomes an image, but visible text is still visible as pixels.
+- Index, studio note, cookbook note and prerender copy now say eleven tasks;
+  the sitemap is 27 URLs.
+
+Worked:
+- The page was cheap because yesterday's feature already documented its own
+  limits in the UI; the task page points at the checkbox instead of restating a
+  promise.
+- The live fast suite passed first time (434/434), and no unnamed 404 appeared.
+
+Slowed us:
+- Nothing failed, which is its own risk: three consecutive clean pulses make it
+  easy to skip the queued reliability item. It stays first in `next`.
+
+Try next:
+- Fix the deploy-window 404 when the instrument names it; close it on
+  2026-12-24 if it stays silent.
+- Then clean the exported PDF metadata, which two pages already admit is not
+  scrubbed.

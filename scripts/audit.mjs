@@ -56,6 +56,7 @@ const routes = [
   '/tasks/extract-pdf-pages',
   '/tasks/ocr-invoice-offline',
   '/tasks/redact-pdf-court-filing',
+  '/tasks/flatten-pdf-before-sharing',
   '/does-not-exist',
 ];
 const themes = ['dark', 'light'];
