@@ -6,14 +6,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Test the edge Worker's routing without a deploy** — a fake env proves an
-   R2 hit, an R2 miss falls back to `ASSETS.fetch`, a HEAD has no body, and a
-   repeated GET is served from the cache.
-3. **Link the metadata page from the pages that mention it** — the new route is
+2. **Link the metadata page from the pages that mention it** — the new route is
    reachable only from `/tasks` today. Add it to the related lists on
    `/tasks/flatten-pdf-before-sharing`, `/tasks/redact-pdf` and
    `/tasks/redact-pdf-court-filing`, and prove two-way links with a static
    check.
+3. **Say it where the export happens** — the export panel on `/pdf` never
+   mentions that its new file carries no document fields. Add one honest line
+   under Export and assert the sentence in the fast suite.
 
 ## later
 
@@ -23,6 +23,18 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Edge asset router covered without a deploy** (2026-12-19) —
+  `tests/edge-worker.mjs` imports `src/edge-worker.ts` directly (Node 24 erases
+  the types) and proves the branches with fake environments: an R2 hit returns
+  the object with its content type, immutable caching, `nosniff` and the R2
+  etag under the stable `build/assets/` key; a repeated GET comes from the cache
+  without a second R2 read; an R2 miss or an R2 error falls back to the
+  version's own assets; a 200 fallback may be cached but a 404 fallback never;
+  a failed cache read or write never fails the response; non-`/assets` paths and
+  non-GET/HEAD keep the static binding's answer; HEAD has no body. Writing the
+  checks exposed two unhandled paths — a throwing `R2.get` and a throwing
+  `cache.match` — both now fall back instead of returning a 500. The suite is 28
+  checks inside `npm run verify`; fast suite 476 local, 480 live; axe 0.
 - **Twelfth task page: remove PDF metadata** (2026-12-18) —
   `/tasks/remove-pdf-metadata` describes the shipped clean export: open a PDF,
   export, and the new file has no Info dictionary — no Title, Author, Subject,

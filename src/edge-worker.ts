@@ -45,10 +45,18 @@ export default {
     }
 
     const cache = (caches as unknown as { default: Cache }).default;
-    const cached = request.method === 'GET' ? await cache.match(request) : undefined;
+    const cached =
+      request.method === 'GET' ? await cache.match(request).catch(() => undefined) : undefined;
     if (cached) return cached;
 
-    const object = await env.ASSETS_R2.get(`${PREFIX}${url.pathname}`);
+    let object: R2ObjectBodyLike | null = null;
+    try {
+      object = await env.ASSETS_R2.get(`${PREFIX}${url.pathname}`);
+    } catch {
+      // A transient R2 error must not take the bundle down. Falling back to the
+      // version's own assets is the behaviour that existed before R2.
+      object = null;
+    }
     let response: Response;
     if (object) {
       const headers = new Headers();

@@ -62,6 +62,7 @@ if (await portBusy()) {
 
 run(process.execPath, ['scripts/retain-assets.mjs', 'self-test'], 'asset archive self-test');
 run(process.execPath, ['scripts/upload-assets.mjs', 'self-test'], 'asset upload self-test');
+run(process.execPath, ['tests/edge-worker.mjs'], 'edge worker routing');
 
 if (!process.env.SKIP_BUILD) run('npm', ['run', 'build'], 'build');
 

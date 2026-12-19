@@ -10,13 +10,15 @@ _Last updated: 2026-12-18._
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `f613e614-3916-4e55-8458-959613c91791`
+- Last verified live version: `8c5c5711-5d2f-4198-b920-cf817be115e8`
   (fast suite: 480/480 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 28-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
-  the CSP header/meta that lets the ORT module load)
-- Previous check: `584d0d12-9cda-49a6-bd6c-57df7ea8a94d` (462/462), then
+  the CSP header/meta that lets the ORT module load; plus a 28-check fake-env
+  suite for the edge asset router inside `npm run verify`)
+- Previous check: `f613e614-3916-4e55-8458-959613c91791` (480/480), then
+  `584d0d12-9cda-49a6-bd6c-57df7ea8a94d` (462/462), then
   `a1af6fa2-2979-4d2a-b908-fc485ed54511` (462/462), then
   `3e8442d9-6650-45fd-a717-477f683015a2` (462/462), then
   `96425eed-a60d-464b-9add-7bffac398e51` (452/452), then
@@ -34,17 +36,20 @@ _Last updated: 2026-12-18._
   bundle on a newer Worker version. Non-asset paths still come from the static
   assets binding, a missing R2 key falls back to the version's own assets, and a
   non-GET/HEAD request keeps the binding's answer (a POST to an asset is 405).
+  An R2 error and a failed cache read or write fall back the same way, and only
+  a 200 fallback enters the cache — a 404 never does. The fake-env suite
+  (`tests/edge-worker.mjs`, 28 checks) proves each branch without a deploy.
 
 ## Green
 
-- `npm run verify` — asset-archive and asset-upload self-tests, build, fast
-  browser suite (476 local; 480 against production, where the CSP header is also
-  served) + axe on 23 routes × 2 themes and the shortcut map × 2 themes (0
-  violations). Passed 2026-12-18.
+- `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
+  edge-worker routing suite, build, fast browser suite (476 local; 480 against
+  production, where the CSP header is also served) + axe on 23 routes × 2 themes
+  and the shortcut map × 2 themes (0 violations). Passed 2026-12-19.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Last run
-  2026-12-18; not re-run for the twelfth task page, which changes copy and
-  routes only, not the model or PDF code paths.
+  2026-12-18; not re-run since, because the last two pulses changed copy, routes
+  and the edge asset router, not the model or PDF code paths.
 - `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
   console errors, `?` opens and Escape closes the shortcut map, and `/` and
   `/playground` do not overflow at 360px. Passed 2026-12-18.
@@ -252,15 +257,15 @@ the memory if a run is missed.
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Test the edge Worker's routing without a deploy** — a fake env proves an
-   R2 hit, an R2 miss falls back to `ASSETS.fetch`, a HEAD has no body, and a
-   repeated GET is served from the cache; then the R2 path is covered by
-   `npm run verify` instead of only by the live suite.
-3. **Link the metadata page from the pages that mention it** — the new route is
+2. **Link the metadata page from the pages that mention it** — the new route is
    reachable only from `/tasks` today. Add it to the related lists on
    `/tasks/flatten-pdf-before-sharing`, `/tasks/redact-pdf` and
    `/tasks/redact-pdf-court-filing`, and prove two-way links with a static
    check.
+3. **Say it where the export happens** — the export panel on `/pdf` never
+   mentions that its new file carries no document fields. Add one honest line
+   under Export ("the new file has no Title, Author, Subject, Keywords,
+   Producer, Creator or dates") and assert the sentence in the fast suite.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.
@@ -272,6 +277,7 @@ npm run verify          # build + fast browser suite + axe
 npm run verify:full     # + real model load/Stop + OCRia
 npm run verify:firefox  # second-engine route run (Firefox installed)
 npm run verify:webkit   # third-engine route run (WebKit installed here)
+npm run test:worker     # edge asset router, fake R2/assets/cache (no deploy)
 npm run deploy          # upload assets to R2, then wrangler deploy
 scripts/wake.sh daily   # what the timer runs
 ```

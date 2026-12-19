@@ -534,3 +534,23 @@ Slowed us:
 Try next:
 - Reciprocal related links for the metadata page, then the edge-Worker fake-env
   tests.
+
+## 2026-12-19 — the asset router is tested where it actually branches
+
+Shipped:
+- `tests/edge-worker.mjs`, 28 checks, run by `npm run verify`: R2 hit headers, a
+  cached repeat with no second read, miss and error fallbacks, 404 never cached,
+  cache read/write failures tolerated, page/POST/HEAD routing.
+
+Worked:
+- Node 24 imports the Worker's TypeScript directly, so the test exercises the
+  real handler instead of a copy. The live suite had only ever proven the happy
+  path; the branches now fail in CI-like runs, not on a phone.
+
+Slowed us:
+- Two failure paths were unhandled (a throwing `R2.get` and `cache.match`); the
+  first test run after adding the fake errors is what exposed them, and both are
+  now fallbacks rather than 500s.
+
+Try next:
+- Reciprocal links for the metadata page, then the sentence in the export panel.
