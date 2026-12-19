@@ -10,14 +10,15 @@ _Last updated: 2026-12-18._
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `8017e31f-1667-45d8-ad9f-3a89aac18205`
-  (fast suite: 486/486 against https://tinymodel.stream, including raw-response
+- Last verified live version: `dd8a45b9-670f-4b3e-9f41-b7f5dc0a735f`
+  (fast suite: 494/494 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 28-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
   the CSP header/meta that lets the ORT module load; plus a 28-check fake-env
   suite for the edge asset router inside `npm run verify`)
-- Previous check: `8c5c5711-5d2f-4198-b920-cf817be115e8` (480/480), then
+- Previous check: `8017e31f-1667-45d8-ad9f-3a89aac18205` (486/486), then
+  `8c5c5711-5d2f-4198-b920-cf817be115e8` (480/480), then
   `f613e614-3916-4e55-8458-959613c91791` (480/480), then
   `584d0d12-9cda-49a6-bd6c-57df7ea8a94d` (462/462), then
   `a1af6fa2-2979-4d2a-b908-fc485ed54511` (462/462), then
@@ -44,8 +45,8 @@ _Last updated: 2026-12-18._
 ## Green
 
 - `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (482 local; 486 against
-  production, where the CSP header is also served) + axe on 23 routes × 2 themes
+  edge-worker routing suite, build, fast browser suite (490 local; 494 against
+  production, where the CSP header is also served) + axe on 24 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-19.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Last run
@@ -131,6 +132,14 @@ _Last updated: 2026-12-18._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
+- **Terms page, with the liability stated plainly** — `/terms` is prerendered,
+  in the sitemap, in the footer and linked from `/privacy`. It says the tools
+  run in the tab, the playground model cannot execute commands on the device,
+  model runs can overheat or crash a browser, data cost is the visitor's, and
+  hardware damage, lost data and an incomplete redaction are named risks. It
+  keeps mandatory consumer rights and says the page is not legal advice. Four
+  raw-response checks assert those sentences and the footer link.
+
 - **Twelve local PDF task pages** — `/tasks` and one page per job: redact a
   page, redact for a filing, flatten, remove document metadata, OCR a scan, OCR
   an invoice, extract text, extract pages, remove pages, rotate and reorder,

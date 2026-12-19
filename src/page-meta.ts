@@ -38,4 +38,9 @@ export const PAGE_META = {
     description:
       'No cookies, no tracking, no server copy. What tinymodel.stream stores on your device, why, and how to erase it.',
   },
+  terms: {
+    title: 'Terms · tinymodel.stream',
+    description:
+      'How tinymodel.stream is offered: local tools, no account, no warranty, and the device and data cost that stays yours.',
+  },
 } satisfies Record<string, PageMeta>;

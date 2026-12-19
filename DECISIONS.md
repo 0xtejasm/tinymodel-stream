@@ -462,3 +462,23 @@ runtime, after a first attempt swapped them and shipped a 0-byte worker.
 
 _Reopen only if_ R2 request cost or latency becomes the dominant cost, or
 Cloudflare ships atomic asset activation that makes the extra hop unnecessary.
+
+## Terms are a prerendered page, not a modal
+
+The site now has a `/terms` route beside `/privacy`, generated from
+`src/terms-data.ts` and prerendered like the other static routes. It is a page
+because it has to be linkable and readable without JavaScript, not a dialog that
+disappears with the session.
+
+The liability wording is specific to this product: the browser runs the model
+and PDF code, so the real risks are device load, battery drain, overheating, a
+memory-pressure crash, metered downloads, lost data, and an export that still
+contains something the visitor expected removed. Hardware damage is named
+explicitly rather than left to a generic "consequential damages" clause. The
+page keeps liability that cannot be excluded by law, including mandatory
+consumer rights, and says it is not legal advice. Governing law is India, with
+local mandatory protections preserved.
+
+_Reopen only if_ the site starts executing model-generated commands on the host
+(which the architecture forbids) or a lawyer supplies jurisdiction-specific
+wording.

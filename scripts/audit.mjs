@@ -45,6 +45,7 @@ const routes = [
   '/changelog',
   '/pdf',
   '/privacy',
+  '/terms',
   '/tasks',
   '/tasks/redact-pdf',
   '/tasks/ocr-scanned-pdf',

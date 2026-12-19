@@ -19,6 +19,9 @@ function Privacy() {
         <a class="btn ghost" href="/about">
           How it works
         </a>
+        <a class="btn ghost" href="/terms">
+          Terms
+        </a>
       </div>
 
       <h2>The short version</h2>

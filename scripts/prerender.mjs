@@ -31,6 +31,7 @@ const tasksModule = await loadTs('src/tasks.ts');
 const pageMetaModule = await loadTs('src/page-meta.ts');
 const recipesModule = await loadTs('src/recipes.ts');
 const privacyModule = await loadTs('src/privacy-data.ts');
+const termsModule = await loadTs('src/terms-data.ts');
 const { MODELS, modelPageDescription, modelPageTitle } = modelsModule;
 const {
   TASKS,
@@ -43,6 +44,7 @@ const {
 const { PAGE_META } = pageMetaModule;
 const { RECIPES } = recipesModule;
 const { PRIVACY_LEDE, PRIVACY_ROWS } = privacyModule;
+const { TERMS_FOOT, TERMS_LEDE, TERMS_SECTIONS } = termsModule;
 
 const esc = (value) =>
   String(value)
@@ -434,6 +436,26 @@ function renderPrivacySummary() {
 </div>`;
 }
 
+function renderTermsSummary() {
+  const sections = TERMS_SECTIONS.map((section) => {
+    const paragraphs = section.paragraphs.map((text) => `<p>${esc(text)}</p>`).join('\n  ');
+    const bullets =
+      section.bullets && section.bullets.length > 0
+        ? `\n  <ul class="privacy-list">${section.bullets
+            .map((text) => `<li>${esc(text)}</li>`)
+            .join('')}</ul>`
+        : '';
+    return `<h2>${esc(section.heading)}</h2>\n  ${paragraphs}${bullets}`;
+  }).join('\n  ');
+  return `<div class="privacy-page">
+  <a class="back-link" href="/">← tinymodel.stream</a>
+  <h1>Terms, in plain words</h1>
+  <p class="privacy-lede">${esc(TERMS_LEDE)}</p>
+  ${sections}
+  <p class="privacy-foot">${esc(TERMS_FOOT)}</p>
+</div>`;
+}
+
 const taskJsonLd = (task) => ({
   '@context': 'https://schema.org',
   '@graph': [
@@ -621,6 +643,17 @@ for (const model of MODELS) {
   await writeHtml('privacy.html', html);
 }
 
+{
+  let html = hideLanding(shell);
+  html = replaceEmptySection(html, 'terms-page', renderTermsSummary());
+  html = injectMeta(html, {
+    title: PAGE_META.terms.title,
+    description: PAGE_META.terms.description,
+    canonical: `${SITE}/terms`,
+  });
+  await writeHtml('terms.html', html);
+}
+
 /* A real 404: Cloudflare serves this file with a 404 status. */
 {
   let html = hideLanding(shell);
@@ -643,6 +676,7 @@ const staticRoutes = [
   ['/pdf', 'monthly'],
   ['/tasks', 'monthly'],
   ['/privacy', 'yearly'],
+  ['/terms', 'yearly'],
 ];
 const sitemapRoutes = [
   ...staticRoutes.map(([path, changefreq]) => ({ path, changefreq })),

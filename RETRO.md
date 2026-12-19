@@ -573,3 +573,26 @@ Slowed us:
 Try next:
 - Put the metadata sentence in the export panel, then assert no task page is
   orphaned from every other page's related list.
+
+## 2026-12-19 — terms for a tool that uses someone else's hardware
+
+Shipped:
+- A static `/terms` page, linked in the footer and from `/privacy`, that names
+  hardware damage, battery drain, data charges, browser crashes, incomplete
+  redaction and lost data as risks, keeps mandatory consumer rights, and says
+  it is not legal advice.
+
+Worked:
+- The comparison with the DeepSeek harness made the distinction concrete: that
+  product runs model-generated code on the host and carries a safety notice;
+  this one deliberately does not execute model output and never receives the
+  document. The terms could say that in one paragraph instead of copying a
+  generic SaaS agreement.
+
+Slowed us:
+- Nothing. Writing the liability section honestly forced the "not a compliance
+  certificate" sentence, which is the same limit the task pages already state.
+
+Try next:
+- Put the metadata sentence in the export panel, then prove no task page is
+  orphaned.

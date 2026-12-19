@@ -1009,6 +1009,7 @@ for (const width of [320, 360, 768]) {
     ['/changelog', 'Changelog · tinymodel.stream', '<h1 class="detail-name">Changelog</h1>'],
     ['/pdf', 'PDF · tinymodel.stream', '<h1 class="detail-name">Your PDFs stay on your device.</h1>'],
     ['/privacy', 'Privacy · tinymodel.stream', '<h1>Privacy, in plain words</h1>'],
+    ['/terms', 'Terms · tinymodel.stream', '<h1>Terms, in plain words</h1>'],
   ];
   for (const [route, title, body] of rawStaticRoutes) {
     const html = await raw(route);
@@ -1022,6 +1023,30 @@ for (const width of [320, 360, 768]) {
     ok(
       `static: ${route} is not canonicalised to the homepage`,
       !html.includes('rel="canonical" href="https://tinymodel.stream/"'),
+    );
+  }
+
+  {
+    const terms = await raw('/terms');
+    includes(
+      'terms: names hardware damage as a risk',
+      terms,
+      'damage to hardware',
+    );
+    includes(
+      'terms: says the model cannot run commands on the device',
+      terms,
+      'cannot run commands on your computer',
+    );
+    includes(
+      'terms: keeps mandatory consumer rights',
+      terms,
+      'mandatory consumer rights',
+    );
+    includes(
+      'terms: the footer links to the terms from the landing page',
+      await raw('/'),
+      'href="/terms"',
     );
   }
 
@@ -1058,7 +1083,7 @@ for (const width of [320, 360, 768]) {
     sitemap,
     'https://tinymodel.stream/models/HuggingFaceTB/SmolLM2-135M-Instruct',
   );
-  eq('static: sitemap lists every route', (sitemap.match(/<loc>/g) ?? []).length, 28);
+  eq('static: sitemap lists every route', (sitemap.match(/<loc>/g) ?? []).length, 29);
   includes('static: robots points at the sitemap', await raw('/robots.txt'), 'Sitemap: https://tinymodel.stream/sitemap.xml');
 }
 

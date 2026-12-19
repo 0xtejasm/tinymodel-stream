@@ -21,6 +21,15 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Terms page with plainly stated liability** (2026-12-19) — `/terms` ships as a
+  static, prerendered route in the sitemap and footer, linked from `/privacy`.
+  It names the risks a visitor actually takes on: CPU/GPU load, battery drain,
+  overheating, a browser crash under memory pressure, data charges, hardware
+  damage, lost data, and a document that still holds information they expected
+  removed. It keeps mandatory consumer rights, names India as the governing law
+  without removing local protections, and says it is not legal advice. Fast
+  suite 490 local, 494 live; axe 0 on 24 routes × 2 themes; Firefox and WebKit
+  16/16.
 - **The metadata page is linked both ways** (2026-12-19) — the flatten, redact
   and court-filing pages now list `/tasks/remove-pdf-metadata` under "Other
   local PDF tasks", and the metadata page lists those three back (it no longer

@@ -23,6 +23,7 @@ import { loadChangelog } from './changelog-data';
 import { mountLatestUpdate } from './latest-update';
 import { mountConsent } from './consent';
 import { renderPrivacyPage } from './privacy';
+import { renderTermsPage } from './terms';
 import { renderTasksPage } from './task-pages';
 import { TASK_INDEX_DESCRIPTION, TASK_INDEX_TITLE, taskBySlug } from './tasks';
 import { PAGE_META } from './page-meta';
@@ -82,6 +83,7 @@ const isAbout = routePath === '/about';
 const isCookbook = routePath === '/cookbook';
 const isChangelog = routePath === '/changelog';
 const isPrivacy = routePath === '/privacy';
+const isTerms = routePath === '/terms';
 const isPdf = routePath === '/pdf';
 const isTasksIndex = routePath === '/tasks';
 const taskSlug = routePath.startsWith('/tasks/')
@@ -98,6 +100,7 @@ const isNotFound =
   !isCookbook &&
   !isChangelog &&
   !isPrivacy &&
+  !isTerms &&
   !isPdf &&
   !isTasks &&
   modelDetailId === null &&
@@ -114,6 +117,7 @@ const aboutEl = document.querySelector<HTMLElement>('#about-page')!;
 const cookbookEl = document.querySelector<HTMLElement>('#cookbook-page')!;
 const changelogEl = document.querySelector<HTMLElement>('#changelog-page')!;
 const privacyEl = document.querySelector<HTMLElement>('#privacy-page')!;
+const termsEl = document.querySelector<HTMLElement>('#terms-page')!;
 const pdfEl = document.querySelector<HTMLElement>('#pdf-page')!;
 const tasksEl = document.querySelector<HTMLElement>('#tasks-page')!;
 const notFoundEl = document.querySelector<HTMLElement>('#not-found')!;
@@ -134,6 +138,7 @@ function applyRoute(): void {
     !isCookbook &&
     !isChangelog &&
     !isPrivacy &&
+  !isTerms &&
     !isPdf &&
     !isTasks &&
     !isNotFound &&
@@ -147,6 +152,7 @@ function applyRoute(): void {
   cookbookEl.hidden = !isCookbook;
   changelogEl.hidden = !isChangelog;
   privacyEl.hidden = !isPrivacy;
+  termsEl.hidden = !isTerms;
   pdfEl.hidden = !isPdf;
   tasksEl.hidden = !isTasks;
   notFoundEl.hidden = !isNotFound;
@@ -171,6 +177,9 @@ function applyRoute(): void {
   } else if (isPrivacy) {
     renderPrivacyPage(privacyEl);
     setPageMeta(PAGE_META.privacy.title, PAGE_META.privacy.description);
+  } else if (isTerms) {
+    renderTermsPage(termsEl);
+    setPageMeta(PAGE_META.terms.title, PAGE_META.terms.description);
   } else if (isChangelog) {
     setPageMeta(PAGE_META.changelog.title, PAGE_META.changelog.description);
     renderChangelogPage(document.querySelector<HTMLElement>('#changelog-page')!);
