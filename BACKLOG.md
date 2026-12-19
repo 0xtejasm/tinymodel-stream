@@ -6,14 +6,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Link the metadata page from the pages that mention it** — the new route is
-   reachable only from `/tasks` today. Add it to the related lists on
-   `/tasks/flatten-pdf-before-sharing`, `/tasks/redact-pdf` and
-   `/tasks/redact-pdf-court-filing`, and prove two-way links with a static
-   check.
-3. **Say it where the export happens** — the export panel on `/pdf` never
+2. **Say it where the export happens** — the export panel on `/pdf` never
    mentions that its new file carries no document fields. Add one honest line
    under Export and assert the sentence in the fast suite.
+3. **Prove no task page is orphaned** — assert that every `related` slug
+   resolves and that every task appears in at least one other page's related
+   list; a page only `/tasks` links to is harder for a crawler to reach.
 
 ## later
 
@@ -23,6 +21,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **The metadata page is linked both ways** (2026-12-19) — the flatten, redact
+  and court-filing pages now list `/tasks/remove-pdf-metadata` under "Other
+  local PDF tasks", and the metadata page lists those three back (it no longer
+  links split pages). A raw-response check asserts each direction in both the
+  prerendered HTML and the served route, so a crawler that does not run
+  JavaScript sees the link too. Fast suite 482 local, 486 live; Firefox and
+  WebKit 16/16; axe 0.
 - **Edge asset router covered without a deploy** (2026-12-19) —
   `tests/edge-worker.mjs` imports `src/edge-worker.ts` directly (Node 24 erases
   the types) and proves the branches with fake environments: an R2 hit returns

@@ -554,3 +554,22 @@ Slowed us:
 
 Try next:
 - Reciprocal links for the metadata page, then the sentence in the export panel.
+
+## 2026-12-19 — internal links so the new page is not a leaf
+
+Shipped:
+- Reciprocal related links between `/tasks/remove-pdf-metadata` and the flatten,
+  redact and court-filing pages, checked in the raw prerendered HTML as well as
+  in the app.
+
+Worked:
+- The task data is the link graph: changing three arrays and one gave the page
+  three inbound links from pages a reader is already on, no template change.
+
+Slowed us:
+- Nothing. The check had to read the prerendered response, not the DOM, to prove
+  the crawler-visible link; that is the version that matters for discovery.
+
+Try next:
+- Put the metadata sentence in the export panel, then assert no task page is
+  orphaned from every other page's related list.

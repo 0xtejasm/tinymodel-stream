@@ -58,7 +58,7 @@ export const TASKS: LocalTask[] = [
         a: 'Yes, you can draw boxes over a scan. There is no text layer to remove, so the box covers the pixels. Check the export in another viewer.',
       },
     ],
-    related: ['extract-text-from-pdf', 'split-pdf-pages', 'read-pdf-offline'],
+    related: ['extract-text-from-pdf', 'split-pdf-pages', 'read-pdf-offline', 'remove-pdf-metadata'],
   },
   {
     slug: 'ocr-scanned-pdf',
@@ -421,7 +421,7 @@ export const TASKS: LocalTask[] = [
         a: 'The new file has no Title, Author, Subject, Keywords, Producer, Creator or dates. What it does not promise is everything else: attachments or annotations on copied pages may still carry information. Treat metadata as something to inspect, not something this tool fully scrubs.',
       },
     ],
-    related: ['redact-pdf', 'extract-pdf-pages', 'split-pdf-pages'],
+    related: ['redact-pdf', 'extract-pdf-pages', 'split-pdf-pages', 'remove-pdf-metadata'],
   },
   {
     slug: 'flatten-pdf-before-sharing',
@@ -462,7 +462,7 @@ export const TASKS: LocalTask[] = [
         a: 'No. Flattening uses the renderer already in the page. The engine is only for text extraction and OCR.',
       },
     ],
-    related: ['redact-pdf', 'split-pdf-pages', 'extract-pdf-pages'],
+    related: ['redact-pdf', 'split-pdf-pages', 'extract-pdf-pages', 'remove-pdf-metadata'],
   },
   {
     slug: 'remove-pdf-metadata',
@@ -502,7 +502,7 @@ export const TASKS: LocalTask[] = [
         a: 'Not necessarily. It removes the document information fields. Attachments or annotations on copied pages may still travel with the file, and a PDF can carry information the page never shows. Inspect the export if it must be anonymous.',
       },
     ],
-    related: ['flatten-pdf-before-sharing', 'redact-pdf', 'split-pdf-pages'],
+    related: ['flatten-pdf-before-sharing', 'redact-pdf', 'redact-pdf-court-filing'],
   },
 ];
 

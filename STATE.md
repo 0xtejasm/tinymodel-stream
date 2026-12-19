@@ -10,14 +10,15 @@ _Last updated: 2026-12-18._
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `8c5c5711-5d2f-4198-b920-cf817be115e8`
-  (fast suite: 480/480 against https://tinymodel.stream, including raw-response
+- Last verified live version: `8017e31f-1667-45d8-ad9f-3a89aac18205`
+  (fast suite: 486/486 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 28-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
   the CSP header/meta that lets the ORT module load; plus a 28-check fake-env
   suite for the edge asset router inside `npm run verify`)
-- Previous check: `f613e614-3916-4e55-8458-959613c91791` (480/480), then
+- Previous check: `8c5c5711-5d2f-4198-b920-cf817be115e8` (480/480), then
+  `f613e614-3916-4e55-8458-959613c91791` (480/480), then
   `584d0d12-9cda-49a6-bd6c-57df7ea8a94d` (462/462), then
   `a1af6fa2-2979-4d2a-b908-fc485ed54511` (462/462), then
   `3e8442d9-6650-45fd-a717-477f683015a2` (462/462), then
@@ -43,7 +44,7 @@ _Last updated: 2026-12-18._
 ## Green
 
 - `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (476 local; 480 against
+  edge-worker routing suite, build, fast browser suite (482 local; 486 against
   production, where the CSP header is also served) + axe on 23 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-19.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
@@ -137,7 +138,9 @@ _Last updated: 2026-12-18._
   needed), states what it cannot do, carries FAQ structured data, and links to
   the real tool. No page loads a model or engine on open. The twelve routes are
   in the sitemap and the test suite proves unique titles, canonical URLs, no
-  engine requests, and no horizontal overflow at 320/360/768px.
+  engine requests, and no horizontal overflow at 320/360/768px. The metadata
+  page is linked both ways from the flatten, redact and court-filing pages, and
+  a raw-response check proves each direction.
 - **Crawlable model and task routes** — `scripts/prerender.mjs` writes a real
   response for `/tasks`, all twelve task pages and all eight model pages. The raw
   HTML carries the route's title, description, canonical, FAQ or
@@ -257,15 +260,13 @@ the memory if a run is missed.
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Link the metadata page from the pages that mention it** — the new route is
-   reachable only from `/tasks` today. Add it to the related lists on
-   `/tasks/flatten-pdf-before-sharing`, `/tasks/redact-pdf` and
-   `/tasks/redact-pdf-court-filing`, and prove two-way links with a static
-   check.
-3. **Say it where the export happens** — the export panel on `/pdf` never
+2. **Say it where the export happens** — the export panel on `/pdf` never
    mentions that its new file carries no document fields. Add one honest line
    under Export ("the new file has no Title, Author, Subject, Keywords,
    Producer, Creator or dates") and assert the sentence in the fast suite.
+3. **Prove no task page is orphaned** — assert that every `related` slug
+   resolves and that every task appears in at least one other page's related
+   list; a page only `/tasks` links to is harder for a crawler to reach.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

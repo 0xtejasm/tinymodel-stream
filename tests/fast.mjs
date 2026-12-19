@@ -957,6 +957,29 @@ for (const width of [320, 360, 768]) {
     );
   }
 
+  /* The metadata page must be reachable from the pages that mention
+     metadata, and it must point back at them. */
+  {
+    const metadata = await raw('/tasks/remove-pdf-metadata');
+    const siblings = [
+      'flatten-pdf-before-sharing',
+      'redact-pdf',
+      'redact-pdf-court-filing',
+    ];
+    for (const slug of siblings) {
+      includes(
+        `link: the metadata page points at /tasks/${slug}`,
+        metadata,
+        `href="/tasks/${slug}"`,
+      );
+      includes(
+        `link: /tasks/${slug} points back at the metadata page`,
+        await raw(`/tasks/${slug}`),
+        'href="/tasks/remove-pdf-metadata"',
+      );
+    }
+  }
+
   const rawModelRoutes = [
     ['/models/HuggingFaceTB/SmolLM2-135M-Instruct', 'SmolLM2 135M'],
     ['/models/HuggingFaceTB/SmolLM2-360M-Instruct', 'SmolLM2 360M'],
