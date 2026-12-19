@@ -6,13 +6,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Prove no task page is orphaned** — assert that every `related` slug
-   resolves and that every task appears in at least one other page's related
-   list; a page only `/tasks` links to is harder for a crawler to reach.
-3. **Draft the launch post and the no-network proof clip** — write the exact
+2. **Draft the launch post and the no-network proof clip** — write the exact
    Show HN / r/privacy / r/pdf text and a 30-second script that opens DevTools
    and shows zero document requests. The owner publishes from their own account;
    drafting creates no account and posts nothing.
+3. **Say the 400-page cap before the file is chosen** — `/pdf` enforces 400
+   pages, but the drop note only says “up to 60 MB”; a 500-page small file fails
+   after it is opened. Add the page cap to the drop note and assert it in the
+   fast suite.
 
 ## later
 
@@ -22,6 +23,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **No task page is a link-graph orphan** (2026-12-19) — `tests/fast.mjs` now
+  reads `src/tasks.ts` and asserts that every related slug resolves, that no
+  page links to itself, and that every task appears in at least one other
+  task's related list. The audit found one real orphan,
+  `ocr-invoice-offline`; `/tasks/ocr-scanned-pdf` now links to it, and the
+  invoice page already linked back. Fast suite 494 local, 498 live; axe 0 on
+  24 routes × 2 themes; Firefox and WebKit 16/16.
 - **The export panel says what the new file does not carry** (2026-12-19) —
   under Export, `/pdf` now states that every export is a new file with no
   Title, Author, Subject, Keywords, Producer, Creator or dates, and that

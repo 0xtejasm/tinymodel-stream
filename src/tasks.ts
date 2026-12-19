@@ -98,7 +98,7 @@ export const TASKS: LocalTask[] = [
         a: 'Yes. OCR is offered per page, and you can stop it while it runs. The rest of the document is not processed.',
       },
     ],
-    related: ['extract-text-from-pdf', 'redact-pdf', 'read-pdf-offline'],
+    related: ['extract-text-from-pdf', 'redact-pdf', 'read-pdf-offline', 'ocr-invoice-offline'],
   },
   {
     slug: 'extract-text-from-pdf',

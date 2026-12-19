@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import zlib from 'node:zlib';
 import { chromium } from 'playwright-core';
 import { BASE, chromePath, ok, eq, atLeast, includes, finish } from './lib.mjs';
+import { TASKS } from '../src/tasks.ts';
 
 const require = createRequire(import.meta.url);
 const { PDFDocument } = require('pdf-lib');
@@ -1005,6 +1006,37 @@ for (const width of [320, 360, 768]) {
     );
     includes(`static: ${route} raw structured data`, html, '"@type":"SoftwareApplication"');
     includes(`static: ${route} raw body`, html, `<h1 class="detail-name">${name}</h1>`);
+  }
+
+  /* The related lists are the only cross-links between task pages. An orphan
+     is reachable only through /tasks; a self-link or a typo is a dead link in
+     the same slot. */
+  {
+    const slugs = new Set(TASKS.map((task) => task.slug));
+    const unresolved = TASKS.flatMap((task) =>
+      task.related
+        .filter((slug) => !slugs.has(slug))
+        .map((slug) => `${task.slug} -> ${slug}`),
+    );
+    const selfLinks = TASKS.filter((task) => task.related.includes(task.slug)).map(
+      (task) => task.slug,
+    );
+    const inbound = new Map(TASKS.map((task) => [task.slug, 0]));
+    for (const task of TASKS) {
+      for (const slug of task.related) {
+        if (slug !== task.slug && inbound.has(slug)) {
+          inbound.set(slug, inbound.get(slug) + 1);
+        }
+      }
+    }
+    const orphans = [...inbound].filter(([, count]) => count === 0).map(([slug]) => slug);
+    ok('tasks: every related slug resolves', unresolved.length === 0, unresolved.join(', '));
+    ok('tasks: no task links to itself', selfLinks.length === 0, selfLinks.join(', '));
+    ok(
+      'tasks: every task has an inbound related link',
+      orphans.length === 0,
+      `orphans: ${orphans.join(', ')}`,
+    );
   }
 
   const rawStaticRoutes = [

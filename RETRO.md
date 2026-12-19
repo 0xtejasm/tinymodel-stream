@@ -617,3 +617,23 @@ Slowed us:
 
 Try next:
 - Prove no task page is orphaned, then draft the launch post and the proof clip.
+
+## 2026-12-19 — one orphan in the task graph
+
+Shipped:
+- Three static checks over `src/tasks.ts`: every related slug resolves, no page
+  links to itself, and every task has an inbound related link. The audit found
+  `ocr-invoice-offline` as the only orphan; the OCR scan page now links to it.
+
+Worked:
+- Reading the link graph as data made the missing edge obvious in one query.
+  The checks run in the ordinary fast suite, so the next page cannot ship as a
+  leaf without failing.
+
+Slowed us:
+- Nothing. The page already linked back to the OCR scan page, so one array entry
+  closed the loop.
+
+Try next:
+- Draft the launch post and the proof clip; separately, say the 400-page cap in
+  the drop note before a large file is opened.
