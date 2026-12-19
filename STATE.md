@@ -3,21 +3,22 @@
 Where the project actually is. Read this first; reconcile it with `git log` and
 the live site before believing it.
 
-_Last updated: 2026-12-18._
+_Last updated: 2026-12-19._
 
 ## Live
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `dd8a45b9-670f-4b3e-9f41-b7f5dc0a735f`
-  (fast suite: 494/494 against https://tinymodel.stream, including raw-response
-  checks, the real 404, the 28-URL sitemap, the flatten export, the clean-info
+- Last verified live version: `e5e4407e-fbef-4f60-8524-7fe7bcea0acb`
+  (fast suite: 495/495 against https://tinymodel.stream, including raw-response
+  checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
   the CSP header/meta that lets the ORT module load; plus a 28-check fake-env
   suite for the edge asset router inside `npm run verify`)
-- Previous check: `8017e31f-1667-45d8-ad9f-3a89aac18205` (486/486), then
+- Previous check: `dd8a45b9-670f-4b3e-9f41-b7f5dc0a735f` (494/494), then
+  `8017e31f-1667-45d8-ad9f-3a89aac18205` (486/486), then
   `8c5c5711-5d2f-4198-b920-cf817be115e8` (480/480), then
   `f613e614-3916-4e55-8458-959613c91791` (480/480), then
   `584d0d12-9cda-49a6-bd6c-57df7ea8a94d` (462/462), then
@@ -45,7 +46,7 @@ _Last updated: 2026-12-18._
 ## Green
 
 - `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (490 local; 494 against
+  edge-worker routing suite, build, fast browser suite (491 local; 495 against
   production, where the CSP header is also served) + axe on 24 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-19.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
@@ -132,6 +133,13 @@ _Last updated: 2026-12-18._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
+- **The export panel says what the new file does not carry** — under Export,
+  `/pdf` now states that every export is a new file with no document
+  information (no Title, Author, Subject, Keywords, Producer, Creator or
+  dates), and that attachments and annotations on copied pages may still come
+  along. A fast-suite check reads the panel and asserts the field list, so the
+  promise cannot drift from the clean-info export without failing.
+
 - **Terms page, with the liability stated plainly** — `/terms` is prerendered,
   in the sitemap, in the footer and linked from `/privacy`. It says the tools
   run in the tab, the playground model cannot execute commands on the device,
@@ -154,7 +162,7 @@ _Last updated: 2026-12-18._
   response for `/tasks`, all twelve task pages and all eight model pages. The raw
   HTML carries the route's title, description, canonical, FAQ or
   `SoftwareApplication` JSON-LD and body copy; JavaScript re-renders the same
-  content over it. The sitemap is generated from the same data (28 URLs) at
+  content over it. The sitemap is generated from the same data (29 URLs) at
   build time, so it cannot drift from the catalog. `vite preview` maps clean
   URLs to the same `.html` files Cloudflare Assets serves.
 - **Every static route has its own HTML, and unknowns are real 404s** —
@@ -269,13 +277,13 @@ the memory if a run is missed.
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Say it where the export happens** — the export panel on `/pdf` never
-   mentions that its new file carries no document fields. Add one honest line
-   under Export ("the new file has no Title, Author, Subject, Keywords,
-   Producer, Creator or dates") and assert the sentence in the fast suite.
-3. **Prove no task page is orphaned** — assert that every `related` slug
+2. **Prove no task page is orphaned** — assert that every `related` slug
    resolves and that every task appears in at least one other page's related
    list; a page only `/tasks` links to is harder for a crawler to reach.
+3. **Draft the launch post and the no-network proof clip** — write the exact
+   Show HN / r/privacy / r/pdf text and a 30-second script that opens DevTools
+   and shows zero document requests. The owner publishes from their own account;
+   drafting creates no account and posts nothing.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

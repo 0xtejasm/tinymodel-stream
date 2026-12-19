@@ -1251,7 +1251,7 @@ function PdfStudio() {
                   </div>
                 </section>
 
-                <section class="pdf-panel">
+                <section class="pdf-panel pdf-export-panel">
                   <header class="pdf-panel-head">
                     <h2>Export</h2>
                     <span class="pdf-panel-meta">{selected().length > 0 ? `${selected().length} ticked` : 'page level'}</span>
@@ -1288,6 +1288,12 @@ function PdfStudio() {
                       </span>
                     </span>
                   </label>
+
+                  <p class="pdf-note">
+                    Every export is a new file with no document information — no Title, Author,
+                    Subject, Keywords, Producer, Creator or dates. Attachments and annotations on
+                    copied pages may still come along.
+                  </p>
 
                   <p class="pdf-note">
                     Redacted pages become flat images at about 144 dpi. Text under a box is

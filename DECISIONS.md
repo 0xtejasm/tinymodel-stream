@@ -482,3 +482,18 @@ local mandatory protections preserved.
 _Reopen only if_ the site starts executing model-generated commands on the host
 (which the architecture forbids) or a lawyer supplies jurisdiction-specific
 wording.
+
+## The export panel names the fields it drops, and the things it does not
+
+The metadata sentence sits where the export happens, not only on a task page:
+every export is a new file with no Title, Author, Subject, Keywords, Producer,
+Creator or dates. The same paragraph says attachments and annotations on copied
+pages may still come along.
+
+That second sentence is the "no": the site does not claim to inventory or strip
+everything a PDF can carry. A visitor who needs a guaranteed scrubber is told
+to look elsewhere, and the task page repeats the limit. The fast suite reads the
+panel so the copy cannot outlive the clean-info export.
+
+_Reopen only if_ the exporter starts removing attachments and annotations too,
+in which case the caveat changes with the code and the same check follows.

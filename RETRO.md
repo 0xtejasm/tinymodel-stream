@@ -596,3 +596,24 @@ Slowed us:
 Try next:
 - Put the metadata sentence in the export panel, then prove no task page is
   orphaned.
+
+## 2026-12-19 — the promise where the export happens
+
+Shipped:
+- `/pdf` now says, in the Export panel, that the new file has no Title, Author,
+  Subject, Keywords, Producer, Creator or dates, and that attachments and
+  annotations on copied pages may still come along. A fast check reads the
+  panel and fails if the list disappears.
+
+Worked:
+- The export test already proved the clean Info dict, so the copy only had to
+  say what the code does. Putting the caveat beside the claim avoids a new
+  "complete scrubber" promise.
+
+Slowed us:
+- Nothing. The panel is client-rendered, so the sentence is covered by the
+  browser suite, not the raw-response checks; that is the right gate for this
+  copy.
+
+Try next:
+- Prove no task page is orphaned, then draft the launch post and the proof clip.

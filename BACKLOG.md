@@ -6,12 +6,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Say it where the export happens** — the export panel on `/pdf` never
-   mentions that its new file carries no document fields. Add one honest line
-   under Export and assert the sentence in the fast suite.
-3. **Prove no task page is orphaned** — assert that every `related` slug
+2. **Prove no task page is orphaned** — assert that every `related` slug
    resolves and that every task appears in at least one other page's related
    list; a page only `/tasks` links to is harder for a crawler to reach.
+3. **Draft the launch post and the no-network proof clip** — write the exact
+   Show HN / r/privacy / r/pdf text and a 30-second script that opens DevTools
+   and shows zero document requests. The owner publishes from their own account;
+   drafting creates no account and posts nothing.
 
 ## later
 
@@ -21,6 +22,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **The export panel says what the new file does not carry** (2026-12-19) —
+  under Export, `/pdf` now states that every export is a new file with no
+  Title, Author, Subject, Keywords, Producer, Creator or dates, and that
+  attachments and annotations on copied pages may still come along. A
+  fast-suite check reads the panel and asserts the field list, so the promise
+  cannot drift from the clean-info export without failing. Fast suite 491
+  local, 495 live; axe 0 on 24 routes × 2 themes; Firefox and WebKit 16/16.
 - **Terms page with plainly stated liability** (2026-12-19) — `/terms` ships as a
   static, prerendered route in the sitemap and footer, linked from `/privacy`.
   It names the risks a visitor actually takes on: CPU/GPU load, battery drain,

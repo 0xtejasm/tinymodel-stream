@@ -621,6 +621,11 @@ for (const [route, expected, status = 200] of routes) {
   await page.waitForFunction(() => document.querySelectorAll('.pdf-page-card').length === 3, null, { timeout: 20000 });
   eq('pdf: three thumbnails', await page.locator('.pdf-page-card').count(), 3);
   includes('pdf: file summary shows page count', await page.locator('.pdf-file').textContent(), '3 pages');
+  includes(
+    'pdf: export panel states the new file carries no document fields',
+    await page.locator('.pdf-export-panel').textContent(),
+    'no Title, Author, Subject, Keywords, Producer, Creator or dates',
+  );
   eq('pdf: engine not fetched before consent', engineRequests, []);
 
   await page.getByRole('button', { name: 'Rotate page right' }).click();
