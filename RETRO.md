@@ -695,3 +695,24 @@ Slowed us:
 
 Try next:
 - Draft the launch post and proof script, then prove the sitemap set exactly.
+
+## 2026-12-20 — a proof the owner can run, and drafts to publish
+
+Shipped:
+- `LAUNCH.md`: exact Show HN / r/privacy / r/pdf text, a 30-second clip script,
+  and a list of claims not to make. `scripts/proof-no-upload.mjs`
+  (`npm run proof`) opens the live `/pdf`, exports a fixture, and records zero
+  document requests and zero analytics requests.
+
+Worked:
+- Running the proof against production produced a transcript the posts can
+  quote: 3 pages, a 2,593-byte export, 0 requests carrying the file. The script
+  checks the name, a `%PDF` body, and any POST/PUT after the file is chosen.
+
+Slowed us:
+- Nothing. The existing browser fixture and `chromePath` helper made the script
+  small; the only judgement call was to state what the proof does not prove.
+
+Try next:
+- Prove the sitemap set exactly, then put `npm run proof` on `/about` so a
+  visitor can reproduce the claim without cloning first.

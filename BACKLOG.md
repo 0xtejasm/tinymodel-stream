@@ -6,16 +6,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Draft the launch post and the no-network proof script** — commit a
-   `LAUNCH.md` with exact text for Show HN, r/privacy and r/pdf, each linking the
-   site and naming one real limit, plus a runnable proof script that opens
-   `/pdf`, loads a file, and shows zero requests carrying it. Check: the file
-   and script exist and the script exits 0. The owner publishes from their own
-   account; drafting creates no account and posts nothing.
-3. **Prove the sitemap covers exactly the generated routes** — the fast suite
+2. **Prove the sitemap covers exactly the generated routes** — the fast suite
    counts 29 URLs but not whether one is duplicated and another missing. Build
    the expected set from the static routes, tasks and models, and compare it to
    the parsed `<loc>` set.
+3. **Put the runnable no-upload proof on `/about`** — the page says to open
+   DevTools; add the concrete `npm run proof` path and what it checks, in both
+   the app and the prerendered body, with a raw-response assertion.
 
 ## later
 
@@ -25,6 +22,16 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **The launch drafts and a runnable no-upload proof exist** (2026-12-20) —
+  `LAUNCH.md` carries exact text for Show HN, r/privacy and r/pdf, each naming a
+  real limit, plus a 30-second clip script and a “do not claim” list.
+  `scripts/proof-no-upload.mjs` (`npm run proof`) opens the live `/pdf`,
+  selects a fixture, exports it, and records any request carrying the name or a
+  `%PDF` body, any POST/PUT to the site's origin after the file is chosen, and
+  any analytics beacon. Run against production: 3 pages, 2,593-byte export,
+  **0 document requests, 0 analytics requests**. Fast suite 502 local, 506 live;
+  axe 0 on 24 routes × 2 themes. Test-only additions; Firefox/WebKit not
+  re-run.
 - **The two CSP copies cannot drift locally** (2026-12-20) — `tests/fast.mjs`
   reads `index.html` and `public/_headers`, extracts both `script-src`
   directives, and fails if they differ, if either omits

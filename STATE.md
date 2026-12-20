@@ -10,14 +10,15 @@ _Last updated: 2026-12-20._
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `fdd69acd-20dd-4b38-8d42-abecf1653118`
+- Last verified live version: `575a7206-80bd-45cd-8977-94f5b6fe6d5a`
   (fast suite: 506/506 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
   the CSP header/meta that lets the ORT module load; plus a 28-check fake-env
   suite for the edge asset router inside `npm run verify`)
-- Previous check: `ff9c1ef2-8158-4c39-b9ba-56c8bbc742d3` (500/500), then
+- Previous check: `fdd69acd-20dd-4b38-8d42-abecf1653118` (506/506), then
+  `ff9c1ef2-8158-4c39-b9ba-56c8bbc742d3` (500/500), then
   `279a5282-1ae1-444e-94b7-f0e727f9ebde` (499/499), then
   `563aac32-a3d0-4a34-aecf-ff97b439623d` (498/498), then
   `e5e4407e-fbef-4f60-8524-7fe7bcea0acb` (495/495), then
@@ -137,6 +138,16 @@ _Last updated: 2026-12-20._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
+- **The launch drafts and a runnable no-upload proof exist** — `LAUNCH.md`
+  carries exact text for Show HN, r/privacy and r/pdf, each naming a real limit,
+  plus a 30-second clip script and a “do not claim” list. `scripts/proof-no-upload.mjs`
+  (`npm run proof`) opens the live `/pdf`, selects a fixture, exports it, and
+  records any request carrying the name or a `%PDF` body, any POST/PUT to the
+  site's origin after the file is chosen, and any analytics beacon. Run on
+  2026-12-20 against production: 3 pages, 2,593-byte export, **0 document
+  requests, 0 analytics requests**. The script proves the requests the browser
+  made, not a negative about the browser.
+
 - **The two CSP copies cannot drift locally** — `tests/fast.mjs` reads
   `index.html` and `public/_headers`, extracts both `script-src` directives,
   and fails if they differ, if either omits `https://assets.tinymodel.stream`,
@@ -307,16 +318,13 @@ the memory if a run is missed.
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Draft the launch post and the no-network proof script** — commit a
-   `LAUNCH.md` with exact text for Show HN, r/privacy and r/pdf, each linking the
-   site and naming one real limit, plus a runnable proof script that opens
-   `/pdf`, loads a file, and shows zero requests carrying it. Check: the file
-   and script exist and the script exits 0. The owner publishes from their own
-   account; drafting creates no account and posts nothing.
-3. **Prove the sitemap covers exactly the generated routes** — the fast suite
+2. **Prove the sitemap covers exactly the generated routes** — the fast suite
    counts 29 URLs but not whether one is duplicated and another missing. Build
    the expected set from the static routes, tasks and models, and compare it to
    the parsed `<loc>` set.
+3. **Put the runnable no-upload proof on `/about`** — the page says to open
+   DevTools; add the concrete `npm run proof` path and what it checks, in both
+   the app and the prerendered body, with a raw-response assertion.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.
@@ -328,6 +336,7 @@ npm run verify          # build + fast browser suite + axe
 npm run verify:full     # + real model load/Stop + OCRia
 npm run verify:firefox  # second-engine route run (Firefox installed)
 npm run verify:webkit   # third-engine route run (WebKit installed here)
+npm run proof           # live no-upload proof: zero requests carrying the file
 npm run test:worker     # edge asset router, fake R2/assets/cache (no deploy)
 npm run deploy          # upload assets to R2, then wrangler deploy
 scripts/wake.sh daily   # what the timer runs

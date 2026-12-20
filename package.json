@@ -15,6 +15,7 @@
     "verify:full": "node scripts/verify.mjs --full",
     "verify:firefox": "node tests/firefox.mjs",
     "verify:webkit": "node tests/webkit.mjs",
+    "proof": "node scripts/proof-no-upload.mjs",
     "test:worker": "node tests/edge-worker.mjs",
     "trending": "node scripts/trending.mjs",
     "favicon": "node scripts/favicon.mjs",
