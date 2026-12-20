@@ -10,10 +10,11 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
    Show HN / r/privacy / r/pdf text and a 30-second script that opens DevTools
    and shows zero document requests. The owner publishes from their own account;
    drafting creates no account and posts nothing.
-3. **Say the clean-metadata fact in the raw `/pdf` response** — the export
-   panel says the new file has no document fields, but the prerendered no-JS
-   body does not. Add the sentence there and assert it in the raw-response
-   check, so a crawler sees it too.
+3. **Prove the two CSP copies cannot drift** — the policy lives in
+   `index.html` (meta) and `public/_headers` (response). Parse both, compare the
+   `script-src` origins, and fail locally if one names
+   `https://assets.tinymodel.stream` and the other does not. Today only the live
+   fast suite catches that drift, after a deploy.
 
 ## later
 
@@ -23,6 +24,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **The clean-metadata fact is in the no-JS `/pdf` body too** (2026-12-20) — the
+  prerendered response now says every export is a new file with no Title,
+  Author, Subject, Keywords, Producer, Creator or dates, and that attachments
+  and annotations on copied pages may still come along. A raw-response check
+  asserts the sentence, so a crawler or a visitor without JavaScript sees the
+  same fact as the export panel. Fast suite 496 local, 500 live; axe 0 on 24
+  routes × 2 themes; Firefox and WebKit 16/16.
 - **Both PDF caps are stated before a file is chosen** (2026-12-20) — `/pdf`
   enforces 60 MB and 400 pages, but the drop note named only the byte cap, so a
   small 500-page file failed after it was opened. The note now says “up to

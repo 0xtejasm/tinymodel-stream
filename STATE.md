@@ -10,14 +10,15 @@ _Last updated: 2026-12-20._
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `279a5282-1ae1-444e-94b7-f0e727f9ebde`
-  (fast suite: 499/499 against https://tinymodel.stream, including raw-response
+- Last verified live version: `ff9c1ef2-8158-4c39-b9ba-56c8bbc742d3`
+  (fast suite: 500/500 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
   the CSP header/meta that lets the ORT module load; plus a 28-check fake-env
   suite for the edge asset router inside `npm run verify`)
-- Previous check: `563aac32-a3d0-4a34-aecf-ff97b439623d` (498/498), then
+- Previous check: `279a5282-1ae1-444e-94b7-f0e727f9ebde` (499/499), then
+  `563aac32-a3d0-4a34-aecf-ff97b439623d` (498/498), then
   `e5e4407e-fbef-4f60-8524-7fe7bcea0acb` (495/495), then
   `dd8a45b9-670f-4b3e-9f41-b7f5dc0a735f` (494/494), then
   `8017e31f-1667-45d8-ad9f-3a89aac18205` (486/486), then
@@ -48,7 +49,7 @@ _Last updated: 2026-12-20._
 ## Green
 
 - `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (495 local; 499 against
+  edge-worker routing suite, build, fast browser suite (496 local; 500 against
   production, where the CSP header is also served) + axe on 24 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-20.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
@@ -135,6 +136,13 @@ _Last updated: 2026-12-20._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
+- **The clean-metadata fact is in the no-JS `/pdf` body too** — the
+  prerendered response now says every export is a new file with no Title,
+  Author, Subject, Keywords, Producer, Creator or dates, and that attachments
+  and annotations on copied pages may still come along. A raw-response check
+  asserts the sentence, so a crawler or a visitor without JavaScript sees the
+  same fact as the export panel.
+
 - **Both PDF caps are stated before a file is chosen** — `/pdf` enforces
   60 MB and 400 pages, but the drop note named only the byte cap, so a small
   500-page file failed after it was opened. The note now says “up to 60 MB,
@@ -295,10 +303,11 @@ the memory if a run is missed.
    Show HN / r/privacy / r/pdf text and a 30-second script that opens DevTools
    and shows zero document requests. The owner publishes from their own account;
    drafting creates no account and posts nothing.
-3. **Say the clean-metadata fact in the raw `/pdf` response** — the export
-   panel says the new file has no document fields, but the prerendered no-JS
-   body does not. Add the sentence there and assert it in the raw-response
-   check, so a crawler sees it too.
+3. **Prove the two CSP copies cannot drift** — the policy lives in
+   `index.html` (meta) and `public/_headers` (response). Parse both, compare the
+   `script-src` origins, and fail locally if one names
+   `https://assets.tinymodel.stream` and the other does not. Today only the live
+   fast suite catches that drift, after a deploy.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

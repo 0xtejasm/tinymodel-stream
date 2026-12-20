@@ -1068,6 +1068,12 @@ for (const width of [320, 360, 768]) {
     );
   }
 
+  includes(
+    'static: /pdf raw body states the clean export',
+    await raw('/pdf'),
+    'no Title, Author, Subject, Keywords, Producer, Creator or dates',
+  );
+
   {
     const terms = await raw('/terms');
     includes(

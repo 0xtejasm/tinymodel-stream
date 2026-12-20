@@ -348,6 +348,9 @@ function renderPdfSummary() {
     The file is read in this tab and is never uploaded.
   </p>
   <p class="detail-note">
+    Every export is a new file with no document information: no Title, Author, Subject, Keywords, Producer, Creator or dates. Attachments and annotations on copied pages may still come along.
+  </p>
+  <p class="detail-note">
     This tool needs JavaScript. The optional reading engine is a one-time download: about 15 MB
     over the network, 30 MB on disk. Page edits and splits need no engine.
   </p>

@@ -656,3 +656,23 @@ Slowed us:
 Try next:
 - Put the clean-metadata sentence in the raw `/pdf` body too, then draft the
   launch post and proof clip.
+
+## 2026-12-20 — the no-JS page says the same thing
+
+Shipped:
+- The prerendered `/pdf` body now says an export has no Title, Author, Subject,
+  Keywords, Producer, Creator or dates, with the attachment caveat, and a raw
+  response check asserts the sentence.
+
+Worked:
+- Reusing the export panel's wording kept two surfaces from drifting. The first
+  run failed for a silly reason — the template wrapped the phrase across a
+  newline — which is exactly why the check reads the raw HTML, not the source.
+
+Slowed us:
+- One retry: the previous pulse's preview still held port 4173, so verify
+  refused to start. Killing only that PID cleared it; no code change.
+
+Try next:
+- Prove the two CSP copies cannot drift, then draft the launch post and proof
+  clip.
