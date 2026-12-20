@@ -676,3 +676,22 @@ Slowed us:
 Try next:
 - Prove the two CSP copies cannot drift, then draft the launch post and proof
   clip.
+
+## 2026-12-20 — the CSP is checked before the deploy, not after
+
+Shipped:
+- Six static checks that read `index.html` and `public/_headers`, compare both
+  `script-src` directives, and fail if either loses the R2 origin or gains the
+  analytics origin.
+
+Worked:
+- The existing live suite already proved the deployed pair. Moving the same
+  comparison to the source files makes the failure local and immediate, which
+  matters because `vite preview` does not serve `_headers` at all.
+
+Slowed us:
+- Nothing. The policies are currently identical, so the check went green on the
+  first run; its value is the next time someone edits only one copy.
+
+Try next:
+- Draft the launch post and proof script, then prove the sitemap set exactly.

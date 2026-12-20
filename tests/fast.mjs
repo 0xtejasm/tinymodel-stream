@@ -308,6 +308,37 @@ for (const [route, expected, status = 200] of routes) {
   }
 }
 
+/* The meta policy and the `_headers` response are two copies of one promise.
+   `vite preview` never applies `_headers`, so a meta-only edit can pass
+   locally and still break the deployed model import. Compare the source files
+   here, before any deploy. */
+{
+  const indexHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const headersFile = await readFile(new URL('../public/_headers', import.meta.url), 'utf8');
+  const metaPolicy =
+    /http-equiv="Content-Security-Policy"\s+content="([^"]+)"/.exec(indexHtml)?.[1] ?? '';
+  const headerPolicy =
+    /^\s*Content-Security-Policy:\s*(.+)$/m.exec(headersFile)?.[1]?.trim() ?? '';
+  const scriptSrc = (policy) =>
+    /(?:^|;\s*)script-src\s+([^;]+)/.exec(policy)?.[1]?.trim() ?? '';
+  const normalize = (value) => value.split(/\s+/).filter(Boolean).join(' ');
+
+  ok('csp: index.html carries a meta policy', metaPolicy.length > 0);
+  ok('csp: _headers carries a response policy', headerPolicy.length > 0);
+  eq(
+    'csp: meta and header script-src match',
+    normalize(scriptSrc(metaPolicy)),
+    normalize(scriptSrc(headerPolicy)),
+  );
+  includes('csp: meta names the R2 origin', metaPolicy, 'https://assets.tinymodel.stream');
+  includes('csp: header names the R2 origin', headerPolicy, 'https://assets.tinymodel.stream');
+  ok(
+    'csp: neither copy allows the beacon origin',
+    !metaPolicy.includes('cloudflareinsights.com') &&
+      !headerPolicy.includes('cloudflareinsights.com'),
+  );
+}
+
 /* ---------- landing contract ---------- */
 
 {

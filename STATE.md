@@ -10,14 +10,15 @@ _Last updated: 2026-12-20._
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `ff9c1ef2-8158-4c39-b9ba-56c8bbc742d3`
-  (fast suite: 500/500 against https://tinymodel.stream, including raw-response
+- Last verified live version: `fdd69acd-20dd-4b38-8d42-abecf1653118`
+  (fast suite: 506/506 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
   the CSP header/meta that lets the ORT module load; plus a 28-check fake-env
   suite for the edge asset router inside `npm run verify`)
-- Previous check: `279a5282-1ae1-444e-94b7-f0e727f9ebde` (499/499), then
+- Previous check: `ff9c1ef2-8158-4c39-b9ba-56c8bbc742d3` (500/500), then
+  `279a5282-1ae1-444e-94b7-f0e727f9ebde` (499/499), then
   `563aac32-a3d0-4a34-aecf-ff97b439623d` (498/498), then
   `e5e4407e-fbef-4f60-8524-7fe7bcea0acb` (495/495), then
   `dd8a45b9-670f-4b3e-9f41-b7f5dc0a735f` (494/494), then
@@ -49,7 +50,7 @@ _Last updated: 2026-12-20._
 ## Green
 
 - `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (496 local; 500 against
+  edge-worker routing suite, build, fast browser suite (502 local; 506 against
   production, where the CSP header is also served) + axe on 24 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-20.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
@@ -136,6 +137,13 @@ _Last updated: 2026-12-20._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
+- **The two CSP copies cannot drift locally** — `tests/fast.mjs` reads
+  `index.html` and `public/_headers`, extracts both `script-src` directives,
+  and fails if they differ, if either omits `https://assets.tinymodel.stream`,
+  or if either names the analytics origin. `vite preview` never applies
+  `_headers`, so before this check a meta-only edit could pass locally and
+  break the deployed model import; the live suite caught it only after deploy.
+
 - **The clean-metadata fact is in the no-JS `/pdf` body too** — the
   prerendered response now says every export is a new file with no Title,
   Author, Subject, Keywords, Producer, Creator or dates, and that attachments
@@ -299,15 +307,16 @@ the memory if a run is missed.
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Draft the launch post and the no-network proof clip** — write the exact
-   Show HN / r/privacy / r/pdf text and a 30-second script that opens DevTools
-   and shows zero document requests. The owner publishes from their own account;
-   drafting creates no account and posts nothing.
-3. **Prove the two CSP copies cannot drift** — the policy lives in
-   `index.html` (meta) and `public/_headers` (response). Parse both, compare the
-   `script-src` origins, and fail locally if one names
-   `https://assets.tinymodel.stream` and the other does not. Today only the live
-   fast suite catches that drift, after a deploy.
+2. **Draft the launch post and the no-network proof script** — commit a
+   `LAUNCH.md` with exact text for Show HN, r/privacy and r/pdf, each linking the
+   site and naming one real limit, plus a runnable proof script that opens
+   `/pdf`, loads a file, and shows zero requests carrying it. Check: the file
+   and script exist and the script exits 0. The owner publishes from their own
+   account; drafting creates no account and posts nothing.
+3. **Prove the sitemap covers exactly the generated routes** — the fast suite
+   counts 29 URLs but not whether one is duplicated and another missing. Build
+   the expected set from the static routes, tasks and models, and compare it to
+   the parsed `<loc>` set.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

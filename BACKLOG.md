@@ -6,15 +6,16 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Draft the launch post and the no-network proof clip** — write the exact
-   Show HN / r/privacy / r/pdf text and a 30-second script that opens DevTools
-   and shows zero document requests. The owner publishes from their own account;
-   drafting creates no account and posts nothing.
-3. **Prove the two CSP copies cannot drift** — the policy lives in
-   `index.html` (meta) and `public/_headers` (response). Parse both, compare the
-   `script-src` origins, and fail locally if one names
-   `https://assets.tinymodel.stream` and the other does not. Today only the live
-   fast suite catches that drift, after a deploy.
+2. **Draft the launch post and the no-network proof script** — commit a
+   `LAUNCH.md` with exact text for Show HN, r/privacy and r/pdf, each linking the
+   site and naming one real limit, plus a runnable proof script that opens
+   `/pdf`, loads a file, and shows zero requests carrying it. Check: the file
+   and script exist and the script exits 0. The owner publishes from their own
+   account; drafting creates no account and posts nothing.
+3. **Prove the sitemap covers exactly the generated routes** — the fast suite
+   counts 29 URLs but not whether one is duplicated and another missing. Build
+   the expected set from the static routes, tasks and models, and compare it to
+   the parsed `<loc>` set.
 
 ## later
 
@@ -24,6 +25,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **The two CSP copies cannot drift locally** (2026-12-20) — `tests/fast.mjs`
+  reads `index.html` and `public/_headers`, extracts both `script-src`
+  directives, and fails if they differ, if either omits
+  `https://assets.tinymodel.stream`, or if either names the analytics origin.
+  `vite preview` never applies `_headers`, so a meta-only edit used to pass
+  locally and break the deployed model import; only the live suite caught it
+  after a deploy. Fast suite 502 local, 506 live; axe 0 on 24 routes × 2 themes.
+  Firefox and WebKit were not re-run: this pulse changed only the test file.
 - **The clean-metadata fact is in the no-JS `/pdf` body too** (2026-12-20) — the
   prerendered response now says every export is a new file with no Title,
   Author, Subject, Keywords, Producer, Creator or dates, and that attachments
