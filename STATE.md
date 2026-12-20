@@ -3,21 +3,22 @@
 Where the project actually is. Read this first; reconcile it with `git log` and
 the live site before believing it.
 
-_Last updated: 2026-12-19._
+_Last updated: 2026-12-20._
 
 ## Live
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `563aac32-a3d0-4a34-aecf-ff97b439623d`
-  (fast suite: 498/498 against https://tinymodel.stream, including raw-response
+- Last verified live version: `279a5282-1ae1-444e-94b7-f0e727f9ebde`
+  (fast suite: 499/499 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
   the CSP header/meta that lets the ORT module load; plus a 28-check fake-env
   suite for the edge asset router inside `npm run verify`)
-- Previous check: `e5e4407e-fbef-4f60-8524-7fe7bcea0acb` (495/495), then
+- Previous check: `563aac32-a3d0-4a34-aecf-ff97b439623d` (498/498), then
+  `e5e4407e-fbef-4f60-8524-7fe7bcea0acb` (495/495), then
   `dd8a45b9-670f-4b3e-9f41-b7f5dc0a735f` (494/494), then
   `8017e31f-1667-45d8-ad9f-3a89aac18205` (486/486), then
   `8c5c5711-5d2f-4198-b920-cf817be115e8` (480/480), then
@@ -47,9 +48,9 @@ _Last updated: 2026-12-19._
 ## Green
 
 - `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (494 local; 498 against
+  edge-worker routing suite, build, fast browser suite (495 local; 499 against
   production, where the CSP header is also served) + axe on 24 routes × 2 themes
-  and the shortcut map × 2 themes (0 violations). Passed 2026-12-19.
+  and the shortcut map × 2 themes (0 violations). Passed 2026-12-20.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Last run
   2026-12-18; not re-run since, because the last two pulses changed copy, routes
@@ -134,6 +135,11 @@ _Last updated: 2026-12-19._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
+- **Both PDF caps are stated before a file is chosen** — `/pdf` enforces
+  60 MB and 400 pages, but the drop note named only the byte cap, so a small
+  500-page file failed after it was opened. The note now says “up to 60 MB,
+  400 pages”, and a fast check reads it before any file is selected.
+
 - **No task page is a link-graph orphan** — the twelve related lists now have
   three static checks in `tests/fast.mjs`: every slug resolves, no page links to
   itself, and every task is named by at least one other task. The audit found
@@ -289,10 +295,10 @@ the memory if a run is missed.
    Show HN / r/privacy / r/pdf text and a 30-second script that opens DevTools
    and shows zero document requests. The owner publishes from their own account;
    drafting creates no account and posts nothing.
-3. **Say the 400-page cap before the file is chosen** — `/pdf` enforces 400
-   pages, but the drop note only says “up to 60 MB”; a 500-page small file fails
-   after it is opened. Add the page cap to the drop note and assert it in the
-   fast suite.
+3. **Say the clean-metadata fact in the raw `/pdf` response** — the export
+   panel says the new file has no document fields, but the prerendered no-JS
+   body does not. Add the sentence there and assert it in the raw-response
+   check, so a crawler sees it too.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

@@ -618,6 +618,11 @@ for (const [route, expected, status = 200] of routes) {
 
   const response = await visit(page, '/pdf', errors);
   eq('/pdf returns 200', response?.status(), 200);
+  includes(
+    'pdf: the drop note states both caps before a file is chosen',
+    await page.locator('.pdf-drop-note').textContent(),
+    'up to 60 MB, 400 pages',
+  );
   await page.locator('input[type=file]').setInputFiles(fixture('text.pdf'));
   await page.waitForFunction(() => document.querySelectorAll('.pdf-page-card').length === 3, null, { timeout: 20000 });
   eq('pdf: three thumbnails', await page.locator('.pdf-page-card').count(), 3);

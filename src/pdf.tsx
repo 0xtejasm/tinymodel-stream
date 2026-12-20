@@ -711,7 +711,7 @@ function PdfStudio() {
             <Icon name="file" size={22} />
           </span>
           <span class="pdf-drop-title">Drop a PDF here</span>
-          <span class="pdf-drop-note">or choose a file · up to 60 MB</span>
+          <span class="pdf-drop-note">or choose a file · up to 60 MB, 400 pages</span>
           <span class="btn ghost pdf-drop-btn">Choose a PDF</span>
           <ul class="pdf-drop-points">
             <li>Read text and scanned pages</li>

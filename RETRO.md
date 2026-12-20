@@ -637,3 +637,22 @@ Slowed us:
 Try next:
 - Draft the launch post and the proof clip; separately, say the 400-page cap in
   the drop note before a large file is opened.
+
+## 2026-12-20 — both caps before the file, not after
+
+Shipped:
+- The `/pdf` drop note now says “up to 60 MB, 400 pages”, matching the enforced
+  limits, and a fast check reads it before a file is selected.
+
+Worked:
+- Reading the input path against the copy found a real mismatch: the byte cap
+  was visible, the page cap only appeared in an error after parsing. The check
+  runs before `setInputFiles`, so it tests the empty state a visitor sees.
+
+Slowed us:
+- Nothing. The limit constants already existed; only the note and one assertion
+  changed.
+
+Try next:
+- Put the clean-metadata sentence in the raw `/pdf` body too, then draft the
+  launch post and proof clip.
