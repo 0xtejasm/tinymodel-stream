@@ -14,6 +14,8 @@ import zlib from 'node:zlib';
 import { chromium } from 'playwright-core';
 import { BASE, chromePath, ok, eq, atLeast, includes, finish } from './lib.mjs';
 import { TASKS } from '../src/tasks.ts';
+import { MODELS } from '../src/models.ts';
+import { PAGE_META } from '../src/page-meta.ts';
 
 const require = createRequire(import.meta.url);
 const { PDFDocument } = require('pdf-lib');
@@ -1163,6 +1165,27 @@ for (const width of [320, 360, 768]) {
     'https://tinymodel.stream/models/HuggingFaceTB/SmolLM2-135M-Instruct',
   );
   eq('static: sitemap lists every route', (sitemap.match(/<loc>/g) ?? []).length, 29);
+
+  /* The count alone cannot catch a duplicate that hides a missing route. Build
+     the expected set from the same sources the prerenderer reads. */
+  {
+    const SITE = 'https://tinymodel.stream';
+    const staticPaths = ['/', '/tasks', ...Object.keys(PAGE_META).map((key) => `/${key}`)];
+    const expected = new Set([
+      ...staticPaths.map((path) => `${SITE}${path}`),
+      ...TASKS.map((task) => `${SITE}/tasks/${task.slug}`),
+      ...MODELS.map((model) => `${SITE}/models/${model.id}`),
+    ]);
+    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+    const duplicates = locs.filter((url, index) => locs.indexOf(url) !== index);
+    const missing = [...expected].filter((url) => !locs.includes(url));
+    const extra = locs.filter((url) => !expected.has(url));
+    eq('static: sitemap has no duplicate URLs', duplicates, []);
+    eq('static: sitemap misses no generated route', missing, []);
+    eq('static: sitemap adds no unknown URL', extra, []);
+    eq('static: sitemap length matches the generated set', locs.length, expected.size);
+  }
+
   includes('static: robots points at the sitemap', await raw('/robots.txt'), 'Sitemap: https://tinymodel.stream/sitemap.xml');
 }
 

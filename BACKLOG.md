@@ -6,13 +6,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Prove the sitemap covers exactly the generated routes** — the fast suite
-   counts 29 URLs but not whether one is duplicated and another missing. Build
-   the expected set from the static routes, tasks and models, and compare it to
-   the parsed `<loc>` set.
-3. **Put the runnable no-upload proof on `/about`** — the page says to open
+2. **Put the runnable no-upload proof on `/about`** — the page says to open
    DevTools; add the concrete `npm run proof` path and what it checks, in both
    the app and the prerendered body, with a raw-response assertion.
+3. **Say after an export that the original is untouched** — the success notice
+   names the new file but not that the opened file was not modified. Add that
+   sentence and assert it in the fast suite.
 
 ## later
 
@@ -22,6 +21,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **The sitemap is compared to the generated route set** (2026-12-21) — four
+  checks build the expected URLs from `PAGE_META` plus `/`, `/tasks`, every task
+  slug and every model id, then compare them to the parsed `<loc>` entries. They
+  fail on a duplicate, a missing route or an unknown URL; the old count of 29
+  could not catch a duplicate hiding a missing page. Fast suite 506 local, 510
+  live; axe 0 on 24 routes × 2 themes. Test-only; Firefox/WebKit not re-run.
 - **The launch drafts and a runnable no-upload proof exist** (2026-12-20) —
   `LAUNCH.md` carries exact text for Show HN, r/privacy and r/pdf, each naming a
   real limit, plus a 30-second clip script and a “do not claim” list.

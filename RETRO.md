@@ -716,3 +716,23 @@ Slowed us:
 Try next:
 - Prove the sitemap set exactly, then put `npm run proof` on `/about` so a
   visitor can reproduce the claim without cloning first.
+
+## 2026-12-21 — the sitemap count was not enough
+
+Shipped:
+- Four checks that build the expected URL set from `PAGE_META`, `/`, `/tasks`,
+  the task slugs and the model ids, then compare it to the parsed sitemap. A
+  duplicate, a missing route or an unknown URL now fails.
+
+Worked:
+- Deriving the static paths from `PAGE_META` avoided a second hand-maintained
+  list. The check reads the same modules the prerenderer reads, so a new route
+  cannot be added on one side only.
+
+Slowed us:
+- Nothing. The current sitemap already matched, so the four checks went green on
+  the first run; the guard is for the next route.
+
+Try next:
+- Put `npm run proof` on `/about`, then make the export notice say the original
+  file is untouched.

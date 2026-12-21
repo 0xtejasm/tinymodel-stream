@@ -3,21 +3,22 @@
 Where the project actually is. Read this first; reconcile it with `git log` and
 the live site before believing it.
 
-_Last updated: 2026-12-20._
+_Last updated: 2026-12-21._
 
 ## Live
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `575a7206-80bd-45cd-8977-94f5b6fe6d5a`
-  (fast suite: 506/506 against https://tinymodel.stream, including raw-response
+- Last verified live version: `45d63429-70e0-47e8-a733-54eb92d2c9fe`
+  (fast suite: 510/510 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
   the CSP header/meta that lets the ORT module load; plus a 28-check fake-env
   suite for the edge asset router inside `npm run verify`)
-- Previous check: `fdd69acd-20dd-4b38-8d42-abecf1653118` (506/506), then
+- Previous check: `575a7206-80bd-45cd-8977-94f5b6fe6d5a` (506/506), then
+  `fdd69acd-20dd-4b38-8d42-abecf1653118` (506/506), then
   `ff9c1ef2-8158-4c39-b9ba-56c8bbc742d3` (500/500), then
   `279a5282-1ae1-444e-94b7-f0e727f9ebde` (499/499), then
   `563aac32-a3d0-4a34-aecf-ff97b439623d` (498/498), then
@@ -51,9 +52,9 @@ _Last updated: 2026-12-20._
 ## Green
 
 - `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (502 local; 506 against
+  edge-worker routing suite, build, fast browser suite (506 local; 510 against
   production, where the CSP header is also served) + axe on 24 routes × 2 themes
-  and the shortcut map × 2 themes (0 violations). Passed 2026-12-20.
+  and the shortcut map × 2 themes (0 violations). Passed 2026-12-21.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Last run
   2026-12-18; not re-run since, because the last two pulses changed copy, routes
@@ -138,6 +139,12 @@ _Last updated: 2026-12-20._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
+- **The sitemap is compared to the generated route set** — four checks build
+  the expected URLs from `PAGE_META` plus `/`, `/tasks`, every task slug and
+  every model id, then compare them to the parsed `<loc>` entries. They fail on
+  a duplicate, a missing route or an unknown URL; the old count of 29 could not
+  catch a duplicate hiding a missing page.
+
 - **The launch drafts and a runnable no-upload proof exist** — `LAUNCH.md`
   carries exact text for Show HN, r/privacy and r/pdf, each naming a real limit,
   plus a 30-second clip script and a “do not claim” list. `scripts/proof-no-upload.mjs`
@@ -318,13 +325,12 @@ the memory if a run is missed.
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan).
-2. **Prove the sitemap covers exactly the generated routes** — the fast suite
-   counts 29 URLs but not whether one is duplicated and another missing. Build
-   the expected set from the static routes, tasks and models, and compare it to
-   the parsed `<loc>` set.
-3. **Put the runnable no-upload proof on `/about`** — the page says to open
+2. **Put the runnable no-upload proof on `/about`** — the page says to open
    DevTools; add the concrete `npm run proof` path and what it checks, in both
    the app and the prerendered body, with a raw-response assertion.
+3. **Say after an export that the original is untouched** — the success notice
+   names the new file but not that the opened file was not modified. Add that
+   sentence and assert it in the fast suite.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.
