@@ -10,8 +10,8 @@ _Last updated: 2026-12-21._
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `713237e7-d614-4dde-92ea-05a1f3ccef71`
-  (fast suite: 517/517 against https://tinymodel.stream, including raw-response
+- Last verified live version: `3b202860-ddf3-4984-9b63-6c993327f87a`
+  (fast suite: 518/518 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
@@ -76,21 +76,18 @@ control. No honesty copy, palette, logo, CSP, or download rule changed.
 
 ## Latest increment (2026-12-21 pulse)
 
-A task page now carries its job into the tool: every task CTA links
-`/pdf?job=<slug>`, and `/pdf` shows one line naming the task and its first step,
-with a link back to the full steps. The slug is the only thing in the URL; no
-file data is added. An unknown slug shows no banner. Both the Solid render and
-the prerendered task HTML carry the same `?job=` link, and the fast suite
-asserts the CTA on all 12 task routes, the banner text/link on
-`/pdf?job=redact-pdf`, and the empty fallback. Live `713237e7`; `verify:full`
-513 fast + 15 real model/OCR checks; axe 0 on 24 routes × 2 themes; live
-517/517; Firefox 16/16; WebKit 16/16; no-upload proof 0 document / 0 analytics
-requests.
+The playground model pill now names the download before the sheet opens:
+`SmolLM2 360M · ~273 MB`, taken from the same `approxSize` the gate and the
+model card use. A first-time visitor sees the cost without opening anything.
+The fast suite asserts the pill contains `MB` while the download is still
+blocked. Live `3b202860`; fast suite 514 local / 518 live; axe 0 on 24 routes ×
+2 themes; Firefox 16/16; WebKit 16/16. The full suite was not re-run because the
+change is one label in the playground, not the model or PDF engine paths.
 
 ## Green
 
 - `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (513 local; 517 against
+  edge-worker routing suite, build, fast browser suite (514 local; 518 against
   production, where the CSP header is also served) + axe on 24 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-21.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
@@ -375,12 +372,12 @@ the memory if a run is missed.
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **The model pill names the download size before the sheet opens** — show
-   `SmolLM2 360M · 273 MB` in `#model-pill` (the size already comes from
-   `models.ts`), and assert the pill contains `MB`.
-3. **The job banner steps aside once a file is open** — the first-step line is
-   only useful before the visitor starts; hide `.pdf-job` when `doc()` is set
-   and assert it after a file is chosen, so the tool does not keep narrating.
+2. **The job banner steps aside once a file is open** — hide `.pdf-job` when a
+   document is loaded, so the first-step line does not keep narrating; assert it
+   after a file is chosen.
+3. **The job banner repeats the engine cost for reader tasks** — on
+   `/pdf?job=ocr-scanned-pdf` (and the other `engine: 'reader'` tasks), add the
+   one-time engine size so the consent is visible before the gate.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

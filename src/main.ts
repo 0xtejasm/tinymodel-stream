@@ -424,7 +424,7 @@ function updateMeta(): void {
   modelCard.setMeta(
     model ? `${model.params} params · ${model.approxSize} · ${model.license} · ${model.note}` : '',
   );
-  chatTop.setModel(model ? model.name : '-');
+  chatTop.setModel(model ? `${model.name} · ${model.approxSize}` : '-');
   modelTools.setNote(noteFor(currentModel));
   modelTools.setRating(ratingFor(currentModel));
   updateBench();

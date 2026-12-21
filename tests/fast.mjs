@@ -481,6 +481,11 @@ for (const [route, expected, status = 200] of routes) {
   ok('gate: download button disabled before consent', await page.locator('#load').isDisabled());
   const gateText = (await page.locator('#load-gate').textContent()) ?? '';
   includes('gate: states the size', gateText, 'MB');
+  includes(
+    'gate: the model pill names the download size before the sheet opens',
+    (await page.locator('#model-pill').textContent()) ?? '',
+    'MB',
+  );
   eq('gate: no weights fetched before consent', weightRequests, []);
 
   await page.locator('#store-consent').check();

@@ -6,11 +6,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **The model pill names the download size before the sheet opens** — show
-   `SmolLM2 360M · 273 MB` in `#model-pill` and assert the pill contains `MB`.
-3. **The job banner steps aside once a file is open** — hide `.pdf-job` when a
+2. **The job banner steps aside once a file is open** — hide `.pdf-job` when a
    document is loaded, so the first-step line does not keep narrating; assert it
    after a file is chosen.
+3. **The job banner repeats the engine cost for reader tasks** — on
+   `/pdf?job=ocr-scanned-pdf` and the other `engine: 'reader'` tasks, add the
+   one-time engine size so the consent is visible before the gate.
 
 ## later
 
@@ -19,6 +20,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 - Install Firefox and WebKit in CI (the workflows are still not on `main`).
 
 ## shipped
+
+- **The model pill names the download size** (2026-12-21) — the playground pill
+  reads `SmolLM2 360M · ~273 MB` from the same `approxSize` as the gate, before
+  the sheet opens. The fast suite asserts `MB` is in the pill while the download
+  is still blocked. Live `3b202860`; 514 local / 518 live; axe 0; Firefox/WebKit
+  16/16. Full suite not re-run (one label, not a model/PDF code path).
 
 - **A task page carries its job into the PDF tool** (2026-12-21) — every task
   CTA links `/pdf?job=<slug>` (Solid and prerendered HTML), and `/pdf` shows one
