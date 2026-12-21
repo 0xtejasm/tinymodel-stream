@@ -6,9 +6,10 @@ edge). Exports and OCR runs happen on-device and are not observable; if they are
 quoted, they are labelled "estimated".
 
 Sources:
-- Cloudflare dashboard → Workers & Pages → `tinymodel-stream` → Analytics
-  (requests by path; the engine is `/assets/liteparse_wasm_bg-*.wasm` on
-  `assets.tinymodel.stream`).
+- `npm run metrics` → Cloudflare GraphQL edge aggregates. It reads
+  `CLOUDFLARE_API_TOKEN` if set, otherwise the OAuth token written by
+  `cf auth login`; the token is never printed. The zone endpoint accepts at most
+  a 30-day window per query.
 - Google Search Console → Performance (impressions, clicks, queries, position).
 - `npx wrangler deployments list` for release history.
 
@@ -174,3 +175,36 @@ either connect it or keep saying it is unavailable.
 Traffic numbers were not re-read this pulse; the last measured snapshot is
 2026-12-16. This entry records structural counts, not a new download or visit
 number, and does not move the ladder.
+
+## 2026-12-21 — metrics unblocked by the `cf` login; 30-day snapshot
+
+| Metric | Value | Note |
+| --- | --- | --- |
+| Engine parser 200s, 30 days | 30 | `/liteparse_wasm_bg-*.wasm`, 231.8 MB edge egress; lower bound, not lifetime |
+| Engine parser 200s, 7 days | 0 | none in the last week |
+| ORT runtime 200s, 30 days | 250 | 1,437.6 MB; chat and OCR paths share it |
+| Sampled requests, 30 days | 88,870 | 78,484 of them in the last 7 days |
+| `/` (30 days) | 6,100 | includes bots and reloads; not a people count |
+| `/playground` (30 days) | 720 | the model surface |
+| `/pdf` (30 days) | 430 | the document tool |
+| `/tasks` (30 days) | 270 | task index |
+| Top task page (30 days) | `/tasks/split-pdf-pages` 290 | OCR-scanned 290, redact 230, invoice 230 |
+| Search Console | not connected | impressions, clicks, queries still unavailable |
+| Fast suite | 508 local / 512 live | axe 0 on 24 routes × 2 themes |
+| Firefox / WebKit | 16/16 / 16/16 | live routes |
+| No-upload proof | 0 document, 0 analytics | live `/pdf` export |
+| Live version | `2fb90da2-1c33-4252-b677-4574f3ee7613` | deployed 2026-12-21 |
+| Ladder position | M0 (instrument) | 30 / 1,000 downloads to the next gate |
+
+What this entry says: the Cloudflare credential gap is gone. `npm run metrics`
+now reuses the `cf auth login` token when no API token is set, so the funnel can
+be read after any deploy without a separate secret. The 30-day window shows 30
+engine parser downloads and 250 ORT runtime loads; the last 7 days added no
+parser download, so the growth problem is still at the top of the funnel, not in
+the tool. The 30-day cap is the endpoint's limit, not a choice: these are
+window counts and must not be written as lifetime totals. Search Console is
+still the missing half — no query data exists to explain the 6,100 homepage
+requests.
+
+What this does not say: no claim about unique people, exports, OCR runs, or
+conversions. None of those are observed at the edge.

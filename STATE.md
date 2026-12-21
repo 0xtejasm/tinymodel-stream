@@ -93,10 +93,12 @@ control. No honesty copy, palette, logo, CSP, or download rule changed.
   packages, so it is a host change, not a repo change. Passed 2026-12-18.
 - `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-15.
 - `npm run metrics` — reads Cloudflare GraphQL edge aggregates and prints the
-  engine-parser count, egress, ORT runtime loads and top routes. Ran
-  2026-12-16: 15 parser downloads (147.8 MB) in 7 days, 0 in the last 24 h;
-  211 ORT loads; 18,957 sampled requests. It needs `CLOUDFLARE_API_TOKEN` and
-  never writes the docs itself, so no number is invented.
+  engine-parser count, egress, ORT runtime loads and top routes. It now uses
+  `CLOUDFLARE_API_TOKEN` when set, otherwise the token from `cf auth login`
+  (never printed), and caps each query at the endpoint's 30-day limit. Ran
+  2026-12-21: 30 parser downloads (231.8 MB) and 250 ORT loads (1,437.6 MB) in
+  30 days, 0 parser downloads in the last 7; 88,870 sampled requests. It never
+  writes the docs itself, so no number is invented.
 - PDF: text parse, thumbnails, rotate/reorder/delete/extract, redaction export
   (redacted page has zero text operators, unmarked page keeps its text), an
   opt-in "Flatten every page" export that rasterizes all pages so the file has
@@ -297,11 +299,11 @@ control. No honesty copy, palette, logo, CSP, or download rule changed.
   webkit` (system packages, so a host change). The CI workflow does not run that
   command yet, so a fresh runner has Chromium only. Firefox and WebKit are both
   runnable second and third engine gates locally.
-- **Search Console is not connected.** `npm run metrics` now reads the edge half
-  (engine downloads, egress, top routes) on 2026-12-16; impressions, clicks and
-  queries still have no source. The script needs `CLOUDFLARE_API_TOKEN`, which is
-  not committed; a run without the local wrangler credential must say so rather
-  than guess.
+- **Search Console is not connected.** `npm run metrics` reads the edge half
+  (engine downloads, egress, top routes) from the `cf auth login` token since
+  2026-12-21, but impressions, clicks and queries still have no source. No query
+  data exists; a run that cannot read Search Console must say so rather than
+  guess.
 - **Deploy skew is now removed for `/assets/*`, and the fallback layers stay.**
   Cloudflare's "Version skew and static assets" page documents the window: a
   deployment reaches locations at different times, and HTML and assets can use

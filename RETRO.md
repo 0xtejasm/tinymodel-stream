@@ -813,3 +813,16 @@ Still open:
 - The launch post is owner-gated; no distribution has happened.
 - Search Console and the Cloudflare metrics token are still not connected, so
   there is no query data to steer the next UI decision.
+
+## 2026-12-21 · metrics credential gap closed with `cf`
+
+The owner asked "what about cf". The `cf` CLI was already authenticated with
+analytics scope, so the missing Cloudflare token was self-inflicted: the script
+only looked at `CLOUDFLARE_API_TOKEN`. It now falls back to the token written by
+`cf auth login`, never prints it, and caps queries at the endpoint's 30-day
+limit instead of failing at 90.
+
+First snapshot through that path: 30 engine parser downloads (231.8 MB) and 250
+ORT loads (1,437.6 MB) over 30 days; 0 parser downloads in the last 7 days;
+88,870 sampled requests. Recorded in `METRICS.md` as a window, not a lifetime
+total. Search Console is still the only missing half.

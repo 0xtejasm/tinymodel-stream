@@ -2,8 +2,15 @@
 // Read the edge aggregates behind the funnel. No beacon, no cookie, no
 // client-side counter: Cloudflare's GraphQL API is the only source.
 //
+//   npm run metrics
+//   npm run metrics -- --days 30 --json
 //   CLOUDFLARE_API_TOKEN=... npm run metrics
-//   CLOUDFLARE_API_TOKEN=... npm run metrics -- --days 30 --json
+//
+// With no environment token, it reuses the token written by `cf auth login`
+// (`~/.config/cloudflare/config/default.json`). That token is read in memory,
+// never printed, and never written to the repo. If it has expired, run
+// `cf auth login` and retry. A personal API token with Zone Analytics read
+// still works through CLOUDFLARE_API_TOKEN.
 //
 // The script prints a snapshot; it never writes METRICS.md. A number reaches
 // the docs only after a person reads it and dates it.
@@ -14,6 +21,9 @@
 // half of the 30 MB engine. The ORT runtime is counted separately because the
 // chat models load it too.
 import { parseArgs } from 'node:util';
+import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 
 const { values } = parseArgs({
   options: {
@@ -22,11 +32,39 @@ const { values } = parseArgs({
   },
 });
 
-const days = Math.max(1, Math.min(90, Number(values.days) || 7));
-const token = process.env.CLOUDFLARE_API_TOKEN;
+// The zone analytics endpoint accepts at most 4w2d (30 days) per query.
+const days = Math.max(1, Math.min(30, Number(values.days) || 7));
+
+/** Reuse the `cf` CLI login when no explicit token is present. */
+function tokenFromCfLogin() {
+  const configHome = process.env.XDG_CONFIG_HOME ?? join(homedir(), '.config');
+  const candidates = [
+    process.env.CLOUDFLARE_CONFIG,
+    join(configHome, 'cloudflare', 'config', 'default.json'),
+  ].filter(Boolean);
+  for (const file of candidates) {
+    try {
+      const config = JSON.parse(readFileSync(file, 'utf8'));
+      if (typeof config.oauth_token !== 'string' || !config.oauth_token) continue;
+      const expires = Date.parse(config.expiration_time ?? '');
+      if (Number.isFinite(expires) && expires <= Date.now() + 60_000) {
+        console.error(
+          `The cf login at ${file} has expired. Run \`cf auth login\` and retry.`,
+        );
+        process.exit(2);
+      }
+      return config.oauth_token;
+    } catch {
+      // Try the next candidate; a missing config is not an error by itself.
+    }
+  }
+  return null;
+}
+
+const token = process.env.CLOUDFLARE_API_TOKEN || tokenFromCfLogin();
 if (!token) {
   console.error(
-    'CLOUDFLARE_API_TOKEN is not set. Use a token with Zone Analytics read, then re-run.',
+    'No Cloudflare credential. Run `cf auth login` or set CLOUDFLARE_API_TOKEN with Zone Analytics read.',
   );
   process.exit(2);
 }
