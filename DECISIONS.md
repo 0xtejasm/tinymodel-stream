@@ -497,3 +497,28 @@ panel so the copy cannot outlive the clean-info export.
 
 _Reopen only if_ the exporter starts removing attachments and annotations too,
 in which case the caveat changes with the code and the same check follows.
+
+## The playground uses the familiar chat shape, at full width
+
+The owner's test for the conversation is familiarity: if it reads like the chat
+product people already use, they know where the composer, history and model
+picker are. So `/playground` is a two-pane app — a quiet history column and a
+reading/composer pane that fills the remaining width of `#app`. It is not capped
+at a 47rem reading measure: the owner explicitly asked for the space to be used,
+and the transcript is text people choose to read, not a blog column.
+
+The first-visit model sheet is a centered dialog with a scrim, because choosing
+and downloading a model is the consent step; the scrim correctly blocks the page
+until it is dismissed. The consent notice is a slim bottom bar, not a floating
+card that looks like a cookie banner. On desktop the sidebar owns History and
+New chat, so the top bar keeps only the model pill and session counters; mobile
+keeps the explicit controls.
+
+This is a shape decision, not a palette or copy decision: the hand-drawn logo,
+the obsidian/red→blue→green ribbon, the local-only promises and every download
+rule are unchanged. The owner-directed pass may change layout without going
+through the pulse backlog, because the pulse rule against redesign exists to
+stop agents from wandering, not to override the owner.
+
+_Reopen only if_ the wider column measurably hurts reading or the owner asks for
+a different shape; keep the mobile drawer, the scrim, and the model pill.

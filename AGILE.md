@@ -24,12 +24,13 @@ question. There is no final release.
 | --- | --- | --- | --- |
 | Every 6 hours | pulse | one verified increment | deploy + commit + STATE line |
 | Daily 08:00 | health | live 200s, audit, advisories | log in `.wake/` |
-| Monday 09:00 | weekly | retrospective + grooming + one growth item | `RETRO.md` + `BACKLOG.md` |
+| Manual (owner-run) | weekly | retrospective + grooming + one growth item | `RETRO.md` + `BACKLOG.md` |
 | 1st of the month | monthly | benchmark, metrics, milestone, re-plan | `METRICS.md` + ladder |
 
-The 6-hour pulse is the heartbeat. The weekly is where the method changes. The
-monthly is where the destination is re-checked. None of them may be marked
-"done"; the cron repeats forever.
+The 6-hour pulse is the heartbeat. The weekly is where the method changes, but
+the owner deleted its 09:00 automation on 2026-12-21, so it now runs only when
+someone asks for it. The monthly is where the destination is re-checked. None of
+them may be marked "done"; the cron repeats forever.
 
 ## One item, one loop
 

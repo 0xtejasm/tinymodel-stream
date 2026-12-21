@@ -10,7 +10,7 @@ _Last updated: 2026-12-21._
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `c0575304-99dd-4c83-8b02-85861046d73c`
+- Last verified live version: `2fb90da2-1c33-4252-b677-4574f3ee7613`
   (fast suite: 512/512 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
@@ -49,6 +49,30 @@ _Last updated: 2026-12-21._
   An R2 error and a failed cache read or write fall back the same way, and only
   a 200 fallback enters the cache — a 404 never does. The fake-env suite
   (`tests/edge-worker.mjs`, 28 checks) proves each branch without a deploy.
+
+## Owner-directed UI pass (2026-12-21)
+
+The owner asked for the playground to feel like the chat product people already
+use, and for the content to stop being boxed into a narrow column. Shipped in
+`2fb90da2`:
+
+- `/playground` is now a full-width two-pane app: a quiet 15.5rem history
+  column and a reading/composer pane that fills the rest of `#app` (no 47rem
+  cap). The earlier `margin-inline:auto` on the section was shrinking the whole
+  playground to fit-content in the flex column; removing it is the actual fix.
+- The model/storage sheet is a centered dialog with a scrim, above the consent
+  bar, instead of a floating panel clipped by the viewport. It still opens on a
+  first visit because choosing a model is the consent step.
+- The consent notice is a slim bottom bar (title + two-line explanation +
+  actions) rather than a floating cookie-style card.
+- The empty state is centered with a 2×2 suggestion grid; the composer is one
+  rounded field with the send action inside; the transcript uses the full pane.
+- Desktop hides the duplicate History/New chat/Local pills because the sidebar
+  already carries those actions; mobile keeps them.
+
+The fast history test now dismisses the first-visit model dialog before touching
+the list (the scrim correctly blocks the page), and uses the sidebar's New chat
+control. No honesty copy, palette, logo, CSP, or download rule changed.
 
 ## Green
 
@@ -320,10 +344,13 @@ the process means editing the repo, not the automation.
   live-check, commit, update `STATE.md`, append `RETRO.md`, groom the queue; stop
   if the same item fails twice
 - daily 08:00 — `scripts/wake.sh daily` (shell health, no model spend)
-- Monday 09:00 — weekly review: read the last four retros, ship one growth item,
-  change one process thing, rewrite the next week's `next` list
 - 1st of the month 09:00 — benchmark + metrics + milestone check + re-plan the
   ladder
+
+The owner deleted the Monday 09:00 weekly automation on 2026-12-21: it fired
+but never moved a number the owner could see, so it is now a manual mode (run
+`weekly` from a session when it is useful), not a scheduled wake-up. `AGILE.md`
+still describes the weekly checklist for that manual run.
 
 The loop never ends: no automation is marked done, and the backlog is never left
 empty (see *Never-empty queue* in `AGILE.md`). Logs: `.wake/`. The repo remains

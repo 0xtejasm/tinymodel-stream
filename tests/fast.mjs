@@ -522,6 +522,12 @@ for (const [route, expected, status = 200] of routes) {
   });
 
   await visit(page, '/playground', errors);
+  const dismissModelSheet = async () => {
+    if (await page.locator('#close-model-sheet').isVisible()) {
+      await page.locator('#close-model-sheet').click();
+    }
+  };
+  await dismissModelSheet();
   eq('history: two saved chats are listed', await page.locator('.history-item').count(), 2);
   eq('history: groups are Today then Older', await page.locator('.history-group-label').allTextContents(), [
     'Today',
@@ -530,6 +536,7 @@ for (const [route, expected, status = 200] of routes) {
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(450);
+  await dismissModelSheet();
   eq('history: two chats survive reload', await page.locator('.history-item').count(), 2);
 
   await page.locator('.history-item-title').first().click();
@@ -563,7 +570,7 @@ for (const [route, expected, status = 200] of routes) {
     'Renamed on device',
   );
 
-  await page.locator('#new-chat').click();
+  await page.locator('.history-new').click();
   await page.waitForTimeout(200);
   eq('history: new chat keeps the saved list', await page.locator('.history-item').count(), 2);
   includes(

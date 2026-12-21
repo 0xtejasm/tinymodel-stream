@@ -782,3 +782,34 @@ Next:
 - The four agentic cards stay dated for Mon 4 Jan, and the owner's post remains
   the only thing that can move the download number. If the post happens, record
   the edge numbers in `METRICS.md`; do not infer them from the post.
+
+## 2026-12-21 · owner-directed UI pass (not a pulse)
+
+What changed:
+- The playground is now a full-width chat app: history column on the left, and a
+  reading + composer pane that fills the rest of the page. The 47rem cap and a
+  `margin-inline:auto` that shrank the whole section to fit-content are gone.
+- The model/storage panel is a centered dialog with a scrim, above the consent
+  bar, not a floating panel. The consent notice is a slim bottom bar. The
+  transcript, empty state and suggestion grid use the full pane.
+- Desktop keeps only the model pill in the top bar; the sidebar owns History and
+  New chat, and mobile keeps those controls.
+
+What worked:
+- Measuring the element boxes in the browser found the real cause of the wasted
+  side space (auto margins on a flex-column child), instead of guessing at the
+  max-width token.
+- Verifying before deploy caught the new scrim blocking the history test; the
+  test now dismisses the first-visit model dialog, which is the correct user
+  flow too.
+- Local 508/508 and axe 0 on 24 routes × 2 themes; live 512/512; proof still
+  0 document / 0 analytics requests.
+
+What the owner changed about the process:
+- Deleted the Monday 09:00 weekly automation. The mode stays in `AGILE.md` as a
+  manual checklist, but it no longer wakes the agent on its own.
+
+Still open:
+- The launch post is owner-gated; no distribution has happened.
+- Search Console and the Cloudflare metrics token are still not connected, so
+  there is no query data to steer the next UI decision.

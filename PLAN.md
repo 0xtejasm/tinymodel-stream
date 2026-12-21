@@ -122,7 +122,7 @@ The method is `AGILE.md`; the canonical instructions are
 | --- | --- | --- | --- |
 | Every 6 hours | pulse | one verified increment, deploy, docs, retro | OpenCode automation |
 | Daily 08:00 | health | live 200s, audit, dependency advisories | `scripts/wake.sh daily` |
-| Monday 09:00 | weekly | retrospective, grooming, one growth item | OpenCode automation |
+| Monday 09:00 | weekly | retrospective, grooming, one growth item | manual (automation removed 2026-12-21) |
 | 1st of month | monthly | benchmark, metrics, milestone, re-plan | OpenCode automation |
 
 Each run reads the repo first and acts like the owner. The markdown files are the

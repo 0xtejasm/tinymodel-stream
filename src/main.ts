@@ -44,6 +44,7 @@ const promptEl = document.querySelector<HTMLTextAreaElement>('#prompt')!;
 const sendBtn = document.querySelector<HTMLButtonElement>('#send')!;
 const chatWrapEl = document.querySelector<HTMLDivElement>('.chat-wrap');
 const modelSheetEl = document.querySelector<HTMLElement>('#model-sheet');
+const modelScrimEl = document.querySelector<HTMLElement>('#model-scrim');
 const openLocalBtn = document.querySelector<HTMLButtonElement>('#open-local');
 const closeLocalBtn = document.querySelector<HTMLButtonElement>('#close-model-sheet');
 const newChatBtn = document.querySelector<HTMLButtonElement>('#new-chat');
@@ -60,6 +61,8 @@ function setSheet(open: boolean): void {
   modelSheetEl.classList.toggle('is-open', open);
   modelSheetEl.setAttribute('aria-hidden', String(!open));
   openLocalBtn?.setAttribute('aria-expanded', String(open));
+  document.querySelector('#model-pill')?.setAttribute('aria-expanded', String(open));
+  if (modelScrimEl) modelScrimEl.hidden = !open;
 }
 
 function openSheet(): void {
@@ -1492,7 +1495,12 @@ openLocalBtn?.addEventListener('click', () => {
 
 closeLocalBtn?.addEventListener('click', () => {
   setSheet(false);
-  openLocalBtn?.focus();
+  (document.querySelector<HTMLElement>('#model-pill') ?? openLocalBtn)?.focus();
+});
+
+modelScrimEl?.addEventListener('click', () => {
+  setSheet(false);
+  (document.querySelector<HTMLElement>('#model-pill') ?? openLocalBtn)?.focus();
 });
 
 document.addEventListener('pointerdown', (event) => {
@@ -1505,7 +1513,7 @@ document.addEventListener('pointerdown', (event) => {
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && modelSheetEl?.classList.contains('is-open')) {
     setSheet(false);
-    openLocalBtn?.focus();
+    (document.querySelector<HTMLElement>('#model-pill') ?? openLocalBtn)?.focus();
     return;
   }
 

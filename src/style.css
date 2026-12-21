@@ -5260,3 +5260,360 @@ body:has(#playground:not([hidden])) .playground {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Chat-app familiarity pass · 2026-12-21
+   Owner feedback: the conversation should feel like the chat product people
+   already use, not a bespoke editorial page. Same palette, logo and honest
+   copy; only the shape changes: a quiet history column, a centered reading
+   column, one rounded composer, and the local-model sheet as a proper dialog.
+   ========================================================================== */
+
+/* The playground stops being a marketing section and becomes the screen. */
+body:has(#playground:not([hidden])) .playground {
+  max-width: none;
+  width: 100%;
+  padding-inline: clamp(0.75rem, 1.6vw, 1.75rem);
+}
+
+.playground-stage {
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.playground-stage.is-collapsed {
+  grid-template-columns: 0 minmax(0, 1fr);
+  gap: 0;
+}
+
+/* ---------- history column ---------- */
+
+.history-rail-inner {
+  width: 15.5rem;
+  gap: 0.35rem;
+  padding: 0.55rem 0.4rem 1rem 0.15rem;
+}
+
+.history-rail-head {
+  min-height: 2.25rem;
+  padding: 0 0.2rem 0 0.35rem;
+}
+
+.history-new {
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 0.58rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  font-size: 0.85rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+}
+
+.history-new:hover {
+  border-color: var(--border-strong);
+  background: var(--state-hover);
+}
+
+.history-group-label {
+  padding: 0.55rem 0.45rem 0.2rem;
+  font-size: 0.67rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.history-item {
+  border-radius: 8px;
+}
+
+.history-item-title {
+  border-radius: 8px;
+  padding: 0.48rem 0.55rem;
+}
+
+/* ---------- reading column ---------- */
+
+.playground .chat-wrap,
+.playground .convo-dock {
+  max-width: none;
+}
+
+.playground .convo-bar {
+  border-bottom: 0;
+  padding: 0.35rem 0.15rem 0.1rem;
+}
+
+.convo-history,
+.convo-new,
+.convo-local {
+  border-color: transparent;
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.36rem 0.6rem;
+}
+
+.convo-history:hover,
+.convo-new:hover,
+.convo-local:hover {
+  background: var(--state-hover);
+}
+
+/* On a wide screen the sidebar already carries History and New chat; the bar
+   keeps only the model pill and the session counter. */
+@media (min-width: 901px) {
+  .convo-history,
+  .convo-new,
+  .convo-local {
+    display: none;
+  }
+}
+
+.playground .chat {
+  max-width: 100%;
+  gap: 1.55rem;
+  padding: 1.5rem clamp(0.6rem, 2.2vw, 2.25rem) 1.25rem;
+  scrollbar-gutter: stable;
+}
+
+/* ---------- empty state ---------- */
+
+.chat-empty {
+  justify-items: center;
+  width: 100%;
+  max-width: 52rem;
+  margin: auto;
+  padding: 0 0.4rem 2.5rem;
+  text-align: center;
+  gap: 0.4rem;
+}
+
+.chat-empty-title {
+  font-size: clamp(1.55rem, 3.2vw, 2.05rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.chat-empty-sub {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+}
+
+.suggestions {
+  width: 100%;
+  gap: 0.6rem;
+  margin-top: 0.1rem;
+}
+
+.suggestion {
+  justify-content: flex-start;
+  gap: 0.55rem;
+  padding: 0.8rem 0.85rem;
+  border-radius: 12px;
+  background: var(--surface-raised);
+  font-size: 0.86rem;
+}
+
+.suggestion-arrow {
+  margin-left: auto;
+  opacity: 0.35;
+}
+
+/* ---------- bubbles ---------- */
+
+.playground .bubble.assistant {
+  font-size: 1rem;
+  line-height: 1.72;
+}
+
+.playground .bubble.user {
+  max-width: 82%;
+  padding: 0.6rem 0.95rem;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface-well);
+  font-size: 0.95rem;
+}
+
+/* ---------- composer ---------- */
+
+.playground .convo-dock {
+  padding-top: 0.35rem;
+}
+
+.playground .composer {
+  padding: 0.3rem 0 0.45rem;
+}
+
+.playground .composer-field {
+  align-items: flex-end;
+  gap: 0.5rem;
+  min-height: 3.3rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.05rem;
+  border-radius: 1.7rem;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+}
+
+.playground .composer-field:focus-within {
+  border-color: var(--accent-border);
+  box-shadow:
+    0 0 0 1px var(--accent-border),
+    var(--shadow-raised);
+}
+
+.playground .composer textarea {
+  font-size: 1rem;
+  padding: 0.52rem 0;
+}
+
+.playground .composer-send {
+  width: 2.15rem;
+  height: 2.15rem;
+}
+
+.playground .composer-hint {
+  padding-left: 0.9rem;
+}
+
+/* ---------- local model sheet becomes a centered dialog ---------- */
+
+.model-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--overlay);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: scrim-in 220ms var(--ease-out) both;
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.model-sheet {
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  z-index: 71;
+  width: min(30rem, calc(100vw - 1.5rem));
+  max-height: min(46rem, calc(100dvh - 1.5rem));
+  padding: 1.2rem 1.3rem 1.45rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-modal);
+  transform: translate(-50%, calc(-50% + 10px)) scale(0.985);
+}
+
+.model-sheet.is-open {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.model-sheet-head h2 {
+  font-size: 1.15rem;
+}
+
+/* ---------- consent: a slim bar, not a floating cookie card ---------- */
+
+.consent-bar {
+  left: 50%;
+  right: auto;
+  bottom: max(0.7rem, env(safe-area-inset-bottom));
+  width: min(46rem, calc(100vw - 1.5rem));
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.72rem 0.8rem 0.72rem 1rem;
+  border-radius: 14px;
+  transform: translateX(-50%);
+  animation: consent-bar-in 320ms var(--ease-out) both;
+}
+
+@keyframes consent-bar-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.consent-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.consent-title {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.consent-text {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.76rem;
+}
+
+.consent-actions {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+}
+
+@media (max-width: 640px) {
+  .consent-bar {
+    left: 50%;
+    right: auto;
+    width: calc(100vw - 1.2rem);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+    padding: 0.8rem;
+  }
+
+  .consent-actions {
+    flex-wrap: wrap;
+  }
+
+  .consent-text {
+    -webkit-line-clamp: 3;
+  }
+}
+
+@media (max-width: 900px) {
+  .playground .chat-wrap,
+  .playground .convo-dock {
+    max-width: 100%;
+  }
+
+  .playground .chat {
+    padding-inline: 0.35rem;
+  }
+
+  .chat-empty {
+    padding-bottom: 1.2rem;
+  }
+
+  .suggestions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .suggestion {
+    padding: 0.7rem 0.7rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model-scrim,
+  .consent-bar {
+    animation: none;
+  }
+}

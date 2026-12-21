@@ -21,6 +21,15 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **The playground is a full-width, familiar chat surface** (2026-12-21) —
+  owner-directed pass: the 15.5rem history column stays, the reading/composer
+  pane fills the rest of the page (the 47rem cap and a fit-content-shrinking
+  `margin-inline:auto` are gone), the model sheet is a centered dialog with a
+  scrim, the consent notice is a slim bottom bar, and desktop drops the duplicate
+  History/New chat/Local pills. Live `2fb90da2`; 508 local / 512 live, axe 0 on
+  24 routes × 2 themes, proof 0 document requests. The weekly 09:00 automation
+  was deleted at the owner's request; weekly is now manual.
+
 - **`/about` carries the runnable no-upload proof** (2026-12-21) — a Proof row
   names `scripts/proof-no-upload.mjs`, says it opens the live tool, exports a
   file and records zero requests carrying it, and gives `npm run proof`. The app
