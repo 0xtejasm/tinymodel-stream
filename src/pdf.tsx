@@ -571,7 +571,7 @@ function PdfStudio() {
         flatten(),
       );
       setNotice(
-        `Exported ${pages.length} page${pages.length === 1 ? '' : 's'} as ${baseName(current.name)}${suffix}.pdf.`,
+        `Exported ${pages.length} page${pages.length === 1 ? '' : 's'} as ${baseName(current.name)}${suffix}.pdf. The opened file was not modified.`,
       );
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'The export failed.');

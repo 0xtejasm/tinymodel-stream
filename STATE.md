@@ -10,8 +10,8 @@ _Last updated: 2026-12-21._
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `2fb90da2-1c33-4252-b677-4574f3ee7613`
-  (fast suite: 512/512 against https://tinymodel.stream, including raw-response
+- Last verified live version: `3b4a40fe-f773-4dac-81cf-c44eb32f2e8c`
+  (fast suite: 513/513 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
@@ -74,10 +74,21 @@ The fast history test now dismisses the first-visit model dialog before touching
 the list (the scrim correctly blocks the page), and uses the sidebar's New chat
 control. No honesty copy, palette, logo, CSP, or download rule changed.
 
+## Latest increment (2026-12-21 pulse)
+
+The export success notice now ends with **“The opened file was not modified.”**
+The browser only reads the chosen file; every export is a new download. The
+fast suite asserts the sentence on the `.pdf-ok` notice after a real export, so
+the claim cannot be removed without a failure. Live `3b4a40fe`; fast suite 509
+local / 513 live; axe 0 on 24 routes × 2 themes; no-upload proof still 0
+document and 0 analytics requests. `verify:full` was not re-run because the
+change is notice copy and the fast suite exercises the real export path;
+`verify:firefox`/`verify:webkit` were not re-run for the same reason.
+
 ## Green
 
 - `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (508 local; 512 against
+  edge-worker routing suite, build, fast browser suite (509 local; 513 against
   production, where the CSP header is also served) + axe on 24 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-21.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
@@ -362,12 +373,13 @@ the memory if a run is missed.
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **Say after an export that the original is untouched** — the success notice
-   names the new file but not that the opened file was not modified. Add that
-   sentence and assert it in the fast suite.
-3. **Carry the task into the PDF tool** — each task CTA links
+2. **Carry the task into the PDF tool** — each task CTA links
    `/pdf?job=<slug>`, and `/pdf` shows one line naming that job and what to do
    first. A fast check proves the slug is carried and the banner names the task.
+3. **The model pill names the download size before the sheet opens** — show
+   `SmolLM2 360M · 273 MB` in `#model-pill` (the size already comes from
+   `models.ts`), and assert the pill contains `MB`. This is the smallest
+   funnel-honest item picked by audit because every `later` item is blocked.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

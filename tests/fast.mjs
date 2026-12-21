@@ -693,6 +693,12 @@ for (const [route, expected, status = 200] of routes) {
   const out = join(tmpdir(), 'tinymodel-export.pdf');
   await download.saveAs(out);
   eq('pdf: export filename', download.suggestedFilename().endsWith('.pdf'), true);
+  await page.waitForSelector('.pdf-ok', { timeout: 10000 });
+  includes(
+    'pdf: export notice says the opened file was not modified',
+    (await page.locator('.pdf-ok').textContent()) ?? '',
+    'The opened file was not modified.',
+  );
 
   const bytes = await readFile(out);
   const exported = await PDFDocument.load(bytes, { updateMetadata: false });

@@ -826,3 +826,11 @@ First snapshot through that path: 30 engine parser downloads (231.8 MB) and 250
 ORT loads (1,437.6 MB) over 30 days; 0 parser downloads in the last 7 days;
 88,870 sampled requests. Recorded in `METRICS.md` as a window, not a lifetime
 total. Search Console is still the only missing half.
+
+## 2026-12-21 · pulse — export notice
+
+Shipped the export success sentence "The opened file was not modified." and a
+fast check that waits for `.pdf-ok` after a real export (509 local / 513 live).
+Worked: one call site, one sentence, one assertion. Next: carry the task slug
+into `/pdf`; the model pill size is the audit pick because every `later` item is
+blocked.

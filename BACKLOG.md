@@ -6,12 +6,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **Say after an export that the original is untouched** — the success notice
-   names the new file but not that the opened file was not modified. Add that
-   sentence and assert it in the fast suite.
-3. **Carry the task into the PDF tool** — each task CTA links
+2. **Carry the task into the PDF tool** — each task CTA links
    `/pdf?job=<slug>`, and `/pdf` shows one line naming that job and what to do
    first. A fast check proves the slug is carried and the banner names the task.
+3. **The model pill names the download size before the sheet opens** — show
+   `SmolLM2 360M · 273 MB` in `#model-pill` and assert the pill contains `MB`.
+   Smallest funnel-honest audit pick; every `later` item is still blocked.
 
 ## later
 
@@ -20,6 +20,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 - Install Firefox and WebKit in CI (the workflows are still not on `main`).
 
 ## shipped
+
+- **The export notice says the opened file was not modified** (2026-12-21) —
+  every successful export now ends with “The opened file was not modified.” The
+  fast suite waits for `.pdf-ok` after a real export and asserts the sentence,
+  so it cannot be dropped silently. Live `3b4a40fe`; 509 local / 513 live; axe 0
+  on 24 routes × 2 themes; proof 0 document / 0 analytics requests. Copy-only
+  change: `verify:full`, Firefox and WebKit were not re-run.
 
 - **The playground is a full-width, familiar chat surface** (2026-12-21) —
   owner-directed pass: the 15.5rem history column stays, the reading/composer
