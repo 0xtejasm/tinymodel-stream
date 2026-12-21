@@ -3,6 +3,7 @@ import { render } from 'solid-js/web';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import { openPdf, renderPage, renderThumbnail } from './pdf-render';
 import { downloadBlob, downloadPdf, type ExportPage, type RedactionBox } from './pdf-export';
+import { taskBySlug, type LocalTask } from './tasks';
 import {
   allowPdfEngine,
   canUsePdfEngine,
@@ -117,6 +118,13 @@ function rotateBox(box: RedactionBox, direction: 90 | -90): RedactionBox {
 }
 
 function PdfStudio() {
+  // A task page can carry its slug here; the banner names the job and the
+  // first step, so the visitor does not have to remember why they clicked.
+  const job = createMemo<LocalTask | null>(() => {
+    const slug = new URLSearchParams(window.location.search).get('job');
+    return slug ? taskBySlug(slug) ?? null : null;
+  });
+
   const [doc, setDoc] = createSignal<LoadedDocument | null>(null);
   const [order, setOrder] = createSignal<number[]>([]);
   const [rotation, setRotation] = createSignal<Record<number, number>>({});
@@ -680,6 +688,15 @@ function PdfStudio() {
           <a href="/tasks">Step-by-step: redact, OCR, extract text, pull pages, rotate, remove or split →</a>
         </p>
       </header>
+
+      <Show when={job()}>
+        {(task) => (
+          <p class="pdf-job">
+            You came from <strong>{task().h1}</strong>. First step: {task().steps[0]}{' '}
+            <a href={`/tasks/${task().slug}`}>Full steps</a>
+          </p>
+        )}
+      </Show>
 
       <Show when={!doc()}>
         <label

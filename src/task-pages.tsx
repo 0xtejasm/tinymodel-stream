@@ -80,7 +80,7 @@ function TaskPage(props: { task: LocalTask }) {
       <h1 class="detail-name">{props.task.h1}</h1>
       <p class="task-lede">{props.task.lede}</p>
       <div class="task-actions">
-        <a class="btn primary" href="/pdf">
+        <a class="btn primary" href={`/pdf?job=${props.task.slug}`}>
           {props.task.ctaLabel}
         </a>
         <span class="task-fine">{props.task.engineNote}</span>

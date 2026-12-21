@@ -834,3 +834,12 @@ fast check that waits for `.pdf-ok` after a real export (509 local / 513 live).
 Worked: one call site, one sentence, one assertion. Next: carry the task slug
 into `/pdf`; the model pill size is the audit pick because every `later` item is
 blocked.
+
+## 2026-12-21 · pulse — task CTA carries the job
+
+Shipped `/pdf?job=<slug>` on all 12 task CTAs and a one-line banner naming the
+task and its first step, with an unknown-slug fallback (513 local / 517 live;
+full suite 513 + 15; Firefox/WebKit 16/16). Worked: the slug is derived from
+`TASKS`, so the Solid page and the prerendered HTML use the same value and the
+fast suite checks both. Next: put the size on the model pill; then make the
+banner hide once a file is open.

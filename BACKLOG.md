@@ -6,12 +6,11 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **Carry the task into the PDF tool** — each task CTA links
-   `/pdf?job=<slug>`, and `/pdf` shows one line naming that job and what to do
-   first. A fast check proves the slug is carried and the banner names the task.
-3. **The model pill names the download size before the sheet opens** — show
+2. **The model pill names the download size before the sheet opens** — show
    `SmolLM2 360M · 273 MB` in `#model-pill` and assert the pill contains `MB`.
-   Smallest funnel-honest audit pick; every `later` item is still blocked.
+3. **The job banner steps aside once a file is open** — hide `.pdf-job` when a
+   document is loaded, so the first-step line does not keep narrating; assert it
+   after a file is chosen.
 
 ## later
 
@@ -20,6 +19,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 - Install Firefox and WebKit in CI (the workflows are still not on `main`).
 
 ## shipped
+
+- **A task page carries its job into the PDF tool** (2026-12-21) — every task
+  CTA links `/pdf?job=<slug>` (Solid and prerendered HTML), and `/pdf` shows one
+  line naming the task and its first step, with a link back. Unknown slugs show
+  no banner. Fast checks cover all 12 CTAs, the banner on `/pdf?job=redact-pdf`,
+  and the fallback. Live `713237e7`; 513 local / 517 live; `verify:full` 513 + 15;
+  axe 0 on 24 routes × 2 themes; Firefox/WebKit 16/16; proof clean.
 
 - **The export notice says the opened file was not modified** (2026-12-21) —
   every successful export now ends with “The opened file was not modified.” The

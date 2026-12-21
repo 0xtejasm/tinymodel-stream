@@ -221,13 +221,36 @@ for (const [route, expected, status = 200] of routes) {
     ok(`${route} has a description`, description.length > 80, description);
     eq(`${route} loads no model or engine`, engineRequests, []);
     const cta = await page.locator('.task-actions a.btn').first().getAttribute('href');
-    eq(`${route} opens the PDF tool`, cta, '/pdf');
+    const slug = route.replace('/tasks/', '');
+    eq(`${route} opens the PDF tool with its job`, cta, `/pdf?job=${slug}`);
     const jsonld = (await page.locator('script#task-jsonld').textContent()) ?? '';
     includes(`${route} FAQ structured data`, jsonld, 'FAQPage');
     eq(`${route} has one FAQ script, not two`, await page.locator('script#task-jsonld').count(), 1);
     await context.close();
   }
   eq('task page titles are unique', titles.size, 12);
+
+  // The task CTA carries its slug into /pdf, and the tool names the job back.
+  {
+    const { context, page, errors } = await open();
+    await visit(page, '/pdf?job=redact-pdf', errors);
+    const banner = (await page.locator('.pdf-job').textContent()) ?? '';
+    includes('pdf: job banner names the task', banner, 'Redact a PDF without uploading it');
+    includes('pdf: job banner names the first step', banner, 'First step:');
+    eq(
+      'pdf: job banner links back to the task',
+      await page.locator('.pdf-job a').getAttribute('href'),
+      '/tasks/redact-pdf',
+    );
+    await context.close();
+  }
+
+  {
+    const { context, page, errors } = await open();
+    await visit(page, '/pdf?job=not-a-real-task', errors);
+    eq('pdf: an unknown job shows no banner', await page.locator('.pdf-job').count(), 0);
+    await context.close();
+  }
 
   const { context, page, errors } = await open();
   await visit(page, '/tasks', errors);

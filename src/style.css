@@ -4233,6 +4233,27 @@ body:has(#playground:not([hidden])) .playground {
   text-wrap: balance;
 }
 
+.pdf-job {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.pdf-job strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pdf-job a {
+  color: var(--link);
+}
+
 .pdf-lede {
   margin: 0.85rem 0 0;
   max-width: 44rem;

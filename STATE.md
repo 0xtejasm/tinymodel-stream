@@ -10,8 +10,8 @@ _Last updated: 2026-12-21._
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `3b4a40fe-f773-4dac-81cf-c44eb32f2e8c`
-  (fast suite: 513/513 against https://tinymodel.stream, including raw-response
+- Last verified live version: `713237e7-d614-4dde-92ea-05a1f3ccef71`
+  (fast suite: 517/517 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
@@ -76,19 +76,21 @@ control. No honesty copy, palette, logo, CSP, or download rule changed.
 
 ## Latest increment (2026-12-21 pulse)
 
-The export success notice now ends with **“The opened file was not modified.”**
-The browser only reads the chosen file; every export is a new download. The
-fast suite asserts the sentence on the `.pdf-ok` notice after a real export, so
-the claim cannot be removed without a failure. Live `3b4a40fe`; fast suite 509
-local / 513 live; axe 0 on 24 routes × 2 themes; no-upload proof still 0
-document and 0 analytics requests. `verify:full` was not re-run because the
-change is notice copy and the fast suite exercises the real export path;
-`verify:firefox`/`verify:webkit` were not re-run for the same reason.
+A task page now carries its job into the tool: every task CTA links
+`/pdf?job=<slug>`, and `/pdf` shows one line naming the task and its first step,
+with a link back to the full steps. The slug is the only thing in the URL; no
+file data is added. An unknown slug shows no banner. Both the Solid render and
+the prerendered task HTML carry the same `?job=` link, and the fast suite
+asserts the CTA on all 12 task routes, the banner text/link on
+`/pdf?job=redact-pdf`, and the empty fallback. Live `713237e7`; `verify:full`
+513 fast + 15 real model/OCR checks; axe 0 on 24 routes × 2 themes; live
+517/517; Firefox 16/16; WebKit 16/16; no-upload proof 0 document / 0 analytics
+requests.
 
 ## Green
 
 - `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (509 local; 513 against
+  edge-worker routing suite, build, fast browser suite (513 local; 517 against
   production, where the CSP header is also served) + axe on 24 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-21.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
@@ -373,13 +375,12 @@ the memory if a run is missed.
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **Carry the task into the PDF tool** — each task CTA links
-   `/pdf?job=<slug>`, and `/pdf` shows one line naming that job and what to do
-   first. A fast check proves the slug is carried and the banner names the task.
-3. **The model pill names the download size before the sheet opens** — show
+2. **The model pill names the download size before the sheet opens** — show
    `SmolLM2 360M · 273 MB` in `#model-pill` (the size already comes from
-   `models.ts`), and assert the pill contains `MB`. This is the smallest
-   funnel-honest item picked by audit because every `later` item is blocked.
+   `models.ts`), and assert the pill contains `MB`.
+3. **The job banner steps aside once a file is open** — the first-step line is
+   only useful before the visitor starts; hide `.pdf-job` when `doc()` is set
+   and assert it after a file is chosen, so the tool does not keep narrating.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

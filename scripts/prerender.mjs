@@ -242,7 +242,7 @@ function renderTaskPage(task) {
   <h1 class="detail-name">${esc(task.h1)}</h1>
   <p class="task-lede">${esc(task.lede)}</p>
   <div class="task-actions">
-    <a class="btn primary" href="/pdf">${esc(task.ctaLabel)}</a>
+    <a class="btn primary" href="/pdf?job=${task.slug}">${esc(task.ctaLabel)}</a>
     <span class="task-fine">${esc(task.engineNote)}</span>
   </div>
   <ul class="task-facts" aria-label="At a glance">
