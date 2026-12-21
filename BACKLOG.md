@@ -5,13 +5,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 ## next
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
-   (Mon 4 Jan).
-2. **Put the runnable no-upload proof on `/about`** — the page says to open
-   DevTools; add the concrete `npm run proof` path and what it checks, in both
-   the app and the prerendered body, with a raw-response assertion.
-3. **Say after an export that the original is untouched** — the success notice
+   (Mon 4 Jan; dated, waits for the date).
+2. **Say after an export that the original is untouched** — the success notice
    names the new file but not that the opened file was not modified. Add that
    sentence and assert it in the fast suite.
+3. **Carry the task into the PDF tool** — each task CTA links
+   `/pdf?job=<slug>`, and `/pdf` shows one line naming that job and what to do
+   first. A fast check proves the slug is carried and the banner names the task.
 
 ## later
 
@@ -21,6 +21,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **`/about` carries the runnable no-upload proof** (2026-12-21) — a Proof row
+  names `scripts/proof-no-upload.mjs`, says it opens the live tool, exports a
+  file and records zero requests carrying it, and gives `npm run proof`. The app
+  and the prerendered body both carry it; two raw-response checks assert the
+  sentence and the command. Fast suite 508 local, 512 live; axe 0 on 24 routes ×
+  2 themes; Firefox and WebKit 16/16.
 - **The sitemap is compared to the generated route set** (2026-12-21) — four
   checks build the expected URLs from `PAGE_META` plus `/`, `/tasks`, every task
   slug and every model id, then compare them to the parsed `<loc>` entries. They

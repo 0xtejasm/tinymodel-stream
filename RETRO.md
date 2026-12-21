@@ -736,3 +736,49 @@ Slowed us:
 Try next:
 - Put `npm run proof` on `/about`, then make the export notice say the original
   file is untouched.
+
+## 2026-12-21 (weekly) — the proof moved to the page, and the queue learned dates
+
+Read back over the last four retros: the orphan check, the PDF caps, the no-JS
+metadata sentence, the CSP guard, the launch drafts and the sitemap set. The
+work has been honest and small, but the pattern is clear — the top `next` item
+was dated **Mon 4 Jan**, so each pulse silently skipped it and took the next
+test or copy item. That is not a queue; it is a queue with a locked door and no
+sign on it.
+
+Shipped (growth):
+- `/about` now has a Proof row: `scripts/proof-no-upload.mjs`, what it checks
+  (opens the live tool, exports a file, records zero requests carrying it), and
+  `npm run proof`. The app and the prerendered body both carry it, with two
+  raw-response checks. A skeptical visitor arriving from a launch post can
+  reproduce the privacy claim instead of trusting a screenshot. That is the
+  conversion objection the posts will meet.
+
+Worked:
+- The proof script written last pulse paid for itself immediately: the About
+  copy could quote its actual result rather than promise one.
+- Deriving the existing route set from `PAGE_META`, tasks and models kept the
+  sitemap check from becoming a second list to maintain.
+- Firefox 16/16 and WebKit 16/16 again; the About row did not disturb either
+  engine.
+
+Slowed us:
+- The dated item at the top of `next` caused three pulses to skip past it with
+  no written rule. The queue looked ordered but was not executable.
+- Distribution is still owner-gated. The drafts exist and the proof runs, but
+  nothing has been posted, and Search Console is still unconnected, so there is
+  no query data to steer content.
+
+Process change (AGILE.md):
+- Step 1 of *One item, one loop* now says: take the first **ready** item; a dated
+  item waits for its date. *Definition of ready* adds that a future-dated item is
+  not ready. This makes the skip explicit and stops the queue from stalling
+  behind a scheduled card.
+
+Next:
+- Make the export notice say the opened file is unchanged.
+- Carry the task into the tool: `?job=<slug>` on each task CTA and a one-line
+  job banner on `/pdf`.
+- The four agentic cards stay dated for Mon 4 Jan, and the owner's post remains
+  the only thing that can move the download number. If the post happens, record
+  the edge numbers in `METRICS.md`; do not infer them from the post.

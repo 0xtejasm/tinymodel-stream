@@ -42,6 +42,21 @@ function About() {
           </dd>
         </div>
         <div>
+          <dt>Proof</dt>
+          <dd>
+            For the PDF tools, the repository carries a script you can run yourself:{' '}
+            <a
+              href="https://github.com/0xtejasm/tinymodel-stream/blob/main/scripts/proof-no-upload.mjs"
+              target="_blank"
+              rel="noreferrer"
+            >
+              proof-no-upload.mjs
+            </a>
+            . It opens the live tool, exports a file and records zero requests carrying it:{' '}
+            <code>npm run proof</code>.
+          </dd>
+        </div>
+        <div>
           <dt>Offline</dt>
           <dd>
             A service worker caches the app shell, and the runtime and weights stay in browser

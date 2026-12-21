@@ -328,6 +328,10 @@ function renderAboutSummary() {
       <dd>Nothing you type is sent anywhere. Open DevTools while a model answers: no network request carries your text.</dd>
     </div>
     <div>
+      <dt>Proof</dt>
+      <dd>For the PDF tools, the repository carries a script you can run yourself: <a href="https://github.com/0xtejasm/tinymodel-stream/blob/main/scripts/proof-no-upload.mjs">proof-no-upload.mjs</a>. It opens the live tool, exports a file and records zero requests carrying it: <code>npm run proof</code>.</dd>
+    </div>
+    <div>
       <dt>Offline</dt>
       <dd>A service worker caches the app shell, and the runtime and weights stay in browser caches after the first load. Reopen the site offline and it still works.</dd>
     </div>

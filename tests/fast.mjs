@@ -1101,6 +1101,16 @@ for (const width of [320, 360, 768]) {
     );
   }
 
+  {
+    const about = await raw('/about');
+    includes(
+      'static: /about states what the proof checks',
+      about,
+      'records zero requests carrying it',
+    );
+    includes('static: /about names the proof command', about, 'npm run proof');
+  }
+
   includes(
     'static: /pdf raw body states the clean export',
     await raw('/pdf'),

@@ -33,7 +33,9 @@ monthly is where the destination is re-checked. None of them may be marked
 
 ## One item, one loop
 
-1. Take the top item from `BACKLOG.md` → `next`. WIP limit: three.
+1. Take the first *ready* item from `BACKLOG.md` → `next`: dated items wait for
+   their date, and an item without a defined check is not ready. WIP limit:
+   three.
 2. Write the observable outcome and the check that fails today and passes after.
 3. Build the smallest reversible increment.
 4. Verify: `npm run verify`; add `verify:full` for model/PDF paths and
@@ -51,6 +53,7 @@ An item may enter `next` only when it:
 - names a user-visible outcome, not an implementation;
 - names the check that proves it and fails today;
 - fits one pulse, or is sliced until it does;
+- is not dated for a future run (it becomes ready on that date);
 - needs no approval-gated dependency (paid service, PR merge, new dependency,
   host change). If it does, record the gate in `STATE.md` and pick another.
 

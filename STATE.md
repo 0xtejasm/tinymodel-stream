@@ -10,14 +10,15 @@ _Last updated: 2026-12-21._
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `45d63429-70e0-47e8-a733-54eb92d2c9fe`
-  (fast suite: 510/510 against https://tinymodel.stream, including raw-response
+- Last verified live version: `c0575304-99dd-4c83-8b02-85861046d73c`
+  (fast suite: 512/512 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
   the CSP header/meta that lets the ORT module load; plus a 28-check fake-env
   suite for the edge asset router inside `npm run verify`)
-- Previous check: `575a7206-80bd-45cd-8977-94f5b6fe6d5a` (506/506), then
+- Previous check: `45d63429-70e0-47e8-a733-54eb92d2c9fe` (510/510), then
+  `575a7206-80bd-45cd-8977-94f5b6fe6d5a` (506/506), then
   `fdd69acd-20dd-4b38-8d42-abecf1653118` (506/506), then
   `ff9c1ef2-8158-4c39-b9ba-56c8bbc742d3` (500/500), then
   `279a5282-1ae1-444e-94b7-f0e727f9ebde` (499/499), then
@@ -52,7 +53,7 @@ _Last updated: 2026-12-21._
 ## Green
 
 - `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (506 local; 510 against
+  edge-worker routing suite, build, fast browser suite (508 local; 512 against
   production, where the CSP header is also served) + axe on 24 routes × 2 themes
   and the shortcut map × 2 themes (0 violations). Passed 2026-12-21.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
@@ -139,6 +140,13 @@ _Last updated: 2026-12-21._
 - **Search and filters** — the Models section has one search box and the shared
   filter vocabulary (size, license, kind, on device). Chips with no matches stay
   visible and disabled. 111/111 live checks; axe 0.
+- **`/about` carries the runnable no-upload proof** — a Proof row names
+  `scripts/proof-no-upload.mjs`, says it opens the live tool, exports a file and
+  records zero requests carrying it, and gives `npm run proof`. The app and the
+  prerendered body both carry it; two raw-response checks assert the sentence
+  and the command. A visitor can reproduce the privacy claim without cloning or
+  trusting a screenshot.
+
 - **The sitemap is compared to the generated route set** — four checks build
   the expected URLs from `PAGE_META` plus `/`, `/tasks`, every task slug and
   every model id, then compare them to the parsed `<loc>` entries. They fail on
@@ -324,13 +332,13 @@ the memory if a run is missed.
 ## Next three
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
-   (Mon 4 Jan).
-2. **Put the runnable no-upload proof on `/about`** — the page says to open
-   DevTools; add the concrete `npm run proof` path and what it checks, in both
-   the app and the prerendered body, with a raw-response assertion.
-3. **Say after an export that the original is untouched** — the success notice
+   (Mon 4 Jan; dated, waits for the date).
+2. **Say after an export that the original is untouched** — the success notice
    names the new file but not that the opened file was not modified. Add that
    sentence and assert it in the fast suite.
+3. **Carry the task into the PDF tool** — each task CTA links
+   `/pdf?job=<slug>`, and `/pdf` shows one line naming that job and what to do
+   first. A fast check proves the slug is carried and the banner names the task.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.
