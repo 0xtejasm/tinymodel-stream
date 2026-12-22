@@ -6,14 +6,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **Keep the task guidance crawlable** — the twelve PDF guides now live only
-   inside the drawer, so the old task pages' search entries have nothing to
-   land on. Decide with the owner whether `/about` carries a short PDF-tasks
-   section or a prerendered text page, and point the 301s at a useful anchor
-   instead of the bare chat.
-3. **Check the restructure in Search Console** once it is connected: the 301s
-   should consolidate the old task-page signals, and any query that still lands
-   on `/tasks/*` should be visible in the report rather than guessed at.
+2. **The job banner repeats the engine cost for reader tasks** — on
+   `/pdf?job=ocr-scanned-pdf` and the other `engine: 'reader'` tasks, add the
+   one-time engine size so the consent is visible before the gate.
+3. **Check the `/playground` 301 in Search Console** once it is connected —
+   the redirect should move the old chat URL's signals to `/chat`; read any
+   query still landing on `/playground` rather than guessing.
 
 ## later
 
@@ -23,17 +21,16 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
-- **One page: the chat, with PDF in a drawer** (2026-12-22, owner-directed) —
-  `/playground`, `/pdf`, `/tasks` and `/tasks/*` now 301 to `/`; the chat is the
-  page. The composer's paperclip and drag-and-drop open a right drawer with the
-  workbench, and the twelve task guides render there as collapsed details. The
-  model catalog, why and limits moved onto `/about`, the topbar and sidebar
-  links follow, the job banner and task CTA are gone, and the sitemap is the
-  static routes plus eight model pages. `index.html`, `main.ts`, `pdf.tsx`,
-  `chat.tsx`, `edge-worker.ts`, `wrangler.jsonc`, `vite.config.ts`, the
-  prerenderer and both suites changed. Local: fast 269/269, full 15/15,
-  Firefox 12/12, WebKit 12/12, axe 0 on 8 routes × 2 themes + the shortcut map.
-  Live `3f66ed71-412a-4b13-ba2c-df47f521015c`: 271/271, proof 0 document / 0
+- **The home page stays; the chat moves to `/chat`** (2026-12-22,
+  owner-corrected) — the earlier one-page merge cut the home page and the
+  direct pages. Restored: `/` is the landing page (hero, activity, catalog, why,
+  limits), the topbar has its full navigation, `/pdf` and all twelve
+  `/tasks/*` pages are back, and the sitemap is 29 URLs. The chat is at `/chat`;
+  `/playground` answers a 301 to `/chat` with the query preserved. The chat
+  still carries the PDF workbench in a drawer, and each of its twelve guides
+  links to its full task page. Fast 528/528, full 528 + 15, Firefox 16/16,
+  WebKit 16/16, axe 0 on 22 routes × 2 themes + the shortcut map. Live
+  `b76c72ba-8062-423a-bacb-886ee1921bd6`: 532/532, proof 0 document / 0
   analytics requests.
 
 - **The job banner steps aside once a file is open** (2026-12-22) — `/pdf` now

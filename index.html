@@ -41,20 +41,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="A tiny language model and a PDF workbench, running entirely in your browser - no server, no API key, no upload."
+      content="Tiny AI models running entirely in your browser. Nothing leaves your device."
     />
     <meta name="theme-color" content="#08090c" />
-    <meta property="og:title" content="tinymodel.stream · chat with a tiny model, on your device" />
+    <meta property="og:title" content="tinymodel.stream" />
     <meta
       property="og:description"
-      content="A tiny language model and a PDF workbench, running entirely in your browser - no server, no API key, no upload."
+      content="Tiny AI models running entirely in your browser. Nothing leaves your device."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://tinymodel.stream/" />
         <link rel="canonical" href="https://tinymodel.stream/" />
     <meta property="og:image" content="https://tinymodel.stream/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <title>tinymodel.stream · chat with a tiny model, on your device</title>
+    <title>tinymodel.stream</title>
   </head>
   <body>
     <a class="skip-link" href="#app">Skip to content</a>
@@ -65,7 +65,10 @@
           <span>tinymodel<span class="dim">.stream</span></span>
         </a>
         <nav class="nav">
-          <a href="/about#models">Models</a>
+          <a href="/#models">Models</a>
+          <a href="/chat">Chat</a>
+          <a href="/pdf">PDF</a>
+          <a href="/tasks">Tasks</a>
           <a href="/cookbook">Cookbook</a>
           <a href="/about">About</a>
           <span id="install-root"></span>
@@ -76,7 +79,30 @@
         </nav>
       </header>
 
-      <section class="playground" id="playground">
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="hero-kicker reveal">On-device benchmark · 135M to 1.1B parameters</p>
+          <h1 class="reveal">Tiny models, real numbers.</h1>
+          <p class="hero-sub reveal">
+            Eight open-weight models, scored on one fixed bench, running in your tab.
+          </p>
+          <div class="hero-actions reveal">
+            <a class="btn primary" href="/chat">Run a model</a>
+            <a class="btn ghost" href="#ranking">See the ranking</a>
+          </div>
+          <ul class="hero-facts reveal" aria-label="At a glance">
+            <li><strong>135M to 1.1B</strong> parameters</li>
+            <li><strong>0</strong> servers</li>
+            <li><strong>0</strong> API keys</li>
+            <li>nothing leaves this tab</li>
+            <li>works offline after first load</li>
+          </ul>
+          <p class="latest-update reveal" id="latest-update" hidden></p>
+        </div>
+        <aside class="hero-board reveal" id="hero-board-root" aria-label="Top measured scores"></aside>
+      </section>
+
+      <section class="playground" id="playground" hidden>
         <h1 class="visually-hidden">Chat</h1>
 
         <div class="playground-stage" id="playground-stage">
@@ -142,6 +168,7 @@
                   class="composer-attach"
                   type="button"
                   aria-label="Open the PDF tools"
+                  aria-controls="pdf-drawer"
                   title="PDF tools — your file stays in this tab"
                 >
                   <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -225,9 +252,9 @@
         <a class="back-link" href="/">← tinymodel.stream</a>
         <h1 class="detail-name">Page not found</h1>
         <p class="detail-note">
-          That page doesn’t exist. Go back to the <a href="/">chat</a>, or read
-          <a href="/about">how it works</a>, the <a href="/cookbook">cookbook</a> or the
-          <a href="/privacy">privacy note</a>.
+          That page doesn’t exist. Try the <a href="/chat">chat</a>, the
+          <a href="/tasks">PDF tasks</a>, the <a href="/pdf">PDF tool</a>, the
+          <a href="/cookbook">cookbook</a> or the <a href="/#models">model catalog</a>.
         </p>
       </section>
 
@@ -236,6 +263,10 @@
       <section class="privacy" id="privacy-page" hidden></section>
 
       <section class="privacy" id="terms-page" hidden></section>
+
+      <section id="pdf-page" hidden></section>
+
+      <section id="tasks-page" hidden></section>
 
       <section class="model-detail" id="model-detail" hidden>
         <a class="back-link" href="/#models">← All models</a>
@@ -259,7 +290,7 @@
           <div class="suggestions" id="detail-prompts"></div>
         </div>
         <div class="detail-actions">
-          <a class="btn primary" id="detail-run" href="/">Run this model</a>
+          <a class="btn primary" id="detail-run" href="/chat">Run this model</a>
           <button id="detail-bench-inline" class="btn ghost" type="button">Run benchmark here</button>
           <span class="detail-fine">Runs entirely in your browser. First load downloads the weights; after that it works offline.</span>
         </div>
@@ -324,7 +355,7 @@
 
       
 
-      <section class="models" id="models" hidden>
+      <section class="models" id="models">
         <div class="section-head reveal">
           <div class="section-head-body">
             <div>
@@ -338,7 +369,7 @@
           </div>
         </div>
         <div class="catalog-grid" id="model-grid"></div>
-        <p class="muted small" id="catalog-empty" hidden>No models match these filters.</p>
+        <p class="muted small" id="catalog-empty" hidden>No rated models yet - rate one in the playground.</p>
         <p class="catalog-stats" id="catalog-stats" hidden></p>
         <div class="table-wrap">
           <table class="compare-table">
@@ -358,7 +389,12 @@
         </div>
       </section>
 
-      <section class="why" id="why" hidden>
+      <section class="activity" id="activity" hidden aria-label="Recent activity on this device">
+        <span class="mono-label">On this device</span>
+        <ul class="activity-list" id="activity-list"></ul>
+      </section>
+
+      <section class="why" id="why">
         <div class="section-head reveal">
           <div>
             <h2>Why on-device?</h2>
@@ -385,7 +421,7 @@
         </div>
       </section>
 
-      <section class="limits" id="limits" hidden>
+      <section class="limits" id="limits">
         <div class="section-head reveal">
           <div>
             <h2>What tiny models can’t do</h2>
@@ -435,7 +471,7 @@
         <span class="foot-dot">·</span>
         <a href="/changelog">changelog</a>
         <span class="foot-dot">·</span>
-        <a href="/about">about</a>
+        <a href="/tasks">pdf tasks</a>
         <span class="foot-dot">·</span>
         <a href="/privacy">privacy</a>
         <span class="foot-dot">·</span>

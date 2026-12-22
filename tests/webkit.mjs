@@ -11,8 +11,10 @@ import { BASE, ok, eq, includes, finish } from './lib.mjs';
 
 const ROUTES = [
   '/',
-  '/about',
-  '/cookbook',
+  '/chat',
+  '/pdf',
+  '/tasks',
+  '/tasks/redact-pdf',
   '/models/HuggingFaceTB/SmolLM2-135M-Instruct',
 ];
 
@@ -56,7 +58,7 @@ for (const route of ROUTES) {
   await context.close();
 }
 
-for (const route of ['/', '/about']) {
+for (const route of ['/', '/chat']) {
   const context = await browser.newContext({ viewport: { width: 360, height: 780 } });
   const page = await context.newPage();
   await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle' });

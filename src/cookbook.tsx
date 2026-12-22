@@ -143,7 +143,7 @@ function Cookbook() {
                 <div class="recipe-actions">
                   <a
                     class="text-btn"
-                    href={`/?model=${encodeURIComponent(recipe.modelId)}&prompt=${encodeURIComponent(recipe.prompt)}`}
+                    href={`/chat?model=${encodeURIComponent(recipe.modelId)}&prompt=${encodeURIComponent(recipe.prompt)}`}
                     onClick={() => rememberUse(recipe.task)}
                   >
                     Try it ↗
@@ -166,7 +166,7 @@ function Cookbook() {
       </p>
       <p class="task-note">
         Working with a PDF instead?{' '}
-        <a href="/">The chat</a> opens the PDF tools - redact a page or a filing, flatten, OCR a
+        <a href="/tasks">Eleven local PDF tasks</a> - redact a page or a filing, flatten, OCR a
         scan or an invoice, extract text, pull or remove pages, rotate and reorder, split, and
         read offline. The file never leaves the tab.
       </p>

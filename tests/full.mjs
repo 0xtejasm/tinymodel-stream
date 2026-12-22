@@ -50,7 +50,7 @@ const browser = await chromium.launch({
     );
   });
 
-  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/chat`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#load', { state: 'visible', timeout: 20000 });
   await page.locator('#load').click();
   await page.waitForFunction(
@@ -134,14 +134,8 @@ const browser = await chromium.launch({
     if (request.url().includes('huggingface.co')) weights.push(request.url());
   });
 
-  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-  if (await page.isVisible('#model-scrim')) {
-    await page.locator('#close-model-sheet').click();
-    await page.waitForSelector('#model-scrim', { state: 'hidden', timeout: 10000 });
-  }
-  await page.locator('#rail-pdf').click();
-  await page.waitForSelector('#pdf-root input[type=file]', { timeout: 10000 });
-  await page.locator('#pdf-root input[type=file]').setInputFiles(fixture('scan.pdf'));
+  await page.goto(`${BASE}/pdf`, { waitUntil: 'domcontentloaded' });
+  await page.locator('#pdf-page input[type=file]').setInputFiles(fixture('scan.pdf'));
   await page.waitForSelector('.pdf-file', { timeout: 20000 });
   await page.locator('.pdf-gate-btn').first().click();
   await page.waitForSelector('.pdf-text', { timeout: 240000 });

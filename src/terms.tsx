@@ -15,8 +15,8 @@ function Terms() {
         <a class="btn ghost" href="/privacy">
           What is stored
         </a>
-        <a class="btn ghost" href="/">
-          PDF tools
+        <a class="btn ghost" href="/tasks">
+          PDF tasks
         </a>
       </div>
 

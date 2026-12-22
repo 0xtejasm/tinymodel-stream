@@ -5640,19 +5640,14 @@ body:has(#playground:not([hidden])) .playground {
 }
 
 /* ==========================================================================
-   One page · chat + PDF drawer · 2026-12-22
-   The playground, /pdf and /tasks are one screen now: the chat is the page,
-   the PDF tools open in a right drawer from the composer, and the twelve task
-   guides live inside that drawer instead of on separate URLs.
+   Chat at /chat · PDF drawer · 2026-12-22
+   The home page stays at `/`; `/chat` is the conversation. The PDF tools open
+   in a right drawer from the composer, and the twelve task guides are repeated
+   there. `/pdf` and `/tasks/*` still exist for their own links.
    ========================================================================== */
 
 body[data-route='chat'] .playground {
   margin-top: 0;
-}
-
-/* On the chat, the top bar keeps the brand and the utilities only. */
-body[data-route='chat'] .topbar .nav a:not(.nav-gh) {
-  display: none;
 }
 
 /* ---------- sidebar footer ---------- */
@@ -5940,6 +5935,18 @@ body[data-route='chat'] .topbar .nav a:not(.nav-gh) {
 
 .pdf-guide-faq p {
   margin: 0 0 0.55rem;
+}
+
+.pdf-guide-link {
+  display: inline-block;
+  margin: 0.1rem 0 0.8rem;
+  color: var(--accent);
+  font-size: 0.74rem;
+  text-decoration: none;
+}
+
+.pdf-guide-link:hover {
+  text-decoration: underline;
 }
 
 @media (max-width: 760px) {

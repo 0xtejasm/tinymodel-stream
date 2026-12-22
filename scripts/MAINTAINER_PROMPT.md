@@ -20,8 +20,8 @@ Then, for every mode:
 2. Run `npm run verify`. If red, fix only what is red, re-run, commit and push,
    update `STATE.md`, append a retro line, and STOP. Never start a feature on a
    red build.
-3. Check the live site: `/` answers 200 and the old `/playground`, `/pdf` and
-   `/tasks` URLs answer 301 to `/`. If they do not, that is the item.
+3. Check the live site: `/`, `/chat`, `/pdf` and `/tasks` answer 200, and
+   `/playground` answers 301 to `/chat`. If not, that is the item.
 4. Pick exactly ONE item from `BACKLOG.md` → `next` that moves the current
    milestone. If `next` is empty, follow *Never-empty queue* in `AGILE.md`.
 5. Ship it: implement; `npm run verify`; add `verify:full` when the change

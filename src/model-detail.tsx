@@ -160,7 +160,7 @@ const samples = createMemo(() =>
   if (!model()) {
     return (
       <>
-        <a class="back-link" href="/about#models">← All models</a>
+        <a class="back-link" href="/#models">← All models</a>
         <h1 class="detail-name" id="detail-name">Model not found</h1>
         <p class="detail-note" id="detail-note">That model is not in the catalog.</p>
       </>
@@ -172,7 +172,7 @@ const samples = createMemo(() =>
 
   return (
     <>
-      <a class="back-link" href="/about#models">← All models</a>
+      <a class="back-link" href="/#models">← All models</a>
       <h1 class="detail-name" id="detail-name">{current.name}</h1>
       <p class="detail-meta" id="detail-meta">
         {current.params} params · {current.approxSize} · {current.license}
@@ -253,7 +253,7 @@ const samples = createMemo(() =>
         <div class="suggestions" id="detail-prompts">
           <For each={current.examples}>
             {(example) => (
-              <a class="suggestion" href={withTheme(`/?model=${encodeURIComponent(current.id)}&prompt=${encodeURIComponent(example)}`)}>
+              <a class="suggestion" href={withTheme(`/chat?model=${encodeURIComponent(current.id)}&prompt=${encodeURIComponent(example)}`)}>
                 {example}
               </a>
             )}
@@ -267,7 +267,7 @@ const samples = createMemo(() =>
             {(recipe) => (
               <a
                 class="suggestion"
-                href={`/?model=${encodeURIComponent(current.id)}&prompt=${encodeURIComponent(recipe.prompt)}`}
+                href={`/chat?model=${encodeURIComponent(current.id)}&prompt=${encodeURIComponent(recipe.prompt)}`}
               >
                 {recipe.task}
               </a>
@@ -276,7 +276,7 @@ const samples = createMemo(() =>
         </div>
       </div>
       <div class="detail-actions">
-        <a class="btn primary" id="detail-run" href={withTheme(`/?model=${encodeURIComponent(current.id)}`)}>Run this model</a>
+        <a class="btn primary" id="detail-run" href={withTheme(`/chat?model=${encodeURIComponent(current.id)}`)}>Run this model</a>
         <button id="detail-bench-inline" class="btn ghost" type="button" onClick={() => props.api.requestBenchmark(props.modelId)}>
           Run benchmark here
         </button>

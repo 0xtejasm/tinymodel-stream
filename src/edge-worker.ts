@@ -31,15 +31,15 @@ interface Env {
 
 const PREFIX = 'build';
 const CACHE_CONTROL = 'public, max-age=31536000, immutable';
-// Old top-level pages became one chat page. Keep the shared links alive and
+// The playground became the chat at /chat. Keep old shared links alive and
 // keep the query (it can carry a model or a prompt).
-const LEGACY_PAGE = /^\/(?:playground|pdf|tasks(?:\/.*)?)\/?$/;
+const LEGACY_PAGE = /^\/playground\/?$/;
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (LEGACY_PAGE.test(url.pathname)) {
-      const target = new URL('/', url);
+      const target = new URL('/chat', url);
       target.search = url.search;
       return Response.redirect(target.toString(), 301);
     }

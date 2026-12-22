@@ -34,11 +34,10 @@ function cleanRoutePreview(): Plugin {
           // Keep the raw path; the static handler will decide.
         }
 
-        // Old top-level pages became one chat page. The Worker answers these
-        // with a 301 in production; mirror that here so preview tests the same
-        // contract instead of a missing file.
-        if (/^\/(?:playground|pdf|tasks(?:\/.*)?)\/?$/.test(pathname)) {
-          response.writeHead(301, { Location: `/${query ? `?${query}` : ''}` });
+        // The playground became the chat at /chat. Mirror the Worker's 301 so
+        // preview tests the same contract instead of a missing file.
+        if (/^\/playground\/?$/.test(pathname)) {
+          response.writeHead(301, { Location: `/chat${query ? `?${query}` : ''}` });
           response.end();
           return;
         }

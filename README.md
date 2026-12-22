@@ -12,25 +12,28 @@ is documented in [`DESIGN.md`](DESIGN.md).
 
 ## What it is
 
-A chat where open, tiny language models are downloaded once, cached by the
-browser, and then run locally with [Transformers.js](https://huggingface.co/docs/transformers.js)
-on WebGPU (with a CPU/WASM fallback). There is no backend and no API key: the model runs
-in a Web Worker inside your tab. The same page opens a PDF workbench from the composer's
-paperclip or a drag-and-drop, without leaving the conversation.
+Open, tiny language models are downloaded once, cached by the browser, and then run
+locally with [Transformers.js](https://huggingface.co/docs/transformers.js) on WebGPU
+(with a CPU/WASM fallback). There is no backend and no API key: the model runs in a Web
+Worker inside your tab. The chat at `/chat` also opens the local PDF workbench in a
+drawer when you attach a file; `/pdf` and the task pages remain for direct links.
 
 ## Routes
 
 | Route | What it does |
 | --- | --- |
-| `/` | Chat with a model; consent gate before any download; benchmark, notes, ratings. Attach a PDF to open the local workbench in a drawer |
+| `/` | Landing: what the site is, the model catalog with a comparison table, honest limits |
+| `/chat` | Chat with a model; consent gate before any download; benchmark, notes, ratings; the PDF tools open in a drawer from the composer or the rail |
 | `/models/<id>` | Per-model page: size, license, strengths/limits, prompts, local cache hints, inline benchmark |
 | `/cookbook` | Tasks a tiny model can handle, with the best-fitting model and a starter prompt |
-| `/about` | How tokens, quantization, the R2 runtime and privacy work; the model catalog and honest limits |
+| `/pdf` | Read, OCR, redact and rearrange PDFs locally, then export a new file; the same workbench the chat's drawer mounts |
+| `/tasks` and `/tasks/<job>` | Twelve step-by-step PDF guides, each linking to the tool with its job |
 | `/privacy` | The itemised local-data notice, rights and processor list |
+| `/about` | How tokens, quantization, the R2 runtime and privacy work |
 | `/changelog` | What shipped, generated from git history at build time |
 
-`/playground`, `/pdf` and `/tasks/*` are 301 redirects to `/`; the PDF tools and the
-twelve step-by-step task guides live inside the chat page now.
+`/playground` is a 301 redirect to `/chat`, so old shared links keep the model and
+prompt query they carried.
 
 ## What's local
 
@@ -50,7 +53,7 @@ written to storage, and the reading engine has its own consent record and downlo
 
 ## PDF tool
 
-The PDF drawer on `/` is a local reading and page-editing surface, not an upload service:
+`/pdf` is a local reading and page-editing surface, not an upload service:
 
 - **Read.** [LiteParse](https://github.com/run-llama/liteparse) (Apache-2.0) runs as a
   23 MB WebAssembly worker; its text-layer pass returns per-page text and Markdown. Repeated
@@ -136,7 +139,7 @@ Scores are reproducible: every model was re-benchmarked and matched its stored s
 exactly (fixed prompts plus greedy decoding), while the reported speed varies with
 machine load. Bigger is not better here: the 0.5B Qwen beats both SmolLM2 sizes. Qwen2.5 1.5B was
 tried and removed after repeated out-of-memory failures. These are single runs on
-shared hardware - run `npm run audit` / the chat's own benchmark for your own numbers.
+shared hardware - run `npm run audit` / the chat's benchmark for your own numbers.
 
 ## Auditing
 

@@ -2,7 +2,7 @@
   "name": "tinymodel.stream",
   "short_name": "tinymodels",
   "description": "Tiny AI models running entirely in your browser. Nothing leaves your device.",
-  "start_url": "/",
+  "start_url": "/chat",
   "scope": "/",
   "display": "standalone",
   "background_color": "#08090c",

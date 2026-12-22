@@ -853,36 +853,37 @@ the pill already received the model name in one place, so the size rode along.
 Next: hide the `/pdf` job banner once a file is open; then repeat the engine cost
 for reader tasks.
 
-## 2026-12-22 · owner-directed — one page
+## 2026-12-22 · owner-corrected — home stays, chat at `/chat`
 
 Shipped:
-- `/playground`, `/pdf`, `/tasks` and `/tasks/*` now 301 to `/` in the Worker
-  and in `vite preview`. The chat at `/` is the product. Live
-  `3f66ed71`; 271/271 live checks; proof 0 document / 0 analytics requests.
-- The PDF workbench opens in a right drawer from the composer's paperclip or a
-  dropped file; the twelve task guides render there as collapsed details. The
-  job banner and task CTA were deleted with the routes.
-- The catalog, why and limits moved to `/about`; the sitemap is 14 URLs; the
-  manifest starts at `/`; the rail carries PDF tools, About & models, Privacy,
-  Terms and Shortcuts.
+- Reverted the one-page merge and restored the full site: `/` is the landing
+  page (hero, activity, catalog, why, limits), the topbar keeps Models, Chat,
+  PDF, Tasks, Cookbook and About, `/pdf` and all twelve `/tasks/*` pages are
+  back, and the sitemap is 29 URLs.
+- The chat moved to `/chat`; `/playground` is a 301 there with the query
+  preserved, in the Worker, in `vite preview` and in the client fallback.
+- The PDF drawer survived: on `/chat` the paperclip, the rail button and a
+  dropped file open the workbench, and the twelve guides link to their full
+  task pages. Live `b76c72ba`; 532/532 live checks; proof 0 document / 0
+  analytics requests.
 
 Worked:
-- Driving the restructure from one route table and one `TASKS` source kept the
-  prerendered HTML, the Solid app and the tests aligned; the only new surface
-  was the drawer.
-- Running the real suites found the real bugs: the first-visit model scrim blocks
-  the rail until dismissed, the composer's auto grid column overflowed at 320px,
-  and the footer shortcut trigger is hidden on the chat. Each became a user-shaped
-  fix (dismiss helper, `minmax(0, 1fr)`, rail Shortcuts button), not a test hack.
-- `verify:full` exercised the OCR path through the drawer, so the move did not
-  quietly break the engine consent flow.
+- The revert restored the original markup and routing, so the correction was a
+  small diff over `069ca4d` rather than a rewrite: rename the route, keep the
+  drawer block, re-point the links.
+- Running the suites found the inputs: once `/pdf` was back, the tests' generic
+  `input[type=file]` selector matched both pages. Scoping it to
+  `#pdf-page input[type=file]` made each test name its page.
+- The fake-env edge suite grew a redirect block, so the 301 is proved without a
+  deploy.
 
 Slowed us:
-- Tests assumed `/pdf` and `/playground` were files; preview had to learn the
-  301s before the suite could describe production honestly.
-- Two passes were needed because the first global path replacement also changed
-  tests that needed a footer page, revealing that a chat-only control was missing.
+- I shipped a shape the owner did not ask for. The lesson is to confirm which
+  pages stay before deleting any; "remove a few" is not "remove the home page".
+- The first doc pass described the one-page shape, so the correction needed a
+  second pass over STATE, BACKLOG, DECISIONS, RETRO, README and the maintainer
+  prompt.
 
 Try next:
-- Decide with the owner how the twelve guides stay crawlable, then check the
-  301s in Search Console once it is connected.
+- Confirm the `/playground` 301 in Search Console once it is connected; keep
+  the drawer's guide links pointing at the real task pages.

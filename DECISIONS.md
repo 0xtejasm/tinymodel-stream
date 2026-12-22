@@ -523,25 +523,27 @@ stop agents from wandering, not to override the owner.
 _Reopen only if_ the wider column measurably hurts reading or the owner asks for
 a different shape; keep the mobile drawer, the scrim, and the model pill.
 
-## The chat is the whole product; PDF opens in a drawer
+## The home page is not the chat; the chat is `/chat`
 
-Owner-directed, 2026-12-22. Three top-level surfaces became one: `/playground`,
-`/pdf`, `/tasks` and `/tasks/*` answer 301 to `/`, and the chat at `/` is what
-the site is. Attaching a PDF — the composer's paperclip, or dropping a file on
-the composer — opens a right-side drawer with the existing workbench. The twelve
-step-by-step PDF guides move into that drawer as collapsed `<details>` instead
-of separate pages. The job banner and the task CTA are deleted with the routes.
+Owner correction, 2026-12-22, the same day as the merge into one page. The
+merge deleted the landing page, its full top-bar navigation, `/pdf` and the
+twelve `/tasks/*` pages. That was not the request: the owner asked to remove a
+few pages and make the chat one of the remaining ones, not to replace the site
+with the chat. Everything removed was restored from `069ca4d` and the chat was
+put at `/chat`.
 
-The reason is the owner's report that the three pages split the product: people
-arrive to chat, then have to find a different page to touch a document. The
-drawer keeps the conversation behind the work and makes "never uploaded" the
-same tab, not a second claim.
+The drawer survived the correction. On `/chat`, the composer's paperclip, the
+rail's PDF tools button and a dropped file open the same PDF workbench used by
+`/pdf`, with the twelve guides repeated as collapsed `<details>` and each one
+linking to its full task page. Repeating the guidance in the drawer is
+intentional: a visitor reading next to a document should not lose the
+conversation to read the steps, and the standalone pages keep the crawlable
+copy.
 
-Secondary pages stay: `/about` (which now also carries the model catalog, why
-and limits), `/cookbook`, `/changelog`, `/privacy`, `/terms` and the eight
-model routes. They serve legal, reference and search intent that a chat shell
-cannot. The sitemap shrinks to those routes.
+`/playground` is the only legacy URL that redirects (301 to `/chat`, query
+preserved) because shared chat links carried `?model=` and `?prompt=`. `/pdf`
+and `/tasks/*` never moved, so they need no redirect.
 
-_Reopen only if_ the owner asks for a separate document page again, or the
-drawer measurably fails on a phone; the 301s must stay either way so old links
-keep working.
+_Reopen only if_ the owner asks for the chat to be the homepage again, or for
+the drawer's guides to be the only copy; the 301 and the standalone pages must
+stay either way so old links and search entries keep working.
