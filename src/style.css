@@ -5638,3 +5638,323 @@ body:has(#playground:not([hidden])) .playground {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   One page · chat + PDF drawer · 2026-12-22
+   The playground, /pdf and /tasks are one screen now: the chat is the page,
+   the PDF tools open in a right drawer from the composer, and the twelve task
+   guides live inside that drawer instead of on separate URLs.
+   ========================================================================== */
+
+body[data-route='chat'] .playground {
+  margin-top: 0;
+}
+
+/* On the chat, the top bar keeps the brand and the utilities only. */
+body[data-route='chat'] .topbar .nav a:not(.nav-gh) {
+  display: none;
+}
+
+/* ---------- sidebar footer ---------- */
+
+.rail-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.55rem;
+  margin-top: auto;
+  padding: 0.7rem 0.35rem 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.rail-link {
+  border: 0;
+  background: none;
+  padding: 0.18rem 0;
+  color: var(--ink-faint);
+  font: inherit;
+  font-size: 0.72rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.rail-link:hover {
+  color: var(--ink);
+}
+
+/* ---------- composer attach ---------- */
+
+/* The composer's single column must be allowed to shrink: an auto column takes
+   its width from the hint's max-content and overflows a 320px screen. */
+.composer {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.composer-attach {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-bottom: 1px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    background var(--motion-fast) var(--ease-out);
+}
+
+.composer-attach:hover {
+  color: var(--ink);
+  background: var(--state-hover);
+}
+
+/* ---------- empty state PDF entry ---------- */
+
+.empty-pdf {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  margin-top: 1.15rem;
+}
+
+.empty-pdf-label {
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.empty-pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    background var(--motion-fast) var(--ease-out);
+}
+
+.empty-pdf-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--state-hover);
+}
+
+.empty-pdf-btn svg {
+  flex: none;
+  color: var(--ink-faint);
+}
+
+.empty-pdf-note {
+  color: var(--ink-faint);
+  font-size: 0.74rem;
+}
+
+/* ---------- PDF drawer ---------- */
+
+.pdf-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(2px);
+}
+
+.pdf-drawer {
+  position: fixed;
+  inset-block: 0;
+  right: 0;
+  z-index: 60;
+  width: min(76rem, 94vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.85rem clamp(0.9rem, 2.2vw, 1.9rem) 2rem;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: -30px 0 80px -50px rgba(0, 0, 0, 0.8);
+  animation: pdf-drawer-in var(--motion-base) var(--ease-out);
+}
+
+.pdf-drawer[hidden],
+.pdf-scrim[hidden] {
+  display: none;
+}
+
+.pdf-drawer-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.15rem 0 0.6rem;
+  background: var(--surface);
+}
+
+@keyframes pdf-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+
+.pdf-drawer .pdf-page {
+  padding: 0;
+}
+
+.pdf-drawer .pdf-head h1 {
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+}
+
+/* The drawer is viewport-wide, so the workbench's own breakpoints still apply;
+   these only tighten the padding it would have on a page. */
+.pdf-drawer .pdf-drop {
+  padding: 2.2rem 1.2rem;
+}
+
+.pdf-drawer .pdf-guides {
+  margin-top: 1.4rem;
+}
+
+/* ---------- PDF guides (the old task pages) ---------- */
+
+.pdf-guides {
+  border-top: 1px solid var(--hairline);
+  padding-top: 1.2rem;
+}
+
+.pdf-guides h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.pdf-guides-lede {
+  margin: 0.35rem 0 0.85rem;
+  max-width: 46rem;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.pdf-guide-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 0.5rem;
+}
+
+.pdf-guide {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  padding: 0 0.8rem;
+}
+
+.pdf-guide summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pdf-guide summary::-webkit-details-marker {
+  display: none;
+}
+
+.pdf-guide-title {
+  font-size: 0.84rem;
+  font-weight: 550;
+  color: var(--ink);
+}
+
+.pdf-guide-meta {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--ink-faint);
+}
+
+.pdf-guide[open] summary {
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 0.7rem;
+}
+
+.pdf-guide-lede,
+.pdf-guide-fine,
+.pdf-guide-faq p {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.pdf-guide-lede {
+  margin: 0 0 0.6rem;
+}
+
+.pdf-guide-steps,
+.pdf-guide-limits {
+  margin: 0 0 0.7rem;
+  padding-left: 1.15rem;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.pdf-guide-steps li,
+.pdf-guide-limits li {
+  margin-bottom: 0.25rem;
+}
+
+.pdf-guide-fine {
+  margin: 0 0 0.55rem;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+
+.pdf-guide-faq {
+  border-top: 1px solid var(--hairline);
+}
+
+.pdf-guide-faq summary {
+  padding: 0.45rem 0;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.pdf-guide-faq p {
+  margin: 0 0 0.55rem;
+}
+
+@media (max-width: 760px) {
+  .pdf-drawer {
+    width: 100vw;
+    border-left: 0;
+  }
+
+  .pdf-guide-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-drawer {
+    animation: none;
+  }
+}

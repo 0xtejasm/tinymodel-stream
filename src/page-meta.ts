@@ -9,10 +9,10 @@ export interface PageMeta {
  * and another in the raw response.
  */
 export const PAGE_META = {
-  playground: {
-    title: 'Playground · tinymodel.stream',
+  home: {
+    title: 'tinymodel.stream · chat with a tiny model, on your device',
     description:
-      'Chat with tiny language models that run entirely in your browser - no server, no API key.',
+      'A tiny language model and a PDF workbench, running entirely in your browser - no server, no API key, no upload.',
   },
   about: {
     title: 'How it works · tinymodel.stream',
@@ -27,11 +27,6 @@ export const PAGE_META = {
   changelog: {
     title: 'Changelog · tinymodel.stream',
     description: 'What shipped on tinymodel.stream, from the repository history.',
-  },
-  pdf: {
-    title: 'PDF · tinymodel.stream',
-    description:
-      'Read, redact and rearrange PDFs in your browser. OCRia-nano OCR runs locally; files are never uploaded.',
   },
   privacy: {
     title: 'Privacy · tinymodel.stream',

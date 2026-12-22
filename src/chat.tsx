@@ -15,6 +15,7 @@ export interface ChatCallbacks {
   onCopy: (text: string) => void;
   onEvaluate: (prompt: string, reply: string, vote: 'up' | 'down') => void;
   onRegenerate: () => void;
+  onPdfTools: () => void;
 }
 
 export interface ChatHandle {
@@ -94,6 +95,16 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
                 </button>
               )}
             </For>
+          </div>
+          <div class="empty-pdf">
+            <span class="empty-pdf-label">Or work on a document</span>
+            <button type="button" class="empty-pdf-btn" onClick={() => callbacks.onPdfTools()}>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.5 11.5 12 20a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.9 1.9 0 0 1-2.6-2.6l7.7-7.7" />
+              </svg>
+              <span>PDF tools</span>
+              <span class="empty-pdf-note">redact, OCR, split · never uploaded</span>
+            </button>
           </div>
         </div>
       </Show>

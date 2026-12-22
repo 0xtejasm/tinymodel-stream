@@ -76,31 +76,24 @@ async function visit(page, path, errors) {
   return response;
 }
 
+/* A first visit opens the Local model sheet over the conversation, exactly as
+   a visitor sees it. Close it before reaching for the chat's own controls. */
+async function dismissModelSheet(page) {
+  if (await page.isVisible('#model-scrim')) {
+    await page.locator('#close-model-sheet').click();
+    await page.waitForSelector('#model-scrim', { state: 'hidden', timeout: 5000 });
+  }
+}
+
 /* ---------- routes ---------- */
 
 const routes = [
-  ['/', 'Tiny models, real numbers.', 200],
-  ['/playground', 'Playground', 200],
+  ['/', 'Chat', 200],
   ['/models/HuggingFaceTB/SmolLM2-135M-Instruct', 'SmolLM2', 200],
   ['/about', 'How it works', 200],
   ['/cookbook', 'Prompt cookbook', 200],
   ['/changelog', 'Changelog', 200],
-  ['/pdf', 'Your PDFs stay on your device.', 200],
   ['/privacy', 'Privacy, in plain words', 200],
-  ['/tasks', 'PDF tasks that never upload the file', 200],
-  ['/tasks/redact-pdf', 'Redact a PDF without uploading it', 200],
-  ['/tasks/ocr-scanned-pdf', 'OCR a scanned PDF in your browser', 200],
-  ['/tasks/extract-text-from-pdf', 'Extract text from a PDF locally', 200],
-  ['/tasks/read-pdf-offline', 'Read a PDF offline in your browser', 200],
-  ['/tasks/split-pdf-pages', 'Split a PDF or export selected pages', 200],
-  ['/tasks/remove-pdf-pages', 'Remove pages from a PDF', 200],
-  ['/tasks/rotate-pdf-pages', 'Rotate and reorder PDF pages', 200],
-  ['/tasks/extract-pdf-pages', 'Extract pages from a PDF', 200],
-  ['/tasks/ocr-invoice-offline', 'OCR an invoice offline', 200],
-  ['/tasks/redact-pdf-court-filing', 'Redact a PDF for a court filing', 200],
-  ['/tasks/flatten-pdf-before-sharing', 'Flatten a PDF before sharing', 200],
-  ['/tasks/remove-pdf-metadata', 'Remove PDF metadata without uploading it', 200],
-  ['/tasks/does-not-exist', 'not found', 404],
   ['/does-not-exist', 'not found', 404],
 ];
 
@@ -126,6 +119,28 @@ for (const [route, expected, status = 200] of routes) {
     eq(`${route} has no unexpected console errors`, unexpected, []);
   }
   await context.close();
+}
+
+/* Old page URLs live on as redirects. The Worker answers 301 in production;
+   vite preview has no Worker, so it serves the shell and the client redirect
+   runs. Assert the status only where the Worker is actually in front. */
+{
+  for (const [route, target] of [
+    ['/playground', '/'],
+    ['/pdf', '/'],
+    ['/tasks', '/'],
+    ['/tasks/redact-pdf', '/'],
+    ['/playground?model=abc', '/?model=abc'],
+  ]) {
+    const response = await fetch(`${BASE}${route}`, { redirect: 'manual' });
+    eq(`${route} is a 301`, response.status, 301);
+    eq(
+      `${route} redirects to the chat`,
+      new URL(response.headers.get('location') ?? '', BASE).pathname +
+        new URL(response.headers.get('location') ?? '', BASE).search,
+      target,
+    );
+  }
 }
 
 /* ---------- the suite names a failed asset, and the page retries once ---------- */
@@ -184,101 +199,59 @@ for (const [route, expected, status = 200] of routes) {
   await context.close();
 }
 
-/* ---------- local task pages ---------- */
+/* ---------- one chat page, PDF drawer, and the task guides ---------- */
 
 {
-  const titles = new Set();
-  for (const [route, needle] of [
-    ['/tasks/redact-pdf', 'Redact a PDF'],
-    ['/tasks/ocr-scanned-pdf', 'OCR a scanned PDF'],
-    ['/tasks/extract-text-from-pdf', 'Extract text from a PDF'],
-    ['/tasks/read-pdf-offline', 'Read a PDF offline'],
-    ['/tasks/split-pdf-pages', 'Split a PDF'],
-    ['/tasks/remove-pdf-pages', 'Remove pages from a PDF'],
-    ['/tasks/rotate-pdf-pages', 'Rotate and reorder PDF pages'],
-    ['/tasks/extract-pdf-pages', 'Extract pages from a PDF'],
-    ['/tasks/ocr-invoice-offline', 'OCR an invoice offline'],
-    ['/tasks/redact-pdf-court-filing', 'Redact a PDF for a court filing'],
-    ['/tasks/flatten-pdf-before-sharing', 'Flatten a PDF before sharing'],
-    ['/tasks/remove-pdf-metadata', 'Remove PDF metadata without uploading it'],
-  ]) {
-    const { context, page, errors } = await open();
-    const engineRequests = [];
-    page.on('request', (request) => {
-      const url = request.url();
-      if (url.includes('huggingface.co') || url.includes('assets.tinymodel.stream')) {
-        engineRequests.push(url);
-      }
-    });
-    await visit(page, route, errors);
-    const title = await page.title();
-    includes(`${route} title`, title, needle);
-    titles.add(title);
-    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-    eq(`${route} canonical`, canonical, `https://tinymodel.stream${route}`);
-    const description =
-      (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
-    ok(`${route} has a description`, description.length > 80, description);
-    eq(`${route} loads no model or engine`, engineRequests, []);
-    const cta = await page.locator('.task-actions a.btn').first().getAttribute('href');
-    const slug = route.replace('/tasks/', '');
-    eq(`${route} opens the PDF tool with its job`, cta, `/pdf?job=${slug}`);
-    const jsonld = (await page.locator('script#task-jsonld').textContent()) ?? '';
-    includes(`${route} FAQ structured data`, jsonld, 'FAQPage');
-    eq(`${route} has one FAQ script, not two`, await page.locator('script#task-jsonld').count(), 1);
-    await context.close();
-  }
-  eq('task page titles are unique', titles.size, 12);
-
-  // The task CTA carries its slug into /pdf, and the tool names the job back.
-  {
-    const { context, page, errors } = await open();
-    await visit(page, '/pdf?job=redact-pdf', errors);
-    const banner = (await page.locator('.pdf-job').textContent()) ?? '';
-    includes('pdf: job banner names the task', banner, 'Redact a PDF without uploading it');
-    includes('pdf: job banner names the first step', banner, 'First step:');
-    eq(
-      'pdf: job banner links back to the task',
-      await page.locator('.pdf-job a').getAttribute('href'),
-      '/tasks/redact-pdf',
-    );
-    await page.locator('input[type=file]').setInputFiles(fixture('text.pdf'));
-    await page.waitForSelector('.pdf-file', { timeout: 10000 });
-    eq(
-      'pdf: job banner steps aside once a file is open',
-      await page.locator('.pdf-job').count(),
-      0,
-    );
-    await context.close();
-  }
-
-  {
-    const { context, page, errors } = await open();
-    await visit(page, '/pdf?job=not-a-real-task', errors);
-    eq('pdf: an unknown job shows no banner', await page.locator('.pdf-job').count(), 0);
-    await context.close();
-  }
-
   const { context, page, errors } = await open();
-  await visit(page, '/tasks', errors);
-  eq('/tasks lists twelve tasks', await page.locator('.task-card').count(), 12);
-  const links = await page
-    .locator('.task-card')
-    .evaluateAll((items) => items.map((item) => item.getAttribute('href')));
-  ok(
-    '/tasks links every task',
-    links.length === 12 &&
-      links.every((href) => typeof href === 'string' && href.startsWith('/tasks/')),
-    links.join(', '),
+  await visit(page, '/', errors);
+  eq('one page: chat is the page', await page.isVisible('#playground'), true);
+  eq('one page: PDF drawer starts closed', await page.isVisible('#pdf-drawer'), false);
+
+  await dismissModelSheet(page);
+  await page.locator('#rail-pdf').click();
+  await page.waitForSelector('.pdf-guide', { timeout: 10000 });
+  eq('one page: the drawer opens', await page.isVisible('#pdf-drawer'), true);
+  eq('one page: twelve task guides', await page.locator('.pdf-guide').count(), 12);
+  const guideText = (await page.locator('.pdf-guide').first().textContent()) ?? '';
+  includes('one page: a guide carries its steps', guideText, 'Redact a PDF without uploading it');
+  includes(
+    'one page: a guide names the engine cost',
+    (await page.locator('.pdf-drawer').textContent()) ?? '',
+    'The first visit downloads the reader engine',
   );
-  eq('/tasks has no console errors', errors, []);
+  includes(
+    'one page: the drawer states the caps',
+    (await page.locator('.pdf-drop-note').textContent()) ?? '',
+    'up to 60 MB, 400 pages',
+  );
+  eq('one page: no console errors', errors, []);
+
+  await page.locator('#close-pdf').click();
+  eq('one page: the drawer closes', await page.isVisible('#pdf-drawer'), false);
+
+  // The composer attaches a PDF and the same drawer takes it.
+  await page.locator('#open-pdf').click({ trial: true });
+  await page.locator('#pdf-file').setInputFiles(fixture('text.pdf'));
+  await page.waitForSelector('.pdf-file', { timeout: 15000 });
+  includes(
+    'one page: the attached file is summarized',
+    (await page.locator('.pdf-file').textContent()) ?? '',
+    '3 pages',
+  );
+  eq('one page: guides step aside once a file is open', await page.locator('.pdf-guide').count(), 0);
+  includes(
+    'one page: export panel states the new file carries no document fields',
+    (await page.locator('.pdf-export-panel').textContent()) ?? '',
+    'no Title, Author, Subject, Keywords, Producer, Creator or dates',
+  );
+  eq('one page: no weights fetched by the drawer', await page.evaluate(() => performance.getEntriesByType('resource').filter((entry) => /huggingface\.co/.test(entry.name)).length), 0);
   await context.close();
 }
 
 /* ---------- no analytics beacon ---------- */
 
 {
-  for (const route of ['/', '/tasks/redact-pdf']) {
+  for (const route of ['/']) {
     const { context, page, errors } = await open();
     const beaconRequests = [];
     page.on('request', (request) => {
@@ -307,7 +280,7 @@ for (const [route, expected, status = 200] of routes) {
   const workerSource = await readFile(new URL('../src/worker.ts', import.meta.url), 'utf8');
   const ortVersion = /const ORT_VERSION = '([^']+)'/.exec(workerSource)?.[1];
   ok('csp: ORT version is declared', Boolean(ortVersion));
-  for (const route of ['/playground', '/pdf']) {
+  for (const route of ['/']) {
     const { context, page, errors } = await open();
     const response = await visit(page, route, errors);
     const meta =
@@ -379,7 +352,7 @@ for (const [route, expected, status = 200] of routes) {
   page.on('request', (request) => {
     if (/huggingface\.co|\.wasm|cdn\.jsdelivr/.test(request.url())) weightRequests.push(request.url());
   });
-  await visit(page, '/', errors);
+  await visit(page, '/about', errors);
   eq('landing: catalog cards', await page.locator('.catalog-card').count(), 8);
 
   const search = page.locator('#catalog-search');
@@ -432,7 +405,7 @@ for (const [route, expected, status = 200] of routes) {
   await page.locator('#catalog-clear').click();
   await page.waitForTimeout(150);
   eq('landing: clear filters restores cards', await page.locator('.catalog-card').count(), 8);
-  eq('landing: playground hidden', await page.isVisible('#playground'), false);
+  eq('about: chat hidden', await page.isVisible('#playground'), false);
   eq('landing: no weights fetched', weightRequests, []);
   await context.close();
 }
@@ -483,7 +456,7 @@ for (const [route, expected, status = 200] of routes) {
   page.on('request', (request) => {
     if (/huggingface\.co/.test(request.url())) weightRequests.push(request.url());
   });
-  await visit(page, '/playground', errors);
+  await visit(page, '/', errors);
   await page.waitForSelector('#load-gate', { state: 'visible', timeout: 15000 });
   ok('gate: download button disabled before consent', await page.locator('#load').isDisabled());
   const gateText = (await page.locator('#load-gate').textContent()) ?? '';
@@ -556,7 +529,7 @@ for (const [route, expected, status = 200] of routes) {
     );
   });
 
-  await visit(page, '/playground', errors);
+  await visit(page, '/', errors);
   const dismissModelSheet = async () => {
     if (await page.locator('#close-model-sheet').isVisible()) {
       await page.locator('#close-model-sheet').click();
@@ -691,14 +664,17 @@ for (const [route, expected, status = 200] of routes) {
     if (/liteparse|huggingface\.co|\.wasm/.test(request.url())) engineRequests.push(request.url());
   });
 
-  const response = await visit(page, '/pdf', errors);
-  eq('/pdf returns 200', response?.status(), 200);
+  const response = await visit(page, '/', errors);
+  eq('pdf: the chat answers 200', response?.status(), 200);
+  await dismissModelSheet(page);
+  await page.locator('#rail-pdf').click();
+  await page.waitForSelector('.pdf-drop-note', { timeout: 10000 });
   includes(
     'pdf: the drop note states both caps before a file is chosen',
     await page.locator('.pdf-drop-note').textContent(),
     'up to 60 MB, 400 pages',
   );
-  await page.locator('input[type=file]').setInputFiles(fixture('text.pdf'));
+  await page.locator('#pdf-root input[type=file]').setInputFiles(fixture('text.pdf'));
   await page.waitForFunction(() => document.querySelectorAll('.pdf-page-card').length === 3, null, { timeout: 20000 });
   eq('pdf: three thumbnails', await page.locator('.pdf-page-card').count(), 3);
   includes('pdf: file summary shows page count', await page.locator('.pdf-file').textContent(), '3 pages');
@@ -710,7 +686,7 @@ for (const [route, expected, status = 200] of routes) {
   eq('pdf: engine not fetched before consent', engineRequests, []);
 
   await page.getByRole('button', { name: 'Rotate page right' }).click();
-  await page.getByRole('button', { name: 'Redact' }).click();
+  await page.getByRole('button', { name: 'Redact', exact: true }).click();
   const layer = page.locator('.pdf-redact-layer');
   const box = await layer.boundingBox();
   ok('pdf: redaction layer is present', Boolean(box));
@@ -840,9 +816,10 @@ for (const [route, expected, status = 200] of routes) {
   await page.keyboard.press('Shift+/');
   await page.waitForSelector('#shortcuts', { state: 'detached', timeout: 4000 });
   ok('shortcuts: ? toggles the map closed', true);
-  await page.locator('#shortcuts-open').click();
+  await dismissModelSheet(page);
+  await page.locator('#rail-shortcuts').click();
   await page.waitForSelector('#shortcuts', { state: 'visible', timeout: 4000 });
-  ok('shortcuts: footer button opens the map', true);
+  ok('shortcuts: the rail button opens the map', true);
   await page.keyboard.press('Escape');
   await page.waitForSelector('#shortcuts', { state: 'detached', timeout: 4000 });
   eq('shortcuts: no console errors', errors, []);
@@ -853,7 +830,7 @@ for (const [route, expected, status = 200] of routes) {
 
 {
   const { context, page, errors } = await open({ width: 360, height: 780 });
-  await visit(page, '/playground', errors);
+  await visit(page, '/', errors);
   // On a first visit the Local sheet opens over the conversation.
   const closeSheet = page.locator('#close-model-sheet');
   if (await closeSheet.isVisible()) await closeSheet.click();
@@ -887,25 +864,10 @@ for (const [route, expected, status = 200] of routes) {
 
 const overflowRoutes = [
   '/',
-  '/pdf',
-  '/playground',
-  '/tasks',
   '/about',
   '/cookbook',
   '/privacy',
   '/changelog',
-  '/tasks/redact-pdf',
-  '/tasks/ocr-scanned-pdf',
-  '/tasks/extract-text-from-pdf',
-  '/tasks/read-pdf-offline',
-  '/tasks/split-pdf-pages',
-  '/tasks/remove-pdf-pages',
-  '/tasks/rotate-pdf-pages',
-  '/tasks/extract-pdf-pages',
-  '/tasks/ocr-invoice-offline',
-  '/tasks/redact-pdf-court-filing',
-  '/tasks/flatten-pdf-before-sharing',
-  '/tasks/remove-pdf-metadata',
   '/models/HuggingFaceTB/SmolLM2-135M-Instruct',
 ];
 
@@ -1004,74 +966,6 @@ for (const width of [320, 360, 768]) {
 
   /* Prerendered routes: what a crawler sees without running JavaScript. */
   const raw = async (path) => (await fetch(`${BASE}${path}`)).text();
-  const rawTaskRoutes = [
-    ['/tasks/redact-pdf', 'Redact a PDF without uploading it · tinymodel.stream'],
-    ['/tasks/ocr-scanned-pdf', 'OCR a scanned PDF in your browser · tinymodel.stream'],
-    ['/tasks/extract-text-from-pdf', 'Extract text from a PDF locally · tinymodel.stream'],
-    ['/tasks/read-pdf-offline', 'Read a PDF offline in your browser · tinymodel.stream'],
-    ['/tasks/split-pdf-pages', 'Split a PDF or export selected pages · tinymodel.stream'],
-    ['/tasks/remove-pdf-pages', 'Remove pages from a PDF · tinymodel.stream'],
-    ['/tasks/rotate-pdf-pages', 'Rotate and reorder PDF pages · tinymodel.stream'],
-    ['/tasks/extract-pdf-pages', 'Extract pages from a PDF · tinymodel.stream'],
-    ['/tasks/ocr-invoice-offline', 'OCR an invoice offline · tinymodel.stream'],
-    ['/tasks/redact-pdf-court-filing', 'Redact a PDF for a court filing · tinymodel.stream'],
-    ['/tasks/flatten-pdf-before-sharing', 'Flatten a PDF before sharing · tinymodel.stream'],
-    ['/tasks/remove-pdf-metadata', 'Remove PDF metadata without uploading it · tinymodel.stream'],
-  ];
-
-  const taskIndexHtml = await raw('/tasks');
-  includes('static: /tasks raw title', taskIndexHtml, `<title>Local PDF tasks · tinymodel.stream</title>`);
-  includes(
-    'static: /tasks raw canonical',
-    taskIndexHtml,
-    'rel="canonical" href="https://tinymodel.stream/tasks"',
-  );
-  includes('static: /tasks raw structured data', taskIndexHtml, '"@type":"CollectionPage"');
-  eq(
-    'static: /tasks raw body lists twelve tasks',
-    (taskIndexHtml.match(/class="task-card"/g) ?? []).length,
-    12,
-  );
-
-  for (const [route, title] of rawTaskRoutes) {
-    const html = await raw(route);
-    includes(`static: ${route} raw title`, html, `<title>${title}</title>`);
-    includes(
-      `static: ${route} raw canonical`,
-      html,
-      `rel="canonical" href="https://tinymodel.stream${route}"`,
-    );
-    includes(`static: ${route} raw FAQ structured data`, html, '"@type":"FAQPage"');
-    includes(`static: ${route} raw body`, html, '<h1 class="detail-name">');
-    ok(
-      `static: ${route} is not canonicalised to the homepage`,
-      !html.includes('rel="canonical" href="https://tinymodel.stream/"'),
-    );
-  }
-
-  /* The metadata page must be reachable from the pages that mention
-     metadata, and it must point back at them. */
-  {
-    const metadata = await raw('/tasks/remove-pdf-metadata');
-    const siblings = [
-      'flatten-pdf-before-sharing',
-      'redact-pdf',
-      'redact-pdf-court-filing',
-    ];
-    for (const slug of siblings) {
-      includes(
-        `link: the metadata page points at /tasks/${slug}`,
-        metadata,
-        `href="/tasks/${slug}"`,
-      );
-      includes(
-        `link: /tasks/${slug} points back at the metadata page`,
-        await raw(`/tasks/${slug}`),
-        'href="/tasks/remove-pdf-metadata"',
-      );
-    }
-  }
-
   const rawModelRoutes = [
     ['/models/HuggingFaceTB/SmolLM2-135M-Instruct', 'SmolLM2 135M'],
     ['/models/HuggingFaceTB/SmolLM2-360M-Instruct', 'SmolLM2 360M'],
@@ -1094,9 +988,8 @@ for (const width of [320, 360, 768]) {
     includes(`static: ${route} raw body`, html, `<h1 class="detail-name">${name}</h1>`);
   }
 
-  /* The related lists are the only cross-links between task pages. An orphan
-     is reachable only through /tasks; a self-link or a typo is a dead link in
-     the same slot. */
+  /* The task guides are rendered from the same related lists. Keep the data
+     self-consistent even though the guides now live inside the PDF drawer. */
   {
     const slugs = new Set(TASKS.map((task) => task.slug));
     const unresolved = TASKS.flatMap((task) =>
@@ -1126,11 +1019,10 @@ for (const width of [320, 360, 768]) {
   }
 
   const rawStaticRoutes = [
-    ['/playground', 'Playground · tinymodel.stream', '<h1 class="visually-hidden">Playground</h1>'],
+    ['/', 'tinymodel.stream · chat with a tiny model, on your device', '<h1 class="visually-hidden">Chat</h1>'],
     ['/about', 'How it works · tinymodel.stream', '<h1 class="detail-name">How it works</h1>'],
     ['/cookbook', 'Prompt cookbook · tinymodel.stream', '<h1 class="detail-name">Prompt cookbook</h1>'],
     ['/changelog', 'Changelog · tinymodel.stream', '<h1 class="detail-name">Changelog</h1>'],
-    ['/pdf', 'PDF · tinymodel.stream', '<h1 class="detail-name">Your PDFs stay on your device.</h1>'],
     ['/privacy', 'Privacy · tinymodel.stream', '<h1>Privacy, in plain words</h1>'],
     ['/terms', 'Terms · tinymodel.stream', '<h1>Terms, in plain words</h1>'],
   ];
@@ -1143,10 +1035,12 @@ for (const width of [320, 360, 768]) {
       `rel="canonical" href="https://tinymodel.stream${route}"`,
     );
     includes(`static: ${route} raw body`, html, body);
-    ok(
-      `static: ${route} is not canonicalised to the homepage`,
-      !html.includes('rel="canonical" href="https://tinymodel.stream/"'),
-    );
+    if (route !== '/') {
+      ok(
+        `static: ${route} is not canonicalised to the homepage`,
+        !html.includes('rel="canonical" href="https://tinymodel.stream/"'),
+      );
+    }
   }
 
   {
@@ -1158,12 +1052,6 @@ for (const width of [320, 360, 768]) {
     );
     includes('static: /about names the proof command', about, 'npm run proof');
   }
-
-  includes(
-    'static: /pdf raw body states the clean export',
-    await raw('/pdf'),
-    'no Title, Author, Subject, Keywords, Producer, Creator or dates',
-  );
 
   {
     const terms = await raw('/terms');
@@ -1195,7 +1083,7 @@ for (const width of [320, 360, 768]) {
   includes('static: 404 has its own title', missingHtml, '<title>Page not found · tinymodel.stream</title>');
   includes('static: 404 is noindex', missingHtml, 'name="robots" content="noindex, follow"');
   ok('static: 404 has no canonical', !missingHtml.includes('rel="canonical"'));
-  includes('static: 404 links to the task index', missingHtml, 'href="/tasks"');
+  includes('static: 404 links back to the chat', missingHtml, 'href="/"');
 
   const favicon = await fetch(`${BASE}/favicon.ico`);
   eq('static: /favicon.ico answers 200', favicon.status, 200);
@@ -1209,29 +1097,26 @@ for (const width of [320, 360, 768]) {
       faviconBytes[3] === 0,
     `${faviconBytes.length} bytes`,
   );
-  eq(
-    'static: unknown task route is a real 404',
-    (await fetch(`${BASE}/tasks/does-not-exist`)).status,
-    404,
-  );
+  {
+    const unknown = await fetch(`${BASE}/tasks/does-not-exist`, { redirect: 'manual' });
+    eq('static: unknown task route redirects too', unknown.status, 301);
+  }
 
   const sitemap = await raw('/sitemap.xml');
-  includes('static: sitemap lists task routes', sitemap, 'https://tinymodel.stream/tasks/redact-pdf');
   includes(
     'static: sitemap lists model routes',
     sitemap,
     'https://tinymodel.stream/models/HuggingFaceTB/SmolLM2-135M-Instruct',
   );
-  eq('static: sitemap lists every route', (sitemap.match(/<loc>/g) ?? []).length, 29);
+  eq('static: sitemap lists every route', (sitemap.match(/<loc>/g) ?? []).length, 14);
 
   /* The count alone cannot catch a duplicate that hides a missing route. Build
      the expected set from the same sources the prerenderer reads. */
   {
     const SITE = 'https://tinymodel.stream';
-    const staticPaths = ['/', '/tasks', ...Object.keys(PAGE_META).map((key) => `/${key}`)];
+    const staticPaths = Object.keys(PAGE_META).map((key) => (key === 'home' ? '/' : `/${key}`));
     const expected = new Set([
       ...staticPaths.map((path) => `${SITE}${path}`),
-      ...TASKS.map((task) => `${SITE}/tasks/${task.slug}`),
       ...MODELS.map((model) => `${SITE}/models/${model.id}`),
     ]);
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);

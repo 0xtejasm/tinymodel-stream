@@ -38,27 +38,12 @@ if (!executablePath) {
 
 const routes = [
   '/',
-  '/playground',
   '/models/HuggingFaceTB/SmolLM2-135M-Instruct',
   '/about',
   '/cookbook',
   '/changelog',
-  '/pdf',
   '/privacy',
   '/terms',
-  '/tasks',
-  '/tasks/redact-pdf',
-  '/tasks/ocr-scanned-pdf',
-  '/tasks/extract-text-from-pdf',
-  '/tasks/read-pdf-offline',
-  '/tasks/split-pdf-pages',
-  '/tasks/remove-pdf-pages',
-  '/tasks/rotate-pdf-pages',
-  '/tasks/extract-pdf-pages',
-  '/tasks/ocr-invoice-offline',
-  '/tasks/redact-pdf-court-filing',
-  '/tasks/flatten-pdf-before-sharing',
-  '/tasks/remove-pdf-metadata',
   '/does-not-exist',
 ];
 const themes = ['dark', 'light'];

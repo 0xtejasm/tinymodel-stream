@@ -69,7 +69,7 @@ function About() {
           <dd>
             These are 135M-1.1B parameter models, not frontier systems. They invent facts, are
             weak at math and long documents, and don’t know recent events. The
-            <a href="/#limits">honest limits</a> section spells this out.
+            <a href="/about#limits">honest limits</a> section spells this out.
           </dd>
         </div>
         <div>

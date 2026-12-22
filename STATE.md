@@ -5,6 +5,37 @@ the live site before believing it.
 
 _Last updated: 2026-12-22._
 
+## One-page restructure (2026-12-22, owner-directed)
+
+Three top-level surfaces became one. `/playground`, `/pdf`, `/tasks` and
+`/tasks/*` answer a Worker 301 to `/` (query preserved), and the chat at `/` is
+the product. The composer's paperclip and drag-and-drop open a right-side drawer
+with the existing PDF workbench; the twelve task guides render inside it as
+collapsed `<details>`, so the guidance survives without twelve URLs. The job
+banner and the `?job=` CTA are deleted with the routes.
+
+What moved:
+
+- The model catalog, why and limits are now sections of `/about` (`#models`,
+  `#why`, `#limits`). The topbar says Models → `/about#models`, and the sidebar
+  footer carries PDF tools, About & models, Privacy, Terms and Shortcuts.
+- `PAGE_META` has `home` instead of `playground`/`pdf`; the home title is
+  "tinymodel.stream · chat with a tiny model, on your device".
+- The prerenderer writes `/` (the chat shell), `/about`, `/cookbook`,
+  `/changelog`, `/privacy`, `/terms`, eight model pages and a 404. The sitemap
+  is 14 URLs: six static routes plus eight model pages.
+- `vite.config.ts` mirrors the 301s in preview, so the tests see production's
+  contract rather than a missing file. The Worker redirect runs before the
+  static binding (`run_worker_first` now lists the legacy paths).
+- The manifest starts at `/`, and the old footer/shortcut references point at
+  the chat or the rail.
+
+Verification on this host before deploy: `npm run verify` 269/269 fast checks
+plus axe clean on 8 routes × 2 themes and the shortcut map; `npm run
+verify:full` 15/15 full checks (model load, Stop, reload, follow-up, run
+inspector, OCRia through the drawer); Firefox 12/12 and WebKit 12/12. Live
+checks run after the deploy below.
+
 ## Live
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
@@ -55,9 +86,9 @@ _Last updated: 2026-12-22._
 
 The owner asked for the playground to feel like the chat product people already
 use, and for the content to stop being boxed into a narrow column. Shipped in
-`2fb90da2`:
+`2fb90da2`; the shape survived the 2026-12-22 merge onto `/`:
 
-- `/playground` is now a full-width two-pane app: a quiet 15.5rem history
+- The chat is a full-width two-pane app: a quiet 15.5rem history
   column and a reading/composer pane that fills the rest of `#app` (no 47rem
   cap). The earlier `margin-inline:auto` on the section was shrinking the whole
   playground to fit-content in the flex column; removing it is the actual fix.
@@ -75,7 +106,11 @@ The fast history test now dismisses the first-visit model dialog before touching
 the list (the scrim correctly blocks the page), and uses the sidebar's New chat
 control. No honesty copy, palette, logo, CSP, or download rule changed.
 
-## Latest increment (2026-12-22 pulse)
+## Previous increment (2026-12-22 pulse)
+
+Superseded by the one-page restructure: the `/pdf?job=` banner and the route it
+lived on are gone. Kept as the record of the last pulse before the owner changed
+the shape.
 
 On `/pdf?job=<slug>`, the job banner now steps aside as soon as a document is
 open: the first-step line was useful before choosing a file and became stale
@@ -86,26 +121,27 @@ appears; the banner text and link are still checked before that. Live
 `verify:full`, Firefox and WebKit were not re-run because the change is one
 conditional render around existing copy, not a model or PDF code path.
 
-`src/pdf.tsx` renders `<Show when={!doc() ? job() : null}>`, so the banner is
-replaced (not merely hidden) when `doc()` becomes truthy.
+The one-page restructure then removed the banner and the `/pdf` route entirely;
+`src/pdf.tsx` no longer reads `?job=`.
 
 ## Green
 
-- `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (515 local; 519 against
-  production, where the CSP header is also served) + axe on 24 routes × 2 themes
-  and the shortcut map × 2 themes (0 violations). Passed 2026-12-22.
-- `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
-  reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Last run
-  2026-12-18; not re-run since, because the last two pulses changed copy, routes
-  and the edge asset router, not the model or PDF code paths.
-- `npm run verify:firefox` — 16/16 in real Firefox: six routes answer 200 with no
-  console errors, `?` opens and Escape closes the shortcut map, and `/` and
-  `/playground` do not overflow at 360px. Passed 2026-12-18.
-- `npm run verify:webkit` — 16/16 in real WebKit 27.2 (Safari's engine), the same
-  checks against the same six routes. WebKit was installed on this host with
+- `npm run verify` — asset-archive and asset-upload self-tests, the 30-check
+  edge-worker routing suite, build, the fast browser suite (269 local; the live
+  count is recorded under Live above) + axe on 8 routes × 2 themes and the
+  shortcut map × 2 themes (0 violations). Passed 2026-12-22 on the one-page
+  build.
+- `npm run verify:full` — 269 fast + 15 full checks (real model load, Stop,
+  reload, follow-up, run inspector stages, OCRia on a scan opened from the PDF
+  drawer) + axe 0. Passed 2026-12-22.
+- `npm run verify:firefox` — 12/12 in real Firefox: `/`, `/about`, `/cookbook`
+  and a model page answer 200 with no console errors, `?` opens and Escape
+  closes the shortcut map, and `/` and `/about` do not overflow at 360px.
+  Passed 2026-12-22.
+- `npm run verify:webkit` — 12/12 in real WebKit 27.2 (Safari's engine), the same
+  checks against the same four routes. WebKit was installed on this host with
   `npx playwright-core install --with-deps webkit`; that command installs system
-  packages, so it is a host change, not a repo change. Passed 2026-12-18.
+  packages, so it is a host change, not a repo change. Passed 2026-12-22.
 - `scripts/wake.sh daily` — audit + verify + live 200s. Passed 2026-12-15.
 - `npm run metrics` — reads Cloudflare GraphQL edge aggregates and prints the
   engine-parser count, egress, ORT runtime loads and top routes. It now uses
@@ -133,10 +169,11 @@ replaced (not merely hidden) when `doc()` becomes truthy.
   posts stop with a 1.5 s watchdog. Covered by `npm run verify:full`.
 - Service worker registration failure is now non-fatal (private modes, embedded
   webviews).
-- **Conversation surface** — `/playground` is one 48rem column; the model card
-  lives in a Local sheet; the consent bar's measured height shrinks the
-  conversation so it never covers the composer. `verify:full` passed with it
-  (model load, Stop, reload, follow-up, OCRia); the live fast suite covers it.
+- **Conversation surface** — `/` is the chat: a 15.5rem history column on wide
+  screens, the reading/composer pane filling the rest, and a Local sheet for the
+  model card. The consent bar's measured height shrinks the conversation so it
+  never covers the composer. `verify:full` passed with it (model load, Stop,
+  reload, follow-up, OCRia through the drawer).
 - **Run inspector** — each finished answer shows a tok/s chip; expanding it
   lists only the stages the worker actually ran ("Read prompt", "Write reply"),
   their durations, the device and the artifact. The chat pipeline has no chunk
@@ -154,7 +191,7 @@ replaced (not merely hidden) when `doc()` becomes truthy.
   the 23.16 MB parser arrives as 7.70 MB and occupies 23.16 MB in Cache Storage;
   the 26.86 MB ORT runtime arrives as 5.75 MB. The PDF gate now shows
   "~15 MB" to download and "30 MB on disk" instead of calling 30 MB a download.
-- **On-device history rail** — `/playground` lists saved chats grouped Today /
+- **On-device history rail** — `/` lists saved chats grouped Today /
   7 days / Older, with rename, delete and New chat. It is a column on wide
   screens and a drawer under 900px. A chat is written only when an answer
   finishes, only if local history is on; delete removes the index record and its
@@ -163,8 +200,8 @@ replaced (not merely hidden) when `doc()` becomes truthy.
 - **No analytics beacon** — Cloudflare Web Analytics was being injected into
   browser HTML at the edge even though the app has no snippet. HTML responses
   now send `Cache-Control: no-transform`, which stops the injection, plus a
-  targeted CSP as a second lock. A browser load of `/`, `/playground`, `/pdf`,
-  a model page and a task page makes zero requests to `cloudflareinsights.com`
+  targeted CSP as a second lock. A browser load of `/`, `/about`, `/cookbook",
+  a model page and the PDF drawer makes zero requests to `cloudflareinsights.com`
   or `/cdn-cgi/rum`, and the suite fails if either returns. Compressible assets
   detach `no-transform` so JS/CSS/fonts keep zstd/Brotli. The CSP names
   `https://assets.tinymodel.stream` in `script-src` because ONNX Runtime is
@@ -188,21 +225,20 @@ replaced (not merely hidden) when `doc()` becomes truthy.
   and the command. A visitor can reproduce the privacy claim without cloning or
   trusting a screenshot.
 
-- **The sitemap is compared to the generated route set** — four checks build
-  the expected URLs from `PAGE_META` plus `/`, `/tasks`, every task slug and
-  every model id, then compare them to the parsed `<loc>` entries. They fail on
-  a duplicate, a missing route or an unknown URL; the old count of 29 could not
-  catch a duplicate hiding a missing page.
+- **The sitemap is compared to the generated route set** — checks build the
+  expected URLs from `PAGE_META` (home is `/`) and every model id, then compare
+  them to the parsed `<loc>` entries. They fail on a duplicate, a missing route
+  or an unknown URL; the count is 14 after the restructure, and a count alone
+  could not catch a duplicate hiding a missing page.
 
 - **The launch drafts and a runnable no-upload proof exist** — `LAUNCH.md`
   carries exact text for Show HN, r/privacy and r/pdf, each naming a real limit,
   plus a 30-second clip script and a “do not claim” list. `scripts/proof-no-upload.mjs`
-  (`npm run proof`) opens the live `/pdf`, selects a fixture, exports it, and
-  records any request carrying the name or a `%PDF` body, any POST/PUT to the
-  site's origin after the file is chosen, and any analytics beacon. Run on
-  2026-12-20 against production: 3 pages, 2,593-byte export, **0 document
-  requests, 0 analytics requests**. The script proves the requests the browser
-  made, not a negative about the browser.
+  (`npm run proof`) opens the live chat, opens the PDF drawer, selects a fixture,
+  exports it, and records any request carrying the name or a `%PDF` body, any
+  POST/PUT to the site's origin after the file is chosen, and any analytics
+  beacon. The script proves the requests the browser made, not a negative about
+  the browser.
 
 - **The two CSP copies cannot drift locally** — `tests/fast.mjs` reads
   `index.html` and `public/_headers`, extracts both `script-src` directives,
@@ -211,66 +247,63 @@ replaced (not merely hidden) when `doc()` becomes truthy.
   `_headers`, so before this check a meta-only edit could pass locally and
   break the deployed model import; the live suite caught it only after deploy.
 
-- **The clean-metadata fact is in the no-JS `/pdf` body too** — the
-  prerendered response now says every export is a new file with no Title,
-  Author, Subject, Keywords, Producer, Creator or dates, and that attachments
-  and annotations on copied pages may still come along. A raw-response check
-  asserts the sentence, so a crawler or a visitor without JavaScript sees the
-  same fact as the export panel.
+- **The clean-metadata fact lives in the export panel** — every export is a new
+  file with no Title, Author, Subject, Keywords, Producer, Creator or dates, and
+  attachments and annotations on copied pages may still come along. A fast
+  check reads the panel. With the task pages gone there is no no-JS copy of the
+  fact; the guides in the drawer carry it for anyone who opens the app.
 
-- **Both PDF caps are stated before a file is chosen** — `/pdf` enforces
-  60 MB and 400 pages, but the drop note named only the byte cap, so a small
-  500-page file failed after it was opened. The note now says “up to 60 MB,
-  400 pages”, and a fast check reads it before any file is selected.
+- **Both PDF caps are stated before a file is chosen** — the drawer enforces
+  60 MB and 400 pages, and the drop note says “up to 60 MB, 400 pages”. A fast
+  check reads it before any file is selected, from the chat or the rail.
 
-- **No task page is a link-graph orphan** — the twelve related lists now have
-  three static checks in `tests/fast.mjs`: every slug resolves, no page links to
-  itself, and every task is named by at least one other task. The audit found
-  one real orphan, `ocr-invoice-offline`; the OCR scan page now links to it (the
-  invoice page already linked back), so a crawler can reach it from a sibling as
-  well as from `/tasks`. The checks read `src/tasks.ts` directly.
+- **No task guide is a link-graph orphan** — the twelve related lists still have
+  three static checks in `tests/fast.mjs`: every slug resolves, no guide links
+  to itself, and every guide is named by at least one other. The checks read
+  `src/tasks.ts` directly, so the data stays consistent even though the guides
+  now render in the drawer.
 
-- **The export panel says what the new file does not carry** — under Export,
-  `/pdf` now states that every export is a new file with no document
-  information (no Title, Author, Subject, Keywords, Producer, Creator or
-  dates), and that attachments and annotations on copied pages may still come
-  along. A fast-suite check reads the panel and asserts the field list, so the
-  promise cannot drift from the clean-info export without failing.
+- **The export panel says what the new file does not carry** — under Export in
+  the drawer, every export is a new file with no document information (no
+  Title, Author, Subject, Keywords, Producer, Creator or dates), and
+  attachments and annotations on copied pages may still come along. A
+  fast-suite check reads the panel and asserts the field list, so the promise
+  cannot drift from the clean-info export without failing.
 
 - **Terms page, with the liability stated plainly** — `/terms` is prerendered,
   in the sitemap, in the footer and linked from `/privacy`. It says the tools
-  run in the tab, the playground model cannot execute commands on the device,
+  run in the tab, the chat model cannot execute commands on the device,
   model runs can overheat or crash a browser, data cost is the visitor's, and
   hardware damage, lost data and an incomplete redaction are named risks. It
   keeps mandatory consumer rights and says the page is not legal advice. Four
   raw-response checks assert those sentences and the footer link.
 
-- **Twelve local PDF task pages** — `/tasks` and one page per job: redact a
-  page, redact for a filing, flatten, remove document metadata, OCR a scan, OCR
-  an invoice, extract text, extract pages, remove pages, rotate and reorder,
-  split pages, read offline. Each page names its engine cost (or says none is
-  needed), states what it cannot do, carries FAQ structured data, and links to
-  the real tool. No page loads a model or engine on open. The twelve routes are
-  in the sitemap and the test suite proves unique titles, canonical URLs, no
-  engine requests, and no horizontal overflow at 320/360/768px. The metadata
-  page is linked both ways from the flatten, redact and court-filing pages, and
-  a raw-response check proves each direction.
-- **Crawlable model and task routes** — `scripts/prerender.mjs` writes a real
-  response for `/tasks`, all twelve task pages and all eight model pages. The raw
-  HTML carries the route's title, description, canonical, FAQ or
+- **Twelve local PDF guides, now in the drawer** — before 2026-12-22 these were
+  `/tasks` plus one page per job: redact a page, redact for a filing, flatten,
+  remove document metadata, OCR a scan, OCR an invoice, extract text, extract
+  pages, remove pages, rotate and reorder, split pages, read offline. Each named
+  its engine cost (or said none was needed), stated what it cannot do, and
+  linked to the real tool. The one-page restructure moved the same twelve
+  definitions into the PDF drawer as collapsed guides; `src/tasks.ts` still
+  holds them, and the fast suite checks every slug relation. The routes 301 to
+  `/` and are no longer in the sitemap.
+- **Crawlable model routes** — `scripts/prerender.mjs` writes a real response
+  for all eight model pages, plus `/` and the five secondary docs routes. The
+  raw HTML carries the route's title, description, canonical,
   `SoftwareApplication` JSON-LD and body copy; JavaScript re-renders the same
-  content over it. The sitemap is generated from the same data (29 URLs) at
+  content over it. The sitemap is generated from the same data (14 URLs) at
   build time, so it cannot drift from the catalog. `vite preview` maps clean
   URLs to the same `.html` files Cloudflare Assets serves.
-- **Every static route has its own HTML, and unknowns are real 404s** —
-  `scripts/prerender.mjs` now also writes `/playground`, `/about`, `/cookbook`,
-  `/changelog`, `/pdf`, `/privacy` and `404.html`. Page metadata lives in
-  `src/page-meta.ts`, and the privacy table and cookbook recipes live in shared
-  data modules, so the raw response and the app render from one source.
-  `wrangler.jsonc` uses `not_found_handling: "404-page"`: `/does-not-exist`
-  and `/tasks/does-not-exist` return HTTP 404 with a noindex page and no
-  canonical. Verified live (311/311) and each HTML response still sends
-  `no-transform`.
+- **Every live route has its own HTML, and unknowns are real 404s** —
+  `scripts/prerender.mjs` writes `/`, `/about`, `/cookbook`, `/changelog`,
+  `/privacy`, `/terms`, the eight model pages and `404.html`. Page metadata
+  lives in `src/page-meta.ts`, and the privacy table and cookbook recipes live
+  in shared data modules, so the raw response and the app render from one
+  source. `wrangler.jsonc` uses `not_found_handling: "404-page"`: an unknown
+  path returns HTTP 404 with a noindex page and no canonical. The legacy
+  `/playground`, `/pdf` and `/tasks/*` paths are the exception: the Worker
+  answers 301 before the static binding. Verified live and each HTML response
+  still sends `no-transform`.
 - **Trending, kept out of the product** — `npm run trending` writes
   `TRENDING.md` from Hugging Face's public API: ungated repos, known licenses,
   real artifacts. It is a curation worksheet; nothing in it is measured or
@@ -377,12 +410,13 @@ the memory if a run is missed.
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **The job banner repeats the engine cost for reader tasks** — on
-   `/pdf?job=ocr-scanned-pdf` (and the other `engine: 'reader'` tasks), add the
-   one-time engine size so the consent is visible before the gate.
-3. **The homepage gets the same full-width, familiar treatment** — the owner
-   asked for no wasted side space; `/` still uses a narrower reading column than
-   `/playground`. Decide the shape with the owner before changing it.
+2. **Keep the task guidance crawlable** — twelve guides now live only in the
+   drawer, so the old task pages' search intent lands on the chat. Decide with
+   the owner whether `/about` gets a PDF-tasks section or a prerendered text
+   page, and point the 301s at a useful anchor.
+3. **Check the restructure in Search Console** once connected: confirm the 301s
+   consolidate the old task-page signals and read any query still landing on
+   `/tasks/*` rather than guessing.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

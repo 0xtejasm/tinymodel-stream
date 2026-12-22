@@ -3,7 +3,7 @@ import { render } from 'solid-js/web';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import { openPdf, renderPage, renderThumbnail } from './pdf-render';
 import { downloadBlob, downloadPdf, type ExportPage, type RedactionBox } from './pdf-export';
-import { taskBySlug, type LocalTask } from './tasks';
+import { TASKS } from './tasks';
 import {
   allowPdfEngine,
   canUsePdfEngine,
@@ -117,14 +117,11 @@ function rotateBox(box: RedactionBox, direction: 90 | -90): RedactionBox {
   };
 }
 
-function PdfStudio() {
-  // A task page can carry its slug here; the banner names the job and the
-  // first step, so the visitor does not have to remember why they clicked.
-  const job = createMemo<LocalTask | null>(() => {
-    const slug = new URLSearchParams(window.location.search).get('job');
-    return slug ? taskBySlug(slug) ?? null : null;
-  });
+export interface PdfStudioHandle {
+  openFile: (file: File) => Promise<void>;
+}
 
+function PdfStudio(props: { compact?: boolean; onReady?: (handle: PdfStudioHandle) => void }) {
   const [doc, setDoc] = createSignal<LoadedDocument | null>(null);
   const [order, setOrder] = createSignal<number[]>([]);
   const [rotation, setRotation] = createSignal<Record<number, number>>({});
@@ -364,6 +361,8 @@ function PdfStudio() {
       setBusy('');
     }
   }
+
+  props.onReady?.({ openFile });
 
   async function fillThumbs(current: LoadedDocument): Promise<void> {
     const token = ++thumbToken;
@@ -678,24 +677,14 @@ function PdfStudio() {
 
   return (
     <div class="pdf-page">
-      <header class="pdf-head">
-        <h1>Your PDFs stay on your device.</h1>
-        <p class="pdf-lede">
-          Read the text, fix a scan with OCR, and change the pages: reorder, rotate, delete,
-          redact. The file is opened in this tab and never uploaded.
-        </p>
-        <p class="pdf-task-links">
-          <a href="/tasks">Step-by-step: redact, OCR, extract text, pull pages, rotate, remove or split →</a>
-        </p>
-      </header>
-
-      <Show when={!doc() ? job() : null}>
-        {(task) => (
-          <p class="pdf-job">
-            You came from <strong>{task().h1}</strong>. First step: {task().steps[0]}{' '}
-            <a href={`/tasks/${task().slug}`}>Full steps</a>
+      <Show when={!props.compact}>
+        <header class="pdf-head">
+          <h1>Your PDFs stay on your device.</h1>
+          <p class="pdf-lede">
+            Read the text, fix a scan with OCR, and change the pages: reorder, rotate, delete,
+            redact. The file is opened in this tab and never uploaded.
           </p>
-        )}
+        </header>
       </Show>
 
       <Show when={!doc()}>
@@ -744,6 +733,46 @@ function PdfStudio() {
             device.
           </p>
         </div>
+
+        <section class="pdf-guides" aria-labelledby="pdf-guides-title">
+          <h2 id="pdf-guides-title">Twelve PDF tasks, step by step</h2>
+          <p class="pdf-guides-lede">
+            The old task pages live here now. Open one to read the steps, then choose a file above;
+            every task runs in this tab.
+          </p>
+          <div class="pdf-guide-list">
+            <For each={TASKS}>
+              {(task) => (
+                <details class="pdf-guide">
+                  <summary>
+                    <span class="pdf-guide-title">{task.h1}</span>
+                    <span class="pdf-guide-meta">
+                      {task.engine === 'reader' ? 'reader engine' : 'no download'}
+                    </span>
+                  </summary>
+                  <p class="pdf-guide-lede">{task.lede}</p>
+                  <ol class="pdf-guide-steps">
+                    <For each={task.steps}>{(step) => <li>{step}</li>}</For>
+                  </ol>
+                  <p class="pdf-guide-fine">{task.engineNote}</p>
+                  <ul class="pdf-guide-limits">
+                    <For each={task.limits}>{(limit) => <li>{limit}</li>}</For>
+                  </ul>
+                  <div class="pdf-guide-faqs">
+                    <For each={task.faqs}>
+                      {(faq) => (
+                        <details class="pdf-guide-faq">
+                          <summary>{faq.q}</summary>
+                          <p>{faq.a}</p>
+                        </details>
+                      )}
+                    </For>
+                  </div>
+                </details>
+              )}
+            </For>
+          </div>
+        </section>
       </Show>
 
       <Show when={doc()}>
@@ -1341,8 +1370,24 @@ function PdfStudio() {
   );
 }
 
-export function renderPdfStudio(root: HTMLElement): void {
+export function renderPdfStudio(
+  root: HTMLElement,
+  options: { compact?: boolean } = {},
+): PdfStudioHandle {
   // A prerendered response may already occupy the root.
   root.replaceChildren();
-  render(() => <PdfStudio />, root);
+  let handle: PdfStudioHandle | null = null;
+  render(
+    () => (
+      <PdfStudio
+        compact={options.compact}
+        onReady={(created) => {
+          handle = created;
+        }}
+      />
+    ),
+    root,
+  );
+  if (!handle) throw new Error('pdf: studio did not mount');
+  return handle;
 }

@@ -6,12 +6,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **The job banner repeats the engine cost for reader tasks** — on
-   `/pdf?job=ocr-scanned-pdf` and the other `engine: 'reader'` tasks, add the
-   one-time engine size so the consent is visible before the gate.
-3. **The homepage gets the same full-width, familiar treatment** — the owner
-   asked for no wasted side space; `/` still reads in a narrower column than
-   `/playground`. Confirm the shape with the owner first.
+2. **Keep the task guidance crawlable** — the twelve PDF guides now live only
+   inside the drawer, so the old task pages' search entries have nothing to
+   land on. Decide with the owner whether `/about` carries a short PDF-tasks
+   section or a prerendered text page, and point the 301s at a useful anchor
+   instead of the bare chat.
+3. **Check the restructure in Search Console** once it is connected: the 301s
+   should consolidate the old task-page signals, and any query that still lands
+   on `/tasks/*` should be visible in the report rather than guessed at.
 
 ## later
 
@@ -20,6 +22,18 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 - Install Firefox and WebKit in CI (the workflows are still not on `main`).
 
 ## shipped
+
+- **One page: the chat, with PDF in a drawer** (2026-12-22, owner-directed) —
+  `/playground`, `/pdf`, `/tasks` and `/tasks/*` now 301 to `/`; the chat is the
+  page. The composer's paperclip and drag-and-drop open a right drawer with the
+  workbench, and the twelve task guides render there as collapsed details. The
+  model catalog, why and limits moved onto `/about`, the topbar and sidebar
+  links follow, the job banner and task CTA are gone, and the sitemap is the
+  static routes plus eight model pages. `index.html`, `main.ts`, `pdf.tsx`,
+  `chat.tsx`, `edge-worker.ts`, `wrangler.jsonc`, `vite.config.ts`, the
+  prerenderer and both suites changed. Local: fast 269/269, full 15/15,
+  Firefox 12/12, WebKit 12/12, axe 0 on 8 routes × 2 themes + the shortcut map.
+  Live check runs after deploy.
 
 - **The job banner steps aside once a file is open** (2026-12-22) — `/pdf` now
   replaces the first-step line with nothing once `doc()` is set, so a task CTA

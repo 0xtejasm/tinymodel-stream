@@ -1,4 +1,5 @@
-// Proof that opening and exporting a PDF in /pdf sends no request carrying it.
+// Proof that opening and exporting a PDF in the chat's PDF drawer sends no
+// request carrying it.
 //
 //   node scripts/proof-no-upload.mjs
 //   BASE_URL=http://127.0.0.1:4173 node scripts/proof-no-upload.mjs
@@ -60,11 +61,17 @@ page.on('request', (request) => {
   }
 });
 
-await page.goto(`${base}/pdf`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-await page.waitForSelector('input[type=file]', { timeout: 30000 });
+await page.goto(`${base}/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+// A first visit opens the Local model sheet; close it the way a visitor would.
+if (await page.isVisible('#model-scrim')) {
+  await page.locator('#close-model-sheet').click();
+  await page.waitForSelector('#model-scrim', { state: 'hidden', timeout: 10000 });
+}
+await page.locator('#rail-pdf').click();
+await page.waitForSelector('#pdf-root input[type=file]', { timeout: 30000 });
 
 fileChosen = true;
-await page.locator('input[type=file]').setInputFiles(fixturePath);
+await page.locator('#pdf-root input[type=file]').setInputFiles(fixturePath);
 await page.waitForFunction(
   () => document.querySelectorAll('.pdf-page-card').length === 3,
   null,

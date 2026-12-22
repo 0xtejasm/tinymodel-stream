@@ -14,18 +14,15 @@ import {
   saveConversation,
   type StoredMessage,
 } from './conversations';
-import { mountActivity, mountCatalog, mountHeroBoard } from './landing';
+import { mountCatalog } from './landing';
 import { mountInstall, mountPalette } from './palette';
 import { mountShortcuts } from './shortcuts';
 import { mountChatTop, mountModelTools } from './chat-controls';
 import { mountModelCard, type ModelOption } from './model-card';
 import { loadChangelog } from './changelog-data';
-import { mountLatestUpdate } from './latest-update';
 import { mountConsent } from './consent';
 import { renderPrivacyPage } from './privacy';
 import { renderTermsPage } from './terms';
-import { renderTasksPage } from './task-pages';
-import { TASK_INDEX_DESCRIPTION, TASK_INDEX_TITLE, taskBySlug } from './tasks';
 import { PAGE_META } from './page-meta';
 import { canStoreActivity, localCacheNames } from './consent-store';
 
@@ -78,39 +75,39 @@ const offlineBadge = document.querySelector<HTMLDivElement>('#offline-badge')!;
 const onboardingEl = document.querySelector<HTMLDivElement>('#onboarding')!;
 const dismissOnboardingBtn = document.querySelector<HTMLButtonElement>('#dismiss-onboarding')!;
 
-// The landing page, playground and model pages share one document; the URL
-// decides which one is shown. Unknown paths are served by the SPA fallback.
+// One page is the product: the chat at `/`. Legal and reference pages are
+// secondary routes. The old playground, PDF and task URLs are now redirects.
 const routePath = location.pathname.replace(/\/+$/, '');
-const isPlayground = routePath === '/playground';
+const isLegacy =
+  routePath === '/playground' ||
+  routePath === '/pdf' ||
+  routePath === '/tasks' ||
+  routePath.startsWith('/tasks/');
+if (isLegacy) {
+  // The Worker sends a 301 in production; this covers preview and any static
+  // host. Keep the query (it can carry a model or a prompt) and the hash.
+  location.replace(`/${location.search}${location.hash}`);
+}
+const isChat = routePath === '';
 const isAbout = routePath === '/about';
 const isCookbook = routePath === '/cookbook';
 const isChangelog = routePath === '/changelog';
 const isPrivacy = routePath === '/privacy';
 const isTerms = routePath === '/terms';
-const isPdf = routePath === '/pdf';
-const isTasksIndex = routePath === '/tasks';
-const taskSlug = routePath.startsWith('/tasks/')
-  ? decodeURIComponent(routePath.slice('/tasks/'.length))
-  : null;
-const task = taskSlug !== null ? taskBySlug(taskSlug) : undefined;
-const isTasks = isTasksIndex || task !== undefined;
 const modelDetailId = routePath.startsWith('/models/')
   ? decodeURIComponent(routePath.slice('/models/'.length))
   : null;
 const isNotFound =
-  !isPlayground &&
+  !isChat &&
   !isAbout &&
   !isCookbook &&
   !isChangelog &&
   !isPrivacy &&
   !isTerms &&
-  !isPdf &&
-  !isTasks &&
   modelDetailId === null &&
   routePath !== '' &&
   routePath !== '/';
 
-const heroEl = document.querySelector<HTMLElement>('.hero')!;
 const whyEl = document.querySelector<HTMLElement>('.why')!;
 const playgroundEl = document.querySelector<HTMLElement>('#playground')!;
 const modelsEl = document.querySelector<HTMLElement>('#models')!;
@@ -121,8 +118,6 @@ const cookbookEl = document.querySelector<HTMLElement>('#cookbook-page')!;
 const changelogEl = document.querySelector<HTMLElement>('#changelog-page')!;
 const privacyEl = document.querySelector<HTMLElement>('#privacy-page')!;
 const termsEl = document.querySelector<HTMLElement>('#terms-page')!;
-const pdfEl = document.querySelector<HTMLElement>('#pdf-page')!;
-const tasksEl = document.querySelector<HTMLElement>('#tasks-page')!;
 const notFoundEl = document.querySelector<HTMLElement>('#not-found')!;
 const benchEl = document.querySelector<HTMLParagraphElement>('#bench')!;
 const benchSparkEl = document.querySelector<HTMLDivElement>('#bench-spark')!;
@@ -131,52 +126,98 @@ const insertExampleBtn = document.querySelector<HTMLButtonElement>('#insert-exam
 const resetPromptBtn = document.querySelector<HTMLButtonElement>('#reset-prompt')!;
 const copyPromptLinkBtn = document.querySelector<HTMLButtonElement>('#copy-prompt-link')!;
 
-const landingSections = [heroEl, modelsEl, whyEl, limitsEl];
+/* ---------- PDF drawer ---------- */
+
+const pdfDrawerEl = document.querySelector<HTMLElement>('#pdf-drawer')!;
+const pdfScrimEl = document.querySelector<HTMLElement>('#pdf-scrim')!;
+const pdfRootEl = document.querySelector<HTMLElement>('#pdf-root')!;
+const pdfFileEl = document.querySelector<HTMLInputElement>('#pdf-file')!;
+const openPdfBtn = document.querySelector<HTMLButtonElement>('#open-pdf')!;
+const railPdfBtn = document.querySelector<HTMLButtonElement>('#rail-pdf')!;
+const closePdfBtn = document.querySelector<HTMLButtonElement>('#close-pdf')!;
+
+let pdfHandle: { openFile: (file: File) => Promise<void> } | null = null;
+let pdfLoader: Promise<{ openFile: (file: File) => Promise<void> }> | null = null;
+
+function ensurePdf(): Promise<{ openFile: (file: File) => Promise<void> }> {
+  if (!pdfLoader) {
+    pdfLoader = import('./pdf').then((module) => {
+      pdfHandle = module.renderPdfStudio(pdfRootEl, { compact: true });
+      return pdfHandle;
+    });
+  }
+  return pdfLoader;
+}
+
+async function showPdfDrawer(file?: File): Promise<void> {
+  pdfDrawerEl.hidden = false;
+  pdfScrimEl.hidden = false;
+  document.body.classList.add('pdf-open');
+  const handle = await ensurePdf();
+  if (file) await handle.openFile(file);
+  pdfDrawerEl.scrollTop = 0;
+  railPdfBtn.setAttribute('aria-expanded', 'true');
+  pdfDrawerEl.focus();
+}
+
+function hidePdfDrawer(): void {
+  pdfDrawerEl.hidden = true;
+  pdfScrimEl.hidden = true;
+  document.body.classList.remove('pdf-open');
+  railPdfBtn.setAttribute('aria-expanded', 'false');
+  openPdfBtn.focus();
+}
+
+openPdfBtn.addEventListener('click', () => pdfFileEl.click());
+railPdfBtn.addEventListener('click', () => void showPdfDrawer());
+closePdfBtn.addEventListener('click', hidePdfDrawer);
+pdfScrimEl.addEventListener('click', hidePdfDrawer);
+pdfFileEl.addEventListener('change', () => {
+  const file = pdfFileEl.files?.[0];
+  pdfFileEl.value = '';
+  if (file) void showPdfDrawer(file);
+});
+pdfDrawerEl.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') hidePdfDrawer();
+});
+for (const target of [playgroundEl, document.querySelector('.composer')]) {
+  target?.addEventListener('dragover', (event) => {
+    if ((event as DragEvent).dataTransfer?.types.includes('Files')) event.preventDefault();
+  });
+  target?.addEventListener('drop', (event) => {
+    const file = (event as DragEvent).dataTransfer?.files?.[0];
+    if (!file) return;
+    event.preventDefault();
+    void showPdfDrawer(file);
+  });
+}
+
+// The benchmark catalog, the "why" copy and the limits live on /about, the one
+// reference page that is also linked from the sidebar.
+const aboutSections = [modelsEl, whyEl, limitsEl];
 
 function applyRoute(): void {
   updateCanonical();
-  const showLanding =
-    !isPlayground &&
-    !isAbout &&
-    !isCookbook &&
-    !isChangelog &&
-    !isPrivacy &&
-  !isTerms &&
-    !isPdf &&
-    !isTasks &&
-    !isNotFound &&
-    modelDetailId === null;
-  landingSections.forEach((el) => {
-    el.hidden = !showLanding;
+  aboutSections.forEach((el) => {
+    el.hidden = !isAbout;
   });
-  playgroundEl.hidden = !isPlayground;
+  playgroundEl.hidden = !isChat;
   detailEl.hidden = modelDetailId === null;
   aboutEl.hidden = !isAbout;
   cookbookEl.hidden = !isCookbook;
   changelogEl.hidden = !isChangelog;
   privacyEl.hidden = !isPrivacy;
   termsEl.hidden = !isTerms;
-  pdfEl.hidden = !isPdf;
-  tasksEl.hidden = !isTasks;
   notFoundEl.hidden = !isNotFound;
+  document.body.dataset.route = isChat ? 'chat' : 'page';
 
-  if (isPlayground) {
-    setPageMeta(PAGE_META.playground.title, PAGE_META.playground.description);
+  if (isChat) {
+    setPageMeta(PAGE_META.home.title, PAGE_META.home.description);
   } else if (isAbout) {
     renderAboutPage(document.querySelector<HTMLElement>('#about-page')!);
     setPageMeta(PAGE_META.about.title, PAGE_META.about.description);
   } else if (isCookbook) {
     setPageMeta(PAGE_META.cookbook.title, PAGE_META.cookbook.description);
-  } else if (isPdf) {
-    setPageMeta(PAGE_META.pdf.title, PAGE_META.pdf.description);
-    void import('./pdf').then((module) => module.renderPdfStudio(pdfEl));
-  } else if (isTasks) {
-    if (task) {
-      setPageMeta(task.title, task.description);
-    } else {
-      setPageMeta(TASK_INDEX_TITLE, TASK_INDEX_DESCRIPTION);
-    }
-    renderTasksPage(tasksEl, task ? task.slug : null);
   } else if (isPrivacy) {
     renderPrivacyPage(privacyEl);
     setPageMeta(PAGE_META.privacy.title, PAGE_META.privacy.description);
@@ -202,16 +243,7 @@ function applyRoute(): void {
       relativeTime,
       lastBenchSummary: () => lastBenchSummary,
       requestBenchmark: (modelId) => {
-        currentModel = modelId;
-        modelCard.select(currentModel);
-        benchmarkRequested = true;
-        playgroundEl.hidden = false;
-        updateMeta();
-        void pickDevice().then((device) => {
-          preferredDevice = device;
-          showGate();
-          playgroundEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
+        location.href = `/?model=${encodeURIComponent(modelId)}&benchmark=1`;
       },
     });
   } else {
@@ -636,8 +668,8 @@ async function renderWhatsNew(): Promise<void> {
   el.hidden = false;
 }
 
-/** One-time hint on the playground. */
-if (isPlayground && !localStorage.getItem(ONBOARD_KEY)) {
+/** One-time hint on the chat. */
+if (isChat && !localStorage.getItem(ONBOARD_KEY)) {
   onboardingEl.hidden = false;
 }
 
@@ -1278,18 +1310,6 @@ mountCatalog(document.querySelector<HTMLElement>('#models')!, {
   cachedModelState,
   relativeTime,
 });
-mountHeroBoard(document.querySelector<HTMLElement>('#hero-board-root')!, {
-  readBenchmarks,
-  readEvals,
-  ratingFor,
-  scoreFor,
-  cachedModelState,
-  relativeTime,
-});
-mountActivity(document.querySelector<HTMLElement>('#activity')!, {
-  readBenchmarks,
-  relativeTime,
-});
 
 const modelCard = mountModelCard(document.querySelector<HTMLElement>('#model-card-root')!, {
   onModelChange: (modelId) => changeModel(modelId),
@@ -1303,13 +1323,13 @@ modelCard.select(currentModel);
 
 mountInstall(document.querySelector<HTMLElement>('#install-root')!);
 mountPalette(document.querySelector<HTMLElement>('#palette-root')!, (modelId) => {
-  if (isPlayground) changeModel(modelId);
-  else location.href = `/playground?model=${encodeURIComponent(modelId)}`;
+  if (isChat) changeModel(modelId);
+  else location.href = `/?model=${encodeURIComponent(modelId)}`;
 });
-mountShortcuts(
-  document.querySelector<HTMLElement>('#shortcuts-root')!,
+mountShortcuts(document.querySelector<HTMLElement>('#shortcuts-root')!, [
   document.querySelector<HTMLElement>('#shortcuts-open'),
-);
+  document.querySelector<HTMLElement>('#rail-shortcuts'),
+]);
 
 const chatTop = mountChatTop(document.querySelector<HTMLElement>('#chat-top-root')!, {
   onBenchmark: () => startBenchmark(),
@@ -1345,6 +1365,7 @@ const chat = mountChat(document.querySelector<HTMLElement>('#chat')!, {
     localStorage.setItem(EVALS_KEY, JSON.stringify(entries.slice(-20)));
   },
   onRegenerate: () => regenerateLast(),
+  onPdfTools: () => void showPdfDrawer(),
 });
 
 const historyRail = mountHistoryRail(document.querySelector<HTMLElement>('#history-rail-root')!, {
@@ -1527,7 +1548,7 @@ document.addEventListener('keydown', (event) => {
   // steal the key while typing or while a dialog is open.
   if (
     event.key !== '/' ||
-    !isPlayground ||
+    !isChat ||
     event.metaKey ||
     event.ctrlKey ||
     event.altKey ||
@@ -1625,7 +1646,7 @@ resetPromptBtn.addEventListener('click', () => {
 
 copyPromptLinkBtn.addEventListener('click', () => {
   void (async () => {
-    const url = new URL('/playground', location.origin);
+    const url = new URL('/', location.origin);
     url.searchParams.set('prompt', promptEl.value);
     if (currentModel !== DEFAULT_MODEL) url.searchParams.set('model', currentModel);
     try {
@@ -1757,10 +1778,9 @@ mountConsent(document.querySelector<HTMLElement>('#consent-root')!);
 // initialised before the first render.
 applyRoute();
 renderCookbook(document.querySelector<HTMLElement>('#cookbook-page')!);
-mountLatestUpdate(document.querySelector<HTMLParagraphElement>('#latest-update')!);
 void renderWhatsNew();
 
-if (isPlayground) {
+if (isChat) {
   if (requestedPrompt) {
     promptEl.value = requestedPrompt;
     autoGrow();

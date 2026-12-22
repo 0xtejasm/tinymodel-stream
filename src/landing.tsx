@@ -439,7 +439,7 @@ function Activity(props: { api: ActivityApi; root: HTMLElement }) {
         <For each={entries()}>
           {(item, index) => (
             <li hidden={!expanded() && index() >= max}>
-              <a href={`/playground?model=${encodeURIComponent(item.model)}`}>
+              <a href={`/?model=${encodeURIComponent(item.model)}`}>
                 {MODELS.find((model) => model.id === item.model)?.name ?? item.model}
               </a>
               <span>

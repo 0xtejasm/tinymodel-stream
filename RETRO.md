@@ -852,3 +852,36 @@ download is still blocked (514 local / 518 live; Firefox/WebKit 16/16). Worked:
 the pill already received the model name in one place, so the size rode along.
 Next: hide the `/pdf` job banner once a file is open; then repeat the engine cost
 for reader tasks.
+
+## 2026-12-22 · owner-directed — one page
+
+Shipped:
+- `/playground`, `/pdf`, `/tasks` and `/tasks/*` now 301 to `/` in the Worker
+  and in `vite preview`. The chat at `/` is the product.
+- The PDF workbench opens in a right drawer from the composer's paperclip or a
+  dropped file; the twelve task guides render there as collapsed details. The
+  job banner and task CTA were deleted with the routes.
+- The catalog, why and limits moved to `/about`; the sitemap is 14 URLs; the
+  manifest starts at `/`; the rail carries PDF tools, About & models, Privacy,
+  Terms and Shortcuts.
+
+Worked:
+- Driving the restructure from one route table and one `TASKS` source kept the
+  prerendered HTML, the Solid app and the tests aligned; the only new surface
+  was the drawer.
+- Running the real suites found the real bugs: the first-visit model scrim blocks
+  the rail until dismissed, the composer's auto grid column overflowed at 320px,
+  and the footer shortcut trigger is hidden on the chat. Each became a user-shaped
+  fix (dismiss helper, `minmax(0, 1fr)`, rail Shortcuts button), not a test hack.
+- `verify:full` exercised the OCR path through the drawer, so the move did not
+  quietly break the engine consent flow.
+
+Slowed us:
+- Tests assumed `/pdf` and `/playground` were files; preview had to learn the
+  301s before the suite could describe production honestly.
+- Two passes were needed because the first global path replacement also changed
+  tests that needed a footer page, revealing that a chat-only control was missing.
+
+Try next:
+- Decide with the owner how the twelve guides stay crawlable, then check the
+  301s in Search Console once it is connected.

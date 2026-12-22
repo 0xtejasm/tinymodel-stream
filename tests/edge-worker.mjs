@@ -182,6 +182,35 @@ const fromAssets = () =>
   eq('edge: a failed cache read does not fail the response', response.status, 200);
 }
 
+/* ---------- old top-level pages redirect to the chat ---------- */
+
+{
+  installCache(fakeCache());
+  const bucket = fakeBucket(async () => hitObject());
+  const assets = fakeAssets(fromAssets);
+  const env = { ASSETS: assets, ASSETS_R2: bucket };
+
+  for (const [path, target] of [
+    ['/playground', '/'],
+    ['/playground/', '/'],
+    ['/pdf', '/'],
+    ['/tasks', '/'],
+    ['/tasks/redact-pdf', '/'],
+    ['/playground?model=abc', '/?model=abc'],
+  ]) {
+    const response = await worker.fetch(new Request(`${ORIGIN}${path}`), env);
+    eq(`edge: ${path} is a 301`, response.status, 301);
+    eq(
+      `edge: ${path} points at ${target}`,
+      new URL(response.headers.get('location') ?? '', ORIGIN).pathname +
+        new URL(response.headers.get('location') ?? '', ORIGIN).search,
+      target,
+    );
+  }
+  eq('edge: redirects never touch R2', bucket.calls, []);
+  eq('edge: redirects never touch the static binding', assets.calls, []);
+}
+
 /* ---------- only GET and HEAD reach R2, and only /assets ---------- */
 
 {
@@ -190,10 +219,10 @@ const fromAssets = () =>
   const assets = fakeAssets(fromAssets);
   const env = { ASSETS: assets, ASSETS_R2: bucket };
 
-  const page = await worker.fetch(new Request(`${ORIGIN}/playground`), env);
+  const page = await worker.fetch(new Request(`${ORIGIN}/cookbook`), env);
   eq('edge: a page path is served by the static binding', page.headers.get('x-from'), 'assets');
   eq('edge: a page path never reads R2', bucket.calls, []);
-  eq('edge: the static binding sees the page request', assets.calls, ['GET /playground']);
+  eq('edge: the static binding sees the page request', assets.calls, ['GET /cookbook']);
 
   const post = await worker.fetch(
     new Request(`${ORIGIN}/assets/index-a1b2.js`, { method: 'POST', body: 'x' }),

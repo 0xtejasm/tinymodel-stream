@@ -1,4 +1,4 @@
-// Prerender the model and task routes.
+// Prerender the static routes around the one chat page.
 //
 // The built index.html is one shell. Vite preview and Cloudflare Assets both
 // serve `<path>.html` for an extensionless path (with `drop-trailing-slash` on
@@ -6,8 +6,8 @@
 // canonical, structured data and readable body. JavaScript then mounts over the
 // same markup, so the visible page is unchanged.
 //
-// This is deliberately data-driven: the pages are built from src/tasks.ts and
-// src/models.ts, the same source the app renders from.
+// This is deliberately data-driven: the pages are built from src/models.ts and
+// src/page-meta.ts, the same sources the app renders from.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { transformWithOxc } from 'vite';
@@ -27,20 +27,11 @@ async function loadTs(relativePath) {
 }
 
 const modelsModule = await loadTs('src/models.ts');
-const tasksModule = await loadTs('src/tasks.ts');
 const pageMetaModule = await loadTs('src/page-meta.ts');
 const recipesModule = await loadTs('src/recipes.ts');
 const privacyModule = await loadTs('src/privacy-data.ts');
 const termsModule = await loadTs('src/terms-data.ts');
 const { MODELS, modelPageDescription, modelPageTitle } = modelsModule;
-const {
-  TASKS,
-  TASK_INDEX_DESCRIPTION,
-  TASK_INDEX_FINE,
-  TASK_INDEX_LEDE,
-  TASK_INDEX_TITLE,
-  taskBySlug,
-} = tasksModule;
 const { PAGE_META } = pageMetaModule;
 const { RECIPES } = recipesModule;
 const { PRIVACY_LEDE, PRIVACY_ROWS } = privacyModule;
@@ -65,7 +56,6 @@ const xmlEsc = (value) =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;');
 
-const taskPath = (slug) => `/tasks/${encodeURIComponent(slug)}`;
 const modelPath = (id) => `/models/${id.split('/').map(encodeURIComponent).join('/')}`;
 
 function replaceOnce(html, pattern, replacement, label) {
@@ -140,26 +130,10 @@ function injectMeta(html, { title, description, canonical, jsonLd, noindex = fal
   return out;
 }
 
-const LANDING_OPENERS = [
-  '<section class="hero" id="top">',
-  '<section class="models" id="models">',
-  '<section class="why" id="why">',
-  '<section class="limits" id="limits">',
-];
-
-function hideLanding(html) {
-  let out = html;
-  for (const opener of LANDING_OPENERS) {
-    if (!out.includes(opener)) throw new Error(`prerender: landing marker missing: ${opener}`);
-    out = out.replace(opener, opener.replace('>', ' hidden>'));
-  }
-  return out;
-}
-
-function setTasksSection(html, inner) {
-  const marker = '<section id="tasks-page" hidden></section>';
-  if (!html.includes(marker)) throw new Error('prerender: #tasks-page marker missing');
-  return html.replace(marker, `<section id="tasks-page">${inner}</section>`);
+function hideChat(html) {
+  const marker = '<section class="playground" id="playground">';
+  if (!html.includes(marker)) throw new Error(`prerender: chat marker missing`);
+  return html.replace(marker, '<section class="playground" id="playground" hidden>');
 }
 
 function setModelSection(html, inner) {
@@ -202,87 +176,15 @@ function replaceEmptySection(html, id, inner) {
   );
 }
 
-const engineLabel = (task) =>
-  task.engine === 'reader' ? 'One-time engine · 15 MB wire / 30 MB disk' : 'No engine download';
-
-function renderTaskCard(task) {
-  return `<a class="task-card" href="${taskPath(task.slug)}">
-  <span class="mono-label">Local PDF task</span>
-  <h2>${esc(task.h1)}</h2>
-  <p>${esc(task.description)}</p>
-  <span class="task-card-meta">${esc(engineLabel(task))} <span aria-hidden="true">→</span></span>
-</a>`;
-}
-
-function renderTaskIndex() {
-  return `<div class="task-page">
-  <a class="back-link" href="/">← tinymodel.stream</a>
-  <p class="mono-label">Local document work</p>
-  <h1 class="detail-name">PDF tasks that never upload the file</h1>
-  <p class="task-lede">${esc(TASK_INDEX_LEDE)}</p>
-  <div class="task-actions">
-    <a class="btn primary" href="/pdf">Open a PDF</a>
-    <span class="task-fine">${esc(TASK_INDEX_FINE)}</span>
-  </div>
-  <div class="task-grid">
-    ${TASKS.map(renderTaskCard).join('\n    ')}
-  </div>
-</div>`;
-}
-
-function renderTaskPage(task) {
-  const related = task.related
-    .map((slug) => taskBySlug(slug))
-    .filter(Boolean)
-    .map((entry) => `<li><a href="${taskPath(entry.slug)}">${esc(entry.h1)}</a></li>`)
-    .join('');
-  return `<article class="task-page">
-  <a class="back-link" href="/tasks">← All local PDF tasks</a>
-  <p class="mono-label">Local PDF task</p>
-  <h1 class="detail-name">${esc(task.h1)}</h1>
-  <p class="task-lede">${esc(task.lede)}</p>
-  <div class="task-actions">
-    <a class="btn primary" href="/pdf?job=${task.slug}">${esc(task.ctaLabel)}</a>
-    <span class="task-fine">${esc(task.engineNote)}</span>
-  </div>
-  <ul class="task-facts" aria-label="At a glance">
-    <li><strong>0</strong> uploads</li>
-    <li><strong>0</strong> accounts</li>
-    <li>${esc(task.time)}</li>
-  </ul>
-  <section class="task-section">
-    <h2>How it works</h2>
-    <ol class="task-steps">${task.steps.map((step) => `<li>${esc(step)}</li>`).join('')}</ol>
-  </section>
-  <section class="task-section">
-    <h2>What it does not do</h2>
-    <ul class="task-limits">${task.limits.map((limit) => `<li>${esc(limit)}</li>`).join('')}</ul>
-  </section>
-  <section class="task-section">
-    <h2>Questions</h2>
-    ${task.faqs
-      .map(
-        (faq) =>
-          `<details class="about-faq task-faq"><summary>${esc(faq.q)}</summary><p>${esc(faq.a)}</p></details>`,
-      )
-      .join('\n    ')}
-  </section>
-  <section class="task-section task-related">
-    <h2>Other local PDF tasks</h2>
-    <ul class="task-list">${related}</ul>
-  </section>
-</article>`;
-}
-
 function renderModelPage(model) {
-  const playground = `/playground?model=${encodeURIComponent(model.id)}`;
+  const chat = `/?model=${encodeURIComponent(model.id)}`;
   const examples = model.examples
     .map(
       (example) =>
-        `<a class="suggestion" href="${esc(`${playground}&prompt=${encodeURIComponent(example)}`)}">${esc(example)}</a>`,
+        `<a class="suggestion" href="${esc(`${chat}&prompt=${encodeURIComponent(example)}`)}">${esc(example)}</a>`,
     )
     .join('');
-  return `<a class="back-link" href="/#models">← All models</a>
+  return `<a class="back-link" href="/about#models">← All models</a>
   <h1 class="detail-name">${esc(model.name)}</h1>
   <p class="detail-meta">${esc(model.params)} params · ${esc(model.approxSize)} · ${esc(model.license)}</p>
   <p class="detail-cache">Cached by your browser after the first download.</p>
@@ -302,7 +204,7 @@ function renderModelPage(model) {
     <div class="suggestions">${examples}</div>
   </div>
   <div class="detail-actions">
-    <a class="btn primary" href="${esc(playground)}">Run this model</a>
+    <a class="btn primary" href="${esc(chat)}">Run this model</a>
     <span class="detail-fine">Runs entirely in your browser. First load downloads the weights; after that it works offline.</span>
   </div>`;
 }
@@ -342,35 +244,12 @@ function renderAboutSummary() {
   </dl>`;
 }
 
-function renderPdfSummary() {
-  return `<div class="pdf-page">
-  <a class="back-link" href="/">← tinymodel.stream</a>
-  <p class="mono-label">Local document work</p>
-  <h1 class="detail-name">Your PDFs stay on your device.</h1>
-  <p class="detail-note">
-    Open a PDF, read its text, redact a page, OCR a scan, extract, rotate, remove or split pages.
-    The file is read in this tab and is never uploaded.
-  </p>
-  <p class="detail-note">
-    Every export is a new file with no document information: no Title, Author, Subject, Keywords, Producer, Creator or dates. Attachments and annotations on copied pages may still come along.
-  </p>
-  <p class="detail-note">
-    This tool needs JavaScript. The optional reading engine is a one-time download: about 15 MB
-    over the network, 30 MB on disk. Page edits and splits need no engine.
-  </p>
-  <div class="detail-actions">
-    <a class="btn primary" href="/tasks">See the twelve PDF tasks</a>
-    <a class="btn ghost" href="/about">How it works</a>
-  </div>
-</div>`;
-}
-
 function modelName(id) {
   return MODELS.find((model) => model.id === id)?.name ?? id;
 }
 
 function renderRecipe(recipe) {
-  const href = `/playground?model=${encodeURIComponent(recipe.modelId)}&prompt=${encodeURIComponent(recipe.prompt)}`;
+  const href = `/?model=${encodeURIComponent(recipe.modelId)}&prompt=${encodeURIComponent(recipe.prompt)}`;
   return `<article class="recipe" data-task="${esc(recipe.task)}">
   <div class="recipe-head">
     <h2>${esc(recipe.task)}</h2>
@@ -393,7 +272,7 @@ function renderCookbookSummary() {
   </p>
   <div class="recipe-grid">${RECIPES.map(renderRecipe).join('\n    ')}</div>
   <p class="task-note">
-    Working with a PDF instead? <a href="/tasks">Eleven local PDF tasks</a> - redact a page or
+    Working with a PDF instead? The <a href="/">chat page</a> opens a PDF tool - redact a page or
     a filing, flatten, OCR a scan or an invoice, extract text, pull or remove pages, rotate and
     reorder, split, and read offline. The file never leaves the tab.
   </p>`;
@@ -463,61 +342,6 @@ function renderTermsSummary() {
 </div>`;
 }
 
-const taskJsonLd = (task) => ({
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'tinymodel.stream', item: `${SITE}/` },
-        { '@type': 'ListItem', position: 2, name: 'Local PDF tasks', item: `${SITE}/tasks` },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: task.h1,
-          item: `${SITE}${taskPath(task.slug)}`,
-        },
-      ],
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: task.faqs.map((faq) => ({
-        '@type': 'Question',
-        name: faq.q,
-        acceptedAnswer: { '@type': 'Answer', text: faq.a },
-      })),
-    },
-  ],
-});
-
-const taskIndexJsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'tinymodel.stream', item: `${SITE}/` },
-        { '@type': 'ListItem', position: 2, name: 'Local PDF tasks', item: `${SITE}/tasks` },
-      ],
-    },
-    {
-      '@type': 'CollectionPage',
-      name: TASK_INDEX_TITLE,
-      description: TASK_INDEX_DESCRIPTION,
-      url: `${SITE}/tasks`,
-    },
-    {
-      '@type': 'ItemList',
-      itemListElement: TASKS.map((task, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name: task.h1,
-        url: `${SITE}${taskPath(task.slug)}`,
-      })),
-    },
-  ],
-};
-
 const modelJsonLd = (model) => ({
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -544,35 +368,19 @@ async function writeHtml(relativePath, html) {
   await writeFile(file, html);
 }
 
-/* Task index */
+/* The chat at `/` is the shell itself. */
 {
-  let html = hideLanding(shell);
-  html = setTasksSection(html, renderTaskIndex());
-  html = injectMeta(html, {
-    title: TASK_INDEX_TITLE,
-    description: TASK_INDEX_DESCRIPTION,
-    canonical: `${SITE}/tasks`,
-    jsonLd: taskIndexJsonLd,
+  let html = injectMeta(shell, {
+    title: PAGE_META.home.title,
+    description: PAGE_META.home.description,
+    canonical: `${SITE}/`,
   });
-  await writeHtml('tasks.html', html);
-}
-
-/* One page per task */
-for (const task of TASKS) {
-  let html = hideLanding(shell);
-  html = setTasksSection(html, renderTaskPage(task));
-  html = injectMeta(html, {
-    title: task.title,
-    description: task.description,
-    canonical: `${SITE}${taskPath(task.slug)}`,
-    jsonLd: taskJsonLd(task),
-  });
-  await writeHtml(join('tasks', `${task.slug}.html`), html);
+  await writeHtml('index.html', html);
 }
 
 /* One page per measured model */
 for (const model of MODELS) {
-  let html = hideLanding(shell);
+  let html = hideChat(shell);
   html = setModelSection(html, renderModelPage(model));
   html = injectMeta(html, {
     title: modelPageTitle(model),
@@ -583,21 +391,13 @@ for (const model of MODELS) {
   await writeHtml(join('models', `${model.id}.html`), html);
 }
 
-/* Remaining static routes: per-route metadata and a readable no-JS body. */
+/* About doubles as the benchmark page: the catalog, why and limits live here. */
 {
-  let html = hideLanding(shell);
-  html = unhideSection(html, 'playground');
-  html = injectMeta(html, {
-    title: PAGE_META.playground.title,
-    description: PAGE_META.playground.description,
-    canonical: `${SITE}/playground`,
-  });
-  await writeHtml('playground.html', html);
-}
-
-{
-  let html = hideLanding(shell);
+  let html = hideChat(shell);
   html = replaceEmptySection(html, 'about-page', renderAboutSummary());
+  html = unhideSection(html, 'models');
+  html = unhideSection(html, 'why');
+  html = unhideSection(html, 'limits');
   html = injectMeta(html, {
     title: PAGE_META.about.title,
     description: PAGE_META.about.description,
@@ -607,7 +407,7 @@ for (const model of MODELS) {
 }
 
 {
-  let html = hideLanding(shell);
+  let html = hideChat(shell);
   html = replaceEmptySection(html, 'cookbook-page', renderCookbookSummary());
   html = injectMeta(html, {
     title: PAGE_META.cookbook.title,
@@ -618,7 +418,7 @@ for (const model of MODELS) {
 }
 
 {
-  let html = hideLanding(shell);
+  let html = hideChat(shell);
   html = replaceEmptySection(html, 'changelog-page', renderChangelogSummary(changelogCommits));
   html = injectMeta(html, {
     title: PAGE_META.changelog.title,
@@ -629,18 +429,7 @@ for (const model of MODELS) {
 }
 
 {
-  let html = hideLanding(shell);
-  html = replaceEmptySection(html, 'pdf-page', renderPdfSummary());
-  html = injectMeta(html, {
-    title: PAGE_META.pdf.title,
-    description: PAGE_META.pdf.description,
-    canonical: `${SITE}/pdf`,
-  });
-  await writeHtml('pdf.html', html);
-}
-
-{
-  let html = hideLanding(shell);
+  let html = hideChat(shell);
   html = replaceEmptySection(html, 'privacy-page', renderPrivacySummary());
   html = injectMeta(html, {
     title: PAGE_META.privacy.title,
@@ -651,7 +440,7 @@ for (const model of MODELS) {
 }
 
 {
-  let html = hideLanding(shell);
+  let html = hideChat(shell);
   html = replaceEmptySection(html, 'terms-page', renderTermsSummary());
   html = injectMeta(html, {
     title: PAGE_META.terms.title,
@@ -663,7 +452,7 @@ for (const model of MODELS) {
 
 /* A real 404: Cloudflare serves this file with a 404 status. */
 {
-  let html = hideLanding(shell);
+  let html = hideChat(shell);
   html = unhideSection(html, 'not-found');
   html = injectMeta(html, {
     title: 'Page not found · tinymodel.stream',
@@ -676,18 +465,14 @@ for (const model of MODELS) {
 /* Sitemap, generated from the same data so it cannot drift. */
 const staticRoutes = [
   ['/', 'weekly'],
-  ['/playground', 'weekly'],
   ['/about', 'monthly'],
   ['/cookbook', 'monthly'],
   ['/changelog', 'weekly'],
-  ['/pdf', 'monthly'],
-  ['/tasks', 'monthly'],
   ['/privacy', 'yearly'],
   ['/terms', 'yearly'],
 ];
 const sitemapRoutes = [
   ...staticRoutes.map(([path, changefreq]) => ({ path, changefreq })),
-  ...TASKS.map((task) => ({ path: taskPath(task.slug), changefreq: 'monthly' })),
   ...MODELS.map((model) => ({ path: modelPath(model.id), changefreq: 'monthly' })),
 ];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -703,5 +488,5 @@ ${sitemapRoutes
 await writeFile(join(DIST, 'sitemap.xml'), sitemap);
 
 console.log(
-  `prerender: wrote ${6 + TASKS.length + 1} task/static routes, ${MODELS.length} model routes, a 404, and a ${sitemapRoutes.length}-URL sitemap.`,
+  `prerender: wrote ${staticRoutes.length} static routes, ${MODELS.length} model routes, a 404, and a ${sitemapRoutes.length}-URL sitemap.`,
 );

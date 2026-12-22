@@ -522,3 +522,26 @@ stop agents from wandering, not to override the owner.
 
 _Reopen only if_ the wider column measurably hurts reading or the owner asks for
 a different shape; keep the mobile drawer, the scrim, and the model pill.
+
+## The chat is the whole product; PDF opens in a drawer
+
+Owner-directed, 2026-12-22. Three top-level surfaces became one: `/playground`,
+`/pdf`, `/tasks` and `/tasks/*` answer 301 to `/`, and the chat at `/` is what
+the site is. Attaching a PDF — the composer's paperclip, or dropping a file on
+the composer — opens a right-side drawer with the existing workbench. The twelve
+step-by-step PDF guides move into that drawer as collapsed `<details>` instead
+of separate pages. The job banner and the task CTA are deleted with the routes.
+
+The reason is the owner's report that the three pages split the product: people
+arrive to chat, then have to find a different page to touch a document. The
+drawer keeps the conversation behind the work and makes "never uploaded" the
+same tab, not a second claim.
+
+Secondary pages stay: `/about` (which now also carries the model catalog, why
+and limits), `/cookbook`, `/changelog`, `/privacy`, `/terms` and the eight
+model routes. They serve legal, reference and search intent that a chat shell
+cannot. The sitemap shrinks to those routes.
+
+_Reopen only if_ the owner asks for a separate document page again, or the
+drawer measurably fails on a phone; the 301s must stay either way so old links
+keep working.

@@ -23,7 +23,7 @@ const GROUPS: ShortcutGroup[] = [
     ],
   },
   {
-    title: 'Playground',
+    title: 'Chat',
     items: [
       { keys: ['/'], label: 'Focus the message box' },
       { keys: ['Enter'], label: 'Send the message' },
@@ -32,7 +32,11 @@ const GROUPS: ShortcutGroup[] = [
   },
 ];
 
-export function mountShortcuts(root: HTMLElement, trigger: HTMLElement | null): void {
+export function mountShortcuts(
+  root: HTMLElement,
+  triggers: Array<HTMLElement | null>,
+): void {
+  const trigger = triggers.find((element): element is HTMLElement => element !== null) ?? null;
   const [open, setOpen] = createSignal(false);
   let boxEl: HTMLDivElement | undefined;
 
@@ -99,8 +103,10 @@ export function mountShortcuts(root: HTMLElement, trigger: HTMLElement | null): 
   });
 
   const onTrigger = (): void => show();
-  trigger?.addEventListener('click', onTrigger);
-  onCleanup(() => trigger?.removeEventListener('click', onTrigger));
+  for (const element of triggers) element?.addEventListener('click', onTrigger);
+  onCleanup(() => {
+    for (const element of triggers) element?.removeEventListener('click', onTrigger);
+  });
 
   const View = () => (
     <Show when={open()}>

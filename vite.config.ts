@@ -34,6 +34,15 @@ function cleanRoutePreview(): Plugin {
           // Keep the raw path; the static handler will decide.
         }
 
+        // Old top-level pages became one chat page. The Worker answers these
+        // with a 301 in production; mirror that here so preview tests the same
+        // contract instead of a missing file.
+        if (/^\/(?:playground|pdf|tasks(?:\/.*)?)\/?$/.test(pathname)) {
+          response.writeHead(301, { Location: `/${query ? `?${query}` : ''}` });
+          response.end();
+          return;
+        }
+
         const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
         const normalizedDecoded = decoded.length > 1 ? decoded.replace(/\/+$/, '') : decoded;
         if (normalized !== pathname) {
