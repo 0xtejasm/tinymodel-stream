@@ -21,6 +21,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **The curation worksheet grew a speech shelf** (2026-12-22) —
+  `npm run trending` now also queries ONNX `text-to-speech` repos, applies the
+  same ungated/known-licence/real-artifact gates, and prints the smallest ONNX
+  file beside each. `TRENDING.md` gained a "Browser / ONNX speech" table that
+  starts with the explicit note that the site has no measured speech runtime.
+  KingNish/Chotu-TTS-v0.3 appears there at 0.99 MB, Apache-2.0, ungated; it is
+  a pointer, not a product entry.
+
 - **The home page stays; the chat moves to `/chat`** (2026-12-22,
   owner-corrected) — the earlier one-page merge cut the home page and the
   direct pages. Restored: `/` is the landing page (hero, activity, catalog, why,

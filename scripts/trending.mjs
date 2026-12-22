@@ -110,10 +110,13 @@ async function main() {
     return list.length === 0 ? '—' : `[${list.length}](${list[0].url})`;
   };
 
-  const [litert, onnx] = await Promise.all([
+  const [litert, onnx, speech] = await Promise.all([
     api(`/api/models?sort=trendingScore&direction=-1&limit=${LIMIT}&filter=litert`),
     api(
       `/api/models?sort=trendingScore&direction=-1&limit=${LIMIT}&filter=onnx&pipeline_tag=text-generation`,
+    ),
+    api(
+      `/api/models?sort=trendingScore&direction=-1&limit=${LIMIT}&filter=onnx&pipeline_tag=text-to-speech`,
     ),
   ]);
 
@@ -174,6 +177,36 @@ async function main() {
     web.push(model);
   }
 
+  // Speech is a new shelf in the worksheet: the site has no measured speech
+  // runtime yet, so these are pointers to evaluate, never product entries.
+  const speechCandidates = [];
+  for (const model of speech) {
+    if (!isEligible(model)) {
+      rejected.push({ id: model.id, why: `gated (${model.gated})` });
+      continue;
+    }
+    if (licenseOf(model) === 'unknown') {
+      rejected.push({ id: model.id, why: 'no licence tag' });
+      continue;
+    }
+    const detail = await api(`/api/models/${model.id}?blobs=true`);
+    if (detail.gated) {
+      rejected.push({ id: model.id, why: `gated (${detail.gated})` });
+      continue;
+    }
+    const onnxFiles = (detail.siblings ?? []).filter(
+      (file) => file.rfilename.endsWith('.onnx') && (file.lfs?.size ?? file.size),
+    );
+    if (onnxFiles.length === 0) {
+      rejected.push({ id: model.id, why: 'no .onnx file' });
+      continue;
+    }
+    const smallest = Math.min(
+      ...onnxFiles.map((file) => file.lfs?.size ?? file.size),
+    );
+    speechCandidates.push({ ...model, smallestOnnx: smallest });
+  }
+
   const generated = new Date().toISOString().slice(0, 10);
   const lines = [
     '# Trending candidates',
@@ -187,6 +220,10 @@ async function main() {
     '',
     'Eligibility: ungated (anonymous download), a known licence, and a real',
     'artifact (a `.litertlm` bundle for Android, ONNX weights for the browser).',
+    '',
+    'The speech shelf is newer than the site: tinymodel.stream has no measured',
+    'text-to-speech runtime, so a speech candidate is a pointer to evaluate, not',
+    'a model we can call tested.',
     '',
     'X signals are entered by hand in `scripts/signals.json` from public posts.',
     'There is no X API call and no scraping in this script.',
@@ -227,6 +264,26 @@ async function main() {
         { label: 'Pipeline', value: (row) => row.pipeline_tag ?? '-' },
         { label: 'Seen on X', value: (row) => xCell(row.id) },
       ]),
+    );
+  }
+
+  lines.push('', '## Browser / ONNX speech', '');
+  if (speechCandidates.length === 0) {
+    lines.push('No new ungated ONNX text-to-speech models are trending this week.');
+  } else {
+    lines.push(
+      table(speechCandidates.sort(byLikes), [
+        { label: 'Repo', value: (row) => row.id },
+        { label: 'Likes', value: (row) => row.likes ?? 0 },
+        { label: 'Downloads', value: (row) => row.downloads ?? 0 },
+        { label: 'License', value: (row) => licenseOf(row) },
+        { label: 'Smallest ONNX', value: (row) => `${(row.smallestOnnx / 1e6).toFixed(2)} MB` },
+        { label: 'Seen on X', value: (row) => xCell(row.id) },
+      ]),
+      '',
+      'Not measured here. A speech model needs its own text-to-phoneme step and',
+      'an audio output path; neither is in the site today. Do not list one on the',
+      'site or in the app until that path is built and benchmarked.',
     );
   }
 
@@ -275,7 +332,8 @@ async function main() {
   await writeFile('TRENDING.md', `${lines.join('\n')}\n`);
   console.log(
     `trending: wrote TRENDING.md (${android.length} Android, ${web.length} browser, ` +
-      `${rejected.length} rejected, ${signals.length} X signals).`,
+      `${speechCandidates.length} speech, ${rejected.length} rejected, ` +
+      `${signals.length} X signals).`,
   );
 }
 
