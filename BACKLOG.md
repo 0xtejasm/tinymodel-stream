@@ -33,7 +33,8 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
   `chat.tsx`, `edge-worker.ts`, `wrangler.jsonc`, `vite.config.ts`, the
   prerenderer and both suites changed. Local: fast 269/269, full 15/15,
   Firefox 12/12, WebKit 12/12, axe 0 on 8 routes × 2 themes + the shortcut map.
-  Live check runs after deploy.
+  Live `3f66ed71-412a-4b13-ba2c-df47f521015c`: 271/271, proof 0 document / 0
+  analytics requests.
 
 - **The job banner steps aside once a file is open** (2026-12-22) — `/pdf` now
   replaces the first-step line with nothing once `doc()` is set, so a task CTA

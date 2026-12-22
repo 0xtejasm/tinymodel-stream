@@ -857,7 +857,8 @@ for reader tasks.
 
 Shipped:
 - `/playground`, `/pdf`, `/tasks` and `/tasks/*` now 301 to `/` in the Worker
-  and in `vite preview`. The chat at `/` is the product.
+  and in `vite preview`. The chat at `/` is the product. Live
+  `3f66ed71`; 271/271 live checks; proof 0 document / 0 analytics requests.
 - The PDF workbench opens in a right drawer from the composer's paperclip or a
   dropped file; the twelve task guides render there as collapsed details. The
   job banner and task CTA were deleted with the routes.

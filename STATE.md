@@ -30,25 +30,30 @@ What moved:
 - The manifest starts at `/`, and the old footer/shortcut references point at
   the chat or the rail.
 
-Verification on this host before deploy: `npm run verify` 269/269 fast checks
-plus axe clean on 8 routes × 2 themes and the shortcut map; `npm run
-verify:full` 15/15 full checks (model load, Stop, reload, follow-up, run
-inspector, OCRia through the drawer); Firefox 12/12 and WebKit 12/12. Live
-checks run after the deploy below.
+Verification: `npm run verify` 269/269 fast checks plus axe clean on 8 routes ×
+2 themes and the shortcut map; `npm run verify:full` 15/15 full checks (model
+load, Stop, reload, follow-up, run inspector, OCRia through the drawer);
+Firefox 12/12 and WebKit 12/12. Deployed as
+`3f66ed71-412a-4b13-ba2c-df47f521015c`; the live suite passed 271/271 and the
+live no-upload proof passed with 0 document and 0 analytics requests.
 
 ## Live
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `6d1f0dc5-c2fe-4df1-ae7e-a6054e335131`
-  (fast suite: 519/519 against https://tinymodel.stream, including raw-response
-  checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
-  export, the named-asset check, the one-reload deploy recovery with no loop and
-  a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
-  the CSP header/meta that lets the ORT module load; plus a 28-check fake-env
-  suite for the edge asset router inside `npm run verify`)
-- Previous check: `3b202860-ddf3-4984-9b63-6c993327f87a` (518/518), then
+- Last verified live version: `3f66ed71-412a-4b13-ba2c-df47f521015c`
+  (fast suite: 271/271 against https://tinymodel.stream, including the Worker's
+  301 for `/playground`, `/pdf`, `/tasks` and `/tasks/*`, raw-response checks,
+  the real 404, the 14-URL sitemap, the PDF drawer and its 12 guides, the
+  flatten and clean-info exports, the named-asset check, the one-reload deploy
+  recovery with no loop and a cleared marker, the model-worker identity check, a
+  real `/favicon.ico`, and the CSP header/meta that lets the ORT module load;
+  plus a 30-check fake-env suite for the edge asset router inside
+  `npm run verify`). Live no-upload proof: 3 pages, 2,593-byte export, 0
+  document requests, 0 analytics requests.
+- Previous check: `6d1f0dc5-c2fe-4df1-ae7e-a6054e335131` (519/519), then
+  `3b202860-ddf3-4984-9b63-6c993327f87a` (518/518), then
   `45d63429-70e0-47e8-a733-54eb92d2c9fe` (510/510), then
   `575a7206-80bd-45cd-8977-94f5b6fe6d5a` (506/506), then
   `fdd69acd-20dd-4b38-8d42-abecf1653118` (506/506), then
