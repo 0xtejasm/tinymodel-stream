@@ -242,6 +242,13 @@ for (const [route, expected, status = 200] of routes) {
       await page.locator('.pdf-job a').getAttribute('href'),
       '/tasks/redact-pdf',
     );
+    await page.locator('input[type=file]').setInputFiles(fixture('text.pdf'));
+    await page.waitForSelector('.pdf-file', { timeout: 10000 });
+    eq(
+      'pdf: job banner steps aside once a file is open',
+      await page.locator('.pdf-job').count(),
+      0,
+    );
     await context.close();
   }
 

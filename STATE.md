@@ -3,21 +3,22 @@
 Where the project actually is. Read this first; reconcile it with `git log` and
 the live site before believing it.
 
-_Last updated: 2026-12-21._
+_Last updated: 2026-12-22._
 
 ## Live
 
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `3b202860-ddf3-4984-9b63-6c993327f87a`
-  (fast suite: 518/518 against https://tinymodel.stream, including raw-response
+- Last verified live version: `6d1f0dc5-c2fe-4df1-ae7e-a6054e335131`
+  (fast suite: 519/519 against https://tinymodel.stream, including raw-response
   checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
   export, the named-asset check, the one-reload deploy recovery with no loop and
   a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
   the CSP header/meta that lets the ORT module load; plus a 28-check fake-env
   suite for the edge asset router inside `npm run verify`)
-- Previous check: `45d63429-70e0-47e8-a733-54eb92d2c9fe` (510/510), then
+- Previous check: `3b202860-ddf3-4984-9b63-6c993327f87a` (518/518), then
+  `45d63429-70e0-47e8-a733-54eb92d2c9fe` (510/510), then
   `575a7206-80bd-45cd-8977-94f5b6fe6d5a` (506/506), then
   `fdd69acd-20dd-4b38-8d42-abecf1653118` (506/506), then
   `ff9c1ef2-8158-4c39-b9ba-56c8bbc742d3` (500/500), then
@@ -74,22 +75,26 @@ The fast history test now dismisses the first-visit model dialog before touching
 the list (the scrim correctly blocks the page), and uses the sidebar's New chat
 control. No honesty copy, palette, logo, CSP, or download rule changed.
 
-## Latest increment (2026-12-21 pulse)
+## Latest increment (2026-12-22 pulse)
 
-The playground model pill now names the download before the sheet opens:
-`SmolLM2 360M · ~273 MB`, taken from the same `approxSize` the gate and the
-model card use. A first-time visitor sees the cost without opening anything.
-The fast suite asserts the pill contains `MB` while the download is still
-blocked. Live `3b202860`; fast suite 514 local / 518 live; axe 0 on 24 routes ×
-2 themes; Firefox 16/16; WebKit 16/16. The full suite was not re-run because the
-change is one label in the playground, not the model or PDF engine paths.
+On `/pdf?job=<slug>`, the job banner now steps aside as soon as a document is
+open: the first-step line was useful before choosing a file and became stale
+narration afterwards. The fast suite opens the real `text.pdf` fixture from
+`/pdf?job=redact-pdf` and asserts `.pdf-job` is gone once the file summary
+appears; the banner text and link are still checked before that. Live
+`6d1f0dc5`; fast suite 515 local / 519 live; axe 0 on 24 routes × 2 themes.
+`verify:full`, Firefox and WebKit were not re-run because the change is one
+conditional render around existing copy, not a model or PDF code path.
+
+`src/pdf.tsx` renders `<Show when={!doc() ? job() : null}>`, so the banner is
+replaced (not merely hidden) when `doc()` becomes truthy.
 
 ## Green
 
 - `npm run verify` — asset-archive and asset-upload self-tests, the 28-check
-  edge-worker routing suite, build, fast browser suite (514 local; 518 against
+  edge-worker routing suite, build, fast browser suite (515 local; 519 against
   production, where the CSP header is also served) + axe on 24 routes × 2 themes
-  and the shortcut map × 2 themes (0 violations). Passed 2026-12-21.
+  and the shortcut map × 2 themes (0 violations). Passed 2026-12-22.
 - `npm run verify:full` — 458 fast + 15 full checks (real model load, Stop,
   reload, follow-up, run inspector stages, OCRia on a scan) + axe 0. Last run
   2026-12-18; not re-run since, because the last two pulses changed copy, routes
@@ -372,12 +377,12 @@ the memory if a run is missed.
 
 1. Four agentic task cards with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **The job banner steps aside once a file is open** — hide `.pdf-job` when a
-   document is loaded, so the first-step line does not keep narrating; assert it
-   after a file is chosen.
-3. **The job banner repeats the engine cost for reader tasks** — on
+2. **The job banner repeats the engine cost for reader tasks** — on
    `/pdf?job=ocr-scanned-pdf` (and the other `engine: 'reader'` tasks), add the
    one-time engine size so the consent is visible before the gate.
+3. **The homepage gets the same full-width, familiar treatment** — the owner
+   asked for no wasted side space; `/` still uses a narrower reading column than
+   `/playground`. Decide the shape with the owner before changing it.
 
 Search Console and the workflow push stay blocked on external credentials; they
 are not `next` items until the gates move.

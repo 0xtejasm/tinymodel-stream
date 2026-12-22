@@ -689,7 +689,7 @@ function PdfStudio() {
         </p>
       </header>
 
-      <Show when={job()}>
+      <Show when={!doc() ? job() : null}>
         {(task) => (
           <p class="pdf-job">
             You came from <strong>{task().h1}</strong>. First step: {task().steps[0]}{' '}

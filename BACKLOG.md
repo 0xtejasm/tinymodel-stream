@@ -6,12 +6,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **The job banner steps aside once a file is open** — hide `.pdf-job` when a
-   document is loaded, so the first-step line does not keep narrating; assert it
-   after a file is chosen.
-3. **The job banner repeats the engine cost for reader tasks** — on
+2. **The job banner repeats the engine cost for reader tasks** — on
    `/pdf?job=ocr-scanned-pdf` and the other `engine: 'reader'` tasks, add the
    one-time engine size so the consent is visible before the gate.
+3. **The homepage gets the same full-width, familiar treatment** — the owner
+   asked for no wasted side space; `/` still reads in a narrower column than
+   `/playground`. Confirm the shape with the owner first.
 
 ## later
 
@@ -20,6 +20,14 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 - Install Firefox and WebKit in CI (the workflows are still not on `main`).
 
 ## shipped
+
+- **The job banner steps aside once a file is open** (2026-12-22) — `/pdf` now
+  replaces the first-step line with nothing once `doc()` is set, so a task CTA
+  narrates until the file is chosen and then stops. The fast suite opens the
+  real `text.pdf` from `/pdf?job=redact-pdf` and asserts `.pdf-job` is gone after
+  the summary appears, while still checking the banner text and back-link before
+  that. Live `6d1f0dc5`; 515 local / 519 live; axe 0. `verify:full`, Firefox and
+  WebKit were not re-run (one conditional render, not a model/PDF path).
 
 - **The model pill names the download size** (2026-12-21) — the playground pill
   reads `SmolLM2 360M · ~273 MB` from the same `approxSize` as the gate, before
