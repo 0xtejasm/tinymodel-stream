@@ -30,7 +30,7 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
   first-step line, so "about 15 MB over the network …, 30 MB on disk" is visible
   before the consent button; the eight code-only jobs show no cost line. A fast
   check also proves the banner still makes no engine request on arrival. Fast
-  550/550, live 550/550, axe 0. Deployed `c63f982f`; full suite, Firefox and
+  550/550, live 554/554, axe 0. Deployed `c63f982f`; full suite, Firefox and
   WebKit not re-run (a conditional render, not a model/PDF path).
 
 - **Read aloud on `/chat`** (2026-12-23) — finished answers get an optional

@@ -23,7 +23,7 @@ request on arrival: the fast suite watches
 
 Verified: fast **550/550** (five new checks: wire cost, disk cost, zero engine
 requests, the note matches `TASKS`, and the code-only job has no cost line),
-live **550/550**, axe 0. Deployed as
+live **554/554**, axe 0. Deployed as
 `c63f982f-eda1-4e7a-a46c-13f8b6be6cdf`; the live banner was read back in
 Chromium for both an OCR job and a redact job. `verify:full`, Firefox and
 WebKit were not re-run: a conditional render and one CSS rule, no model or PDF
