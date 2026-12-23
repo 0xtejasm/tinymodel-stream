@@ -699,10 +699,15 @@ function PdfStudio(props: { compact?: boolean; onReady?: (handle: PdfStudioHandl
 
       <Show when={!props.compact && !doc() ? job() : null}>
         {(task) => (
-          <p class="pdf-job">
-            You came from <strong>{task().h1}</strong>. First step: {task().steps[0]}{' '}
-            <a href={`/tasks/${task().slug}`}>Full steps</a>
-          </p>
+          <div class="pdf-job">
+            <p>
+              You came from <strong>{task().h1}</strong>. First step: {task().steps[0]}{' '}
+              <a href={`/tasks/${task().slug}`}>Full steps</a>
+            </p>
+            <Show when={task().engine === 'reader'}>
+              <p class="pdf-job-cost">{task().engineNote}</p>
+            </Show>
+          </div>
         )}
       </Show>
 

@@ -5,6 +5,30 @@ the live site before believing it.
 
 _Last updated: 2026-12-23._
 
+## The job banner names the engine before the gate (2026-12-23)
+
+`/pdf?job=<slug>` used to name the task and its first step, then leave the
+one-time engine cost for the gate further down the page. The banner now carries
+the task's own `engineNote` as a second line, so a reader who arrives from
+`/tasks/ocr-scanned-pdf` sees "about 15 MB over the network …, 30 MB on disk,
+then cached" before anything is fetched. The cost-only jobs are the four
+`engine: 'reader'` tasks; the eight code-only tasks show no cost line, because
+they have no download.
+
+Implementation: the banner is a `div.pdf-job` with two paragraphs (a `p` cannot
+nest), the cost line is `p.pdf-job-cost`, and it reuses `task.engineNote` — the
+same sentence the task page and the chat drawer's guide already print. Still no
+request on arrival: the fast suite watches
+`assets.tinymodel.stream`/`huggingface.co` and records none.
+
+Verified: fast **550/550** (five new checks: wire cost, disk cost, zero engine
+requests, the note matches `TASKS`, and the code-only job has no cost line),
+live **550/550**, axe 0. Deployed as
+`c63f982f-eda1-4e7a-a46c-13f8b6be6cdf`; the live banner was read back in
+Chromium for both an OCR job and a redact job. `verify:full`, Firefox and
+WebKit were not re-run: a conditional render and one CSS rule, no model or PDF
+code path.
+
 ## Read aloud on /chat (2026-12-23)
 
 A finished answer on `/chat` now has a **Read aloud** button. It is off by

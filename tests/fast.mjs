@@ -252,6 +252,41 @@ for (const [route, expected, status = 200] of routes) {
     await context.close();
   }
 
+  // A reader job names the engine cost before the gate, and a code-only job
+  // does not pretend there is one. Neither loads a byte on arrival.
+  {
+    const { context, page, errors } = await open();
+    const engineRequests = [];
+    page.on('request', (request) => {
+      const url = request.url();
+      if (url.includes('assets.tinymodel.stream') || url.includes('huggingface.co')) {
+        engineRequests.push(url);
+      }
+    });
+    await visit(page, '/pdf?job=ocr-scanned-pdf', errors);
+    const banner = (await page.locator('.pdf-job').textContent()) ?? '';
+    includes('pdf: reader job banner names the wire cost', banner, '15 MB');
+    includes('pdf: reader job banner names the disk cost', banner, '30 MB on disk');
+    eq('pdf: reader job banner downloads nothing before consent', engineRequests, []);
+    eq(
+      'pdf: reader job banner carries the task page note',
+      await page.locator('.pdf-job-cost').textContent(),
+      TASKS.find((task) => task.slug === 'ocr-scanned-pdf').engineNote,
+    );
+    await context.close();
+  }
+
+  {
+    const { context, page, errors } = await open();
+    await visit(page, '/pdf?job=redact-pdf', errors);
+    eq(
+      'pdf: a code-only job shows no engine cost',
+      await page.locator('.pdf-job-cost').count(),
+      0,
+    );
+    await context.close();
+  }
+
   {
     const { context, page, errors } = await open();
     await visit(page, '/pdf?job=not-a-real-task', errors);

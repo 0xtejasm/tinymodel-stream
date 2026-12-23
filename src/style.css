@@ -4294,9 +4294,21 @@ body:has(#playground:not([hidden])) .playground {
   line-height: 1.55;
 }
 
+.pdf-job p {
+  margin: 0;
+}
+
 .pdf-job strong {
   color: var(--ink);
   font-weight: 600;
+}
+
+.pdf-job p + p {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-faint);
+  font-size: 0.8rem;
 }
 
 .pdf-job a {

@@ -926,3 +926,25 @@ Try next:
 - Add a voice picker only if asked; the model ships eight voices and we ship
   one. Do not score voice quality until there is a local, reproducible way to
   measure it.
+
+## 2026-12-23 · engine cost in the job banner
+
+Shipped:
+- The `/pdf?job=` banner now prints the task's `engineNote` under the first
+  step for the four `engine: 'reader'` tasks, so the one-time 15 MB wire / 30 MB
+  disk cost is visible before the consent gate; the code-only tasks show no
+  cost line.
+- Five fast checks: both numbers are present, the note equals the task page's
+  copy, the banner loads no engine, and a redact job has no cost line.
+
+Worked:
+- Reusing `task.engineNote` instead of writing new copy kept three surfaces (task
+  page, chat drawer guide, tool banner) from drifting apart; the test compares
+  against `TASKS` rather than a literal string.
+- Rendering the same note the gate already implies cost nothing in honesty: no
+  new number had to be measured or approximated.
+
+Slowed us:
+- The banner was a `<p>`; two paragraphs cannot nest. Turning it into a
+  `div.pdf-job` with `p + p` styling is a small structural change that the
+  existing text and link checks still cover, which is why they were left alone.

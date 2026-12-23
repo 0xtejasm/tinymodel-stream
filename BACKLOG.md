@@ -6,9 +6,11 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **The job banner repeats the engine cost for reader tasks** — on
-   `/pdf?job=ocr-scanned-pdf` and the other `engine: 'reader'` tasks, add the
-   one-time engine size so the consent is visible before the gate.
+2. **Put the read-aloud worker in the service-worker precache** — `tts-worker-*.js`
+   (124 KB) is created lazily, so an offline press on a warm cache can miss the
+   chunk; add it to the precache in `scripts/postbuild.mjs` and prove one
+   offline press. The engine, weights and dictionary still need a first online
+   press.
 3. **Check the `/playground` 301 in Search Console** once it is connected —
    the redirect should move the old chat URL's signals to `/chat`; read any
    query still landing on `/playground` rather than guessing.
@@ -19,10 +21,17 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 - Desktop/Tauri build for files above the browser memory ceiling.
 - Install Firefox and WebKit in CI (the workflows are still not on `main`).
 - Put the read-aloud worker (`tts-worker-*.js`, 124 KB) in the service-worker
-  precache. It is created lazily, so an offline press can miss the chunk; the
-  engine, weights and dictionary still need a warm cache from a first press.
+  precache. (Promoted to `next` on 2026-12-23.)
 
 ## shipped
+
+- **The job banner names the engine cost before the gate** (2026-12-23) — on
+  `/pdf?job=<slug>`, the reader tasks now print their own `engineNote` under the
+  first-step line, so "about 15 MB over the network …, 30 MB on disk" is visible
+  before the consent button; the eight code-only jobs show no cost line. A fast
+  check also proves the banner still makes no engine request on arrival. Fast
+  550/550, live 550/550, axe 0. Deployed `c63f982f`; full suite, Firefox and
+  WebKit not re-run (a conditional render, not a model/PDF path).
 
 - **Read aloud on `/chat`** (2026-12-23) — finished answers get an optional
   Read aloud button: a sized consent (1.9 MB of weights and pronunciation data,
