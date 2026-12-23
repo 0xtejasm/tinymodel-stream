@@ -18,6 +18,9 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 - Email capture with double opt-in, after 10k monthly visits.
 - Desktop/Tauri build for files above the browser memory ceiling.
 - Install Firefox and WebKit in CI (the workflows are still not on `main`).
+- Put the read-aloud worker (`tts-worker-*.js`, 124 KB) in the service-worker
+  precache. It is created lazily, so an offline press can miss the chunk; the
+  engine, weights and dictionary still need a warm cache from a first press.
 
 ## shipped
 
