@@ -557,6 +557,104 @@ for (const [route, expected, status = 200] of routes) {
   await context.close();
 }
 
+/* ---------- read aloud gate ---------- */
+
+{
+  const { context, page, errors } = await open();
+  const ttsRequests = [];
+  page.on('request', (request) => {
+    if (/huggingface\.co|\/tts\//.test(request.url())) ttsRequests.push(request.url());
+  });
+  await page.addInitScript(() => {
+    const now = Date.now();
+    localStorage.setItem(
+      'tinymodel.consent',
+      JSON.stringify({
+        version: 1,
+        at: now,
+        activity: true,
+        models: false,
+        modelsAt: null,
+        pdf: false,
+        pdfAt: null,
+        choice: 'allow',
+      }),
+    );
+    localStorage.setItem(
+      'tinymodel.conversations',
+      JSON.stringify([
+        {
+          id: 'conv-tts',
+          title: 'Read aloud',
+          model: 'HuggingFaceTB/SmolLM2-360M-Instruct',
+          createdAt: now,
+          updatedAt: now,
+        },
+      ]),
+    );
+    localStorage.setItem(
+      'tinymodel.conversation.conv-tts',
+      JSON.stringify([
+        { role: 'user', text: 'read this' },
+        { role: 'assistant', text: 'Hello world. This is the read aloud path.' },
+      ]),
+    );
+  });
+
+  await visit(page, '/chat', errors);
+  await page.waitForTimeout(500);
+  if (await page.locator('#close-model-sheet').isVisible()) {
+    await page.locator('#close-model-sheet').click();
+  }
+  await page.locator('.history-item-title').first().click();
+  await page.waitForTimeout(300);
+
+  const speak = page.locator('button[aria-label="Read aloud"]').last();
+  ok('read aloud: offered on a finished answer', await speak.isVisible());
+  eq('read aloud: nothing fetched before consent', ttsRequests, []);
+
+  await speak.click();
+  await page.waitForTimeout(250);
+  const consent = page.locator('.tts-consent');
+  ok('read aloud: consent opens before any download', await consent.isVisible());
+  const sentence = (await consent.textContent()) ?? '';
+  includes('read aloud: names the model size', sentence, 'MB of voice weights');
+  includes('read aloud: names the pronunciation data', sentence, 'MB of pronunciation data');
+  includes('read aloud: says nothing is uploaded', sentence, 'Nothing is uploaded');
+  includes('read aloud: says the files are kept for next time', sentence, 'kept on this device');
+  eq('read aloud: opening consent fetches nothing', ttsRequests, []);
+
+  await page.getByRole('button', { name: 'Not now' }).click();
+  await page.waitForTimeout(200);
+  ok('read aloud: declining closes the consent', !(await consent.isVisible()));
+  eq('read aloud: declining fetches nothing', ttsRequests, []);
+
+  // Only after the explicit consent click do the dictionary and weights get
+  // requested. The routes are aborted so the fast suite stays weightless; the
+  // app must report the failure in place instead of throwing.
+  await context.route('**/tts/cmudict.txt.gz', (route) => route.abort());
+  await context.route('**/huggingface.co/**', (route) => route.abort());
+  await speak.click();
+  await page.waitForTimeout(250);
+  await consent.getByRole('button', { name: 'Read aloud' }).click();
+  await page.waitForTimeout(900);
+  ok(
+    'read aloud: consent starts the pronunciation download',
+    ttsRequests.some((url) => url.includes('/tts/cmudict.txt.gz')),
+    JSON.stringify(ttsRequests),
+  );
+  ok(
+    'read aloud: the failed download is reported in place',
+    (await page.locator('.tts-status.is-error').count()) === 1,
+  );
+  ok(
+    'read aloud: no exception escapes',
+    errors.filter((message) => !/ERR_FAILED|Failed to load resource/.test(message)).length === 0,
+    JSON.stringify(errors),
+  );
+  await context.close();
+}
+
 /* ---------- conversation history ---------- */
 
 {
@@ -1300,6 +1398,30 @@ for (const width of [320, 360, 768]) {
   }
 
   includes('static: robots points at the sitemap', await raw('/robots.txt'), 'Sitemap: https://tinymodel.stream/sitemap.xml');
+}
+
+/* ---------- grapheme to phoneme (no browser, no weights) ---------- */
+
+{
+  const { parseDict, textToTokens } = await import('../src/tts-g2p.ts');
+  const packed = await readFile(new URL('../public/tts/cmudict.txt.gz', import.meta.url));
+  const dict = parseDict(zlib.gunzipSync(packed).toString('utf8'));
+  eq('g2p: hello maps to the model IPA', textToTokens('hello.', dict).join(''), 'həlˈoʊ.');
+  eq(
+    'g2p: a sentence keeps word gaps and one closing stop',
+    textToTokens('Hi there', dict).join(''),
+    'hˈaɪ ðˈɛɹ.',
+  );
+  ok(
+    'g2p: an unknown word still produces sounds',
+    textToTokens('tinymodel', dict).length > 2,
+    textToTokens('tinymodel', dict).join(''),
+  );
+  ok(
+    'g2p: numbers are spoken as words',
+    textToTokens('42', dict).join(''),
+    textToTokens('forty two', dict).join(''),
+  );
 }
 
 await browser.close();

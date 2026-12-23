@@ -180,3 +180,24 @@ export function ThumbDown() {
     </svg>
   );
 }
+
+export function Speak() {
+  return (
+    <svg
+      class="icon-inline"
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" />
+      <path d="M15.5 9.5a4 4 0 0 1 0 5" />
+      <path d="M18.5 7a7.5 7.5 0 0 1 0 10" />
+    </svg>
+  );
+}

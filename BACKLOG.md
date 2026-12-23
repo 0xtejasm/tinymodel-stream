@@ -21,6 +21,13 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 ## shipped
 
+- **Read aloud on `/chat`** (2026-12-23) — finished answers get an optional
+  Read aloud button: a sized consent (1.9 MB of weights and pronunciation data,
+  plus the 26.9 MB shared engine when it is not cached), CMUdict G2P, and
+  Chotu-TTS v0.3 INT8 streaming through the existing ORT WASM engine. Measured
+  cold first audio 3.6 s, then 31–58× realtime; voice quality is not scored.
+  Fast 545/545, full 545 + 22, Firefox 16/16, WebKit 16/16, axe 0, edge 36/36.
+
 - **The curation worksheet grew a speech shelf** (2026-12-22) —
   `npm run trending` now also queries ONNX `text-to-speech` repos, applies the
   same ungated/known-licence/real-artifact gates, and prints the smallest ONNX

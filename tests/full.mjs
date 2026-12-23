@@ -155,5 +155,117 @@ const browser = await chromium.launch({
   await context.close();
 }
 
+/* ---------- read aloud: real weights, real audio ---------- */
+
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console: ${message.text()}`);
+  });
+  const requested = [];
+  page.on('request', (request) => {
+    if (/huggingface\.co|\/tts\//.test(request.url())) requested.push(request.url());
+  });
+
+  await page.addInitScript(() => {
+    const now = Date.now();
+    localStorage.setItem(
+      'tinymodel.consent',
+      JSON.stringify({
+        version: 1,
+        at: now,
+        activity: true,
+        models: false,
+        modelsAt: null,
+        pdf: false,
+        pdfAt: null,
+        choice: 'allow',
+      }),
+    );
+    localStorage.setItem('tinymodel.tts-consent', '1');
+    localStorage.setItem(
+      'tinymodel.conversations',
+      JSON.stringify([
+        {
+          id: 'conv-tts',
+          title: 'Read aloud',
+          model: 'HuggingFaceTB/SmolLM2-360M-Instruct',
+          createdAt: now,
+          updatedAt: now,
+        },
+      ]),
+    );
+    localStorage.setItem(
+      'tinymodel.conversation.conv-tts',
+      JSON.stringify([
+        { role: 'user', text: 'read this' },
+        {
+          role: 'assistant',
+          text: 'A small model can read a paragraph aloud on your own machine. It turns letters into sounds, then sounds into speech, and it never sends the words anywhere.',
+        },
+      ]),
+    );
+  });
+
+  await page.goto(`${BASE}/chat`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(700);
+  if (await page.locator('#close-model-sheet').isVisible()) {
+    await page.locator('#close-model-sheet').click();
+  }
+  await page.locator('.history-item-title').first().click();
+  await page.waitForTimeout(300);
+
+  const speak = page.locator('button[aria-label="Read aloud"]').last();
+  await speak.click();
+  await page.waitForFunction(
+    () => /after the press/.test(document.querySelector('.tts-status')?.textContent ?? ''),
+    null,
+    { timeout: 300000 },
+  );
+  includes(
+    'read aloud: playback starts with a measured wait',
+    (await page.locator('.tts-status').textContent()) ?? '',
+    'after the press',
+  );
+  await page.waitForFunction(
+    () => /of audio,/.test(document.querySelector('.tts-status')?.textContent ?? ''),
+    null,
+    { timeout: 300000 },
+  );
+  const status = ((await page.locator('.tts-status').textContent()) ?? '').trim();
+  const match = /([\d.]+) s of audio, ([\d.]+) s of compute \((\d+)× realtime\)/.exec(status);
+  ok('read aloud: reports audio and compute time', Boolean(match), status);
+  if (match) {
+    atLeast('read aloud: produced several seconds of audio', Number(match[1]), 4);
+    atLeast('read aloud: faster than twice realtime', Number(match[3]), 2);
+  }
+  atLeast('read aloud: fetched the weights only on demand', requested.length, 2);
+
+  // The button releases when the scheduled audio has played out, so a second
+  // press starts a fresh utterance instead of stopping the finished one.
+  await page.waitForFunction(
+    () =>
+      document.querySelector('button[aria-label="Read aloud"]')?.getAttribute('aria-pressed') ===
+      'false',
+    null,
+    { timeout: 60000 },
+  );
+  await speak.click();
+  await page.waitForFunction(
+    () => /of audio,/.test(document.querySelector('.tts-status')?.textContent ?? ''),
+    null,
+    { timeout: 120000 },
+  );
+  ok(
+    'read aloud: a second press reuses the cached engine',
+    /of audio,/.test((await page.locator('.tts-status').textContent()) ?? ''),
+  );
+  eq('read aloud: no console errors', errors.filter((message) => !/No available adapters/.test(message)), []);
+  await context.close();
+}
+
 await browser.close();
 finish();

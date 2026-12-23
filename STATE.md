@@ -3,7 +3,56 @@
 Where the project actually is. Read this first; reconcile it with `git log` and
 the live site before believing it.
 
-_Last updated: 2026-12-22._
+_Last updated: 2026-12-23._
+
+## Read aloud on /chat (2026-12-23)
+
+A finished answer on `/chat` now has a **Read aloud** button. It is off by
+default, asks for a sized consent first, and never uploads the text. The model
+runs in a worker on the same tab.
+
+The consent names the bytes before anything is fetched: **1.9 MB** in total
+(0.99 MB of voice weights plus 0.91 MB of gzipped pronunciation data, 3.6 MB
+unpacked). It also says the shared speech engine is 26.9 MB on disk and 5.75 MB
+over the wire when compressed, and that it loads first if the browser has not
+cached it. The last sentence is "Nothing is uploaded."
+
+Implementation:
+
+- `src/tts-g2p.ts` — CMU Pronouncing Dictionary (BSD-2-Clause) lookup,
+  ARPAbet→the model's IPA alphabet, weak forms for common function words,
+  number expansion, and a deliberately small letter-to-sound fallback. Data is
+  `public/tts/cmudict.txt.gz` with `public/tts/CMUDICT-LICENSE`; one
+  pronunciation per word. No espeak-ng, so the site stays MIT-clean.
+- `src/tts-worker.ts` — KingNish/Chotu-TTS-v0.3 INT8 ONNX (Apache-2.0,
+  991,390 bytes) on the already-installed `onnxruntime-web` WASM engine,
+  reusing the R2-hosted `ort/` binary. Streams 4 phonemes first and then 64
+  with 8 of lookahead, feeds every `new_*` state tensor into the next run, and
+  posts audio chunks. Utterances are serialised; a stop bumps a generation
+  counter. Weights and dictionary live in the Cache API after the first press.
+- `src/read-aloud.ts` — consent record, worker lifecycle, and chunk-by-chunk
+  AudioContext scheduling so sound starts before the answer has finished
+  synthesising.
+- `src/chat.tsx` — the button in the reply actions, the consent card, and a
+  measured status line. The button releases when playback ends.
+
+Measured in headless Chromium against this build: the first press reached audio
+after 3.6 s (that run included the 26.9 MB engine, the weights and the
+dictionary), then synthesised 9.9 s of audio in 0.33 s (31× realtime). A second
+press did 9.9 s in 0.17 s (58× realtime). Those are engine numbers, not a
+voice-quality score; the 8 bundled voices are not benchmarked.
+
+`onnxruntime-web` was already installed at the exact version
+`@huggingface/transformers` pins. It is now a direct dependency at that same
+version so the import is declared; no new package or version was downloaded.
+
+Verified: fast **545/545** (including 13 read-aloud gate checks and 4 G2P
+checks), full 545 + 22, Firefox 16/16, WebKit 16/16, axe 0 on 22 routes × 2
+themes plus the shortcut map, edge 36/36. Deployed as
+`846ba0f1-2844-4a2b-9260-b2753988e3d1`; the live fast suite passed 549/549,
+the real read-aloud block passed 7/7 (cold first audio 3.2 s, 9.9 s of audio in
+0.30 s / 33× realtime; warm press 0.17 s / 59×), and the no-upload proof passed
+with 0 document and 0 analytics requests.
 
 ## Chat route and PDF drawer (2026-12-22, owner-corrected)
 
@@ -42,14 +91,13 @@ the live no-upload proof passed with 0 document and 0 analytics requests.
 - Site: https://tinymodel.stream (Cloudflare Worker with static assets)
 - Deploy: `npm run deploy` — build, upload `dist/assets` to R2, then
   `npx wrangler deploy` (Worker + `dist/` assets, `wrangler.jsonc`)
-- Last verified live version: `6d1f0dc5-c2fe-4df1-ae7e-a6054e335131`
-  (fast suite: 519/519 against https://tinymodel.stream, including raw-response
-  checks, the real 404, the 29-URL sitemap, the flatten export, the clean-info
-  export, the named-asset check, the one-reload deploy recovery with no loop and
-  a cleared marker, the model-worker identity check, a real `/favicon.ico`, and
-  the CSP header/meta that lets the ORT module load; plus a 36-check fake-env
-  suite for the edge asset router inside `npm run verify`)
-- Previous check: `3b202860-ddf3-4984-9b63-6c993327f87a` (518/518), then
+- Last verified live version: `846ba0f1-2844-4a2b-9260-b2753988e3d1`
+  (fast suite: 549/549 against https://tinymodel.stream, including the real
+  read-aloud block 7/7 with cold first audio 3.2 s and 9.9 s of audio in 0.30 s
+  (33× realtime), a warm press at 0.17 s (59×), zero console errors, and the
+  no-upload proof with 0 document and 0 analytics requests)
+- Previous check: `6d1f0dc5-c2fe-4df1-ae7e-a6054e335131` (519/519), then
+  `3b202860-ddf3-4984-9b63-6c993327f87a` (518/518), then
   `45d63429-70e0-47e8-a733-54eb92d2c9fe` (510/510), then
   `575a7206-80bd-45cd-8977-94f5b6fe6d5a` (506/506), then
   `fdd69acd-20dd-4b38-8d42-abecf1653118` (506/506), then

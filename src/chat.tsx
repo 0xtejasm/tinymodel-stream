@@ -1,5 +1,13 @@
 import { createSignal, For, Show } from 'solid-js';
-import { Check, Copy, Regenerate, ThumbDown, ThumbUp } from './icons';
+import { Check, Copy, Regenerate, Speak, ThumbDown, ThumbUp } from './icons';
+import {
+  grantTtsConsent,
+  hasTtsConsent,
+  prepareAudio,
+  speak,
+  stopSpeaking,
+  ttsConsentSentence,
+} from './read-aloud';
 import { render } from 'solid-js/web';
 import type { RunSummary } from './types';
 
@@ -44,7 +52,56 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
   const [copiedFor, setCopiedFor] = createSignal<number | null>(null);
   const [votes, setVotes] = createSignal<Record<number, 'up' | 'down'>>({});
   const [openRun, setOpenRun] = createSignal<number | null>(null);
+  const [ttsConsentFor, setTtsConsentFor] = createSignal<number | null>(null);
+  const [ttsFor, setTtsFor] = createSignal<number | null>(null);
+  const [ttsStatusFor, setTtsStatusFor] = createSignal<number | null>(null);
+  const [ttsState, setTtsState] = createSignal<{
+    phase: 'loading' | 'playing' | 'done' | 'error';
+    text: string;
+  } | null>(null);
   const jump = document.querySelector<HTMLButtonElement>('#jump');
+
+  const stopTts = (): void => {
+    stopSpeaking();
+    setTtsFor(null);
+    setTtsStatusFor(null);
+    setTtsState(null);
+  };
+
+  const startTts = (index: number, text: string): void => {
+    prepareAudio();
+    setTtsConsentFor(null);
+    setTtsFor(index);
+    setTtsStatusFor(index);
+    setTtsState({ phase: 'loading', text: 'Preparing the voice…' });
+    speak(text, {
+      onProgress: (phase, loaded, total) => {
+        const percent = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+        setTtsState({
+          phase: 'loading',
+          text: `Downloading ${phase === 'model' ? 'voice weights' : 'pronunciation data'} ${percent}%`,
+        });
+      },
+      onReady: () => setTtsState({ phase: 'loading', text: 'Synthesizing…' }),
+      onStart: (firstAudioMs) =>
+        setTtsState({
+          phase: 'playing',
+          text: `Reading — first audio ${(firstAudioMs / 1000).toFixed(1)} s after the press`,
+        }),
+      onDone: (stats) =>
+        setTtsState({
+          phase: 'done',
+          text:
+            `${stats.audioSeconds.toFixed(1)} s of audio, ${(stats.synthMs / 1000).toFixed(2)} s of` +
+            ` compute (${Math.round(stats.rtf)}× realtime)`,
+        }),
+      onEnd: () => setTtsFor(null),
+      onError: (message) => {
+        setTtsState({ phase: 'error', text: message });
+        setTtsFor(null);
+      },
+    });
+  };
 
   const nearBottom = (): boolean => root.scrollHeight - root.scrollTop - root.clientHeight < 90;
   const scrollToEnd = (force = false): void => {
@@ -110,7 +167,14 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
       </Show>
       <For each={messages()}>
         {(message, index) => (
-          <div class={`msg ${message.role}`}>
+          <div
+            class={`msg ${message.role}`}
+            onMouseEnter={() => {
+              if (message.role === 'assistant' && !streaming() && message.text) {
+                setActionsFor(index());
+              }
+            }}
+          >
             <div
               class={`bubble ${message.role}`}
               classList={{
@@ -196,11 +260,58 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
                 <button
                   class="icon-btn"
                   type="button"
+                  aria-label="Read aloud"
+                  aria-pressed={ttsFor() === index() ? 'true' : 'false'}
+                  onClick={() => {
+                    if (ttsFor() === index()) {
+                      stopTts();
+                    } else if (!hasTtsConsent()) {
+                      setTtsConsentFor(index());
+                    } else {
+                      startTts(index(), message.text);
+                    }
+                  }}
+                >
+                  <Speak />
+                </button>
+                <button
+                  class="icon-btn"
+                  type="button"
                   aria-label="Regenerate reply"
                   onClick={() => callbacks.onRegenerate()}
                 >
                   <Regenerate />
                 </button>
+              </div>
+            </Show>
+            <Show when={ttsConsentFor() === index()}>
+              <div class="tts-consent" role="group" aria-label="Read aloud consent">
+                <p>{ttsConsentSentence()}</p>
+                <div class="tts-consent-actions">
+                  <button
+                    class="btn primary tts-go"
+                    type="button"
+                    onClick={() => {
+                      grantTtsConsent();
+                      startTts(index(), message.text);
+                    }}
+                  >
+                    Read aloud
+                  </button>
+                  <button class="text-btn" type="button" onClick={() => setTtsConsentFor(null)}>
+                    Not now
+                  </button>
+                </div>
+              </div>
+            </Show>
+            <Show when={ttsStatusFor() === index() && ttsState()}>
+              <div class={`tts-status is-${ttsState()!.phase}`} role="status">
+                <span>{ttsState()!.text}</span>
+                <Show when={ttsState()!.phase === 'loading' || ttsState()!.phase === 'playing'}>
+                  <button class="text-btn" type="button" onClick={stopTts}>
+                    Stop
+                  </button>
+                </Show>
               </div>
             </Show>
           </div>
@@ -261,6 +372,7 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
       root.setAttribute('aria-live', 'polite');
     },
     clear: () => {
+      stopTts();
       setMessages([]);
       setStreaming(false);
       setActionsFor(null);
@@ -272,9 +384,12 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
       root.setAttribute('aria-live', 'polite');
     },
     load: (list) => {
+      stopTts();
       setMessages(list.map((message) => ({ role: message.role, text: message.text })));
       setStreaming(false);
-      setActionsFor(null);
+      setActionsFor(
+        list.length > 0 && list[list.length - 1].role === 'assistant' ? list.length - 1 : null,
+      );
       setCopiedFor(null);
       setVotes({});
       setOpenRun(null);
@@ -284,6 +399,7 @@ export function mountChat(root: HTMLElement, callbacks: ChatCallbacks): ChatHand
       queueMicrotask(() => scrollToEnd(true));
     },
     rewindAssistant: () => {
+      stopTts();
       const list = messages();
       const trimmed =
         list.length > 0 && list[list.length - 1].role === 'assistant' ? list.slice(0, -1) : list;

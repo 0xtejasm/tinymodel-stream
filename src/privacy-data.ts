@@ -26,6 +26,13 @@ export const PRIVACY_ROWS: PrivacyRow[] = [
     keep: 'Until you clear it; several models can reach about 1.5 GB',
   },
   {
+    what: 'Read-aloud voice (optional)',
+    where:
+      'Browser Cache Storage: 0.99 MB of voice weights from huggingface.co, 0.91 MB of pronunciation data from this domain, plus the shared 26.9 MB ORT engine',
+    why: 'To read a finished answer aloud, only after you press Read aloud and accept its sized notice',
+    keep: 'Until you clear it',
+  },
+  {
     what: 'PDF engine (optional)',
     where: 'Browser Cache Storage: a 23 MB parser from this domain (about 8 MB over the network, zstd/Brotli-compressed), a 7 MB OCR model from huggingface.co',
     why: 'To read a PDF locally, including scanned pages. Only after you press download on the PDF page.',

@@ -37,8 +37,9 @@ function Privacy() {
         </li>
         <li>
           <strong>Optional storage is off until you choose.</strong> Chats, ratings, notes and
-          benchmark history are saved only after you allow local history. Model weights are stored only when
-          you tick storage on a download and press the button. The PDF engine is a separate
+          benchmark history are saved only after you allow local history. Model weights
+          are stored only when you tick storage on a download and press the button, or,
+          for read aloud, after you accept its sized notice. The PDF engine is a separate
           download with its own record of consent.
         </li>
         <li>

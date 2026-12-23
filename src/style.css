@@ -2115,6 +2115,55 @@ body:has(#playground:not([hidden])) .playground {
   margin-top: -0.1rem;
 }
 
+/* Read aloud: sized consent, then measured progress and playback. */
+.tts-consent {
+  max-width: 42rem;
+  margin: 0.35rem 0 0.15rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--hairline);
+  border-left: 2px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--accent-subtle);
+}
+
+.tts-consent p {
+  margin: 0 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.tts-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.tts-consent .btn {
+  padding: 0.28rem 0.7rem;
+  font-size: 0.74rem;
+}
+
+.tts-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin: 0.2rem 0 0.1rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tts-status.is-error {
+  color: var(--danger);
+}
+
+.tts-status .text-btn {
+  font-size: 0.72rem;
+}
+
 /* Run inspector: the measured stages behind one finished answer. */
 .run-inspector {
   display: flex;

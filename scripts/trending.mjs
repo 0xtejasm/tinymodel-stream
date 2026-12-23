@@ -177,8 +177,9 @@ async function main() {
     web.push(model);
   }
 
-  // Speech is a new shelf in the worksheet: the site has no measured speech
-  // runtime yet, so these are pointers to evaluate, never product entries.
+  // Speech started as a pointer shelf. One candidate now runs on /chat behind
+  // a sized consent, but the rest are still pointers to evaluate, never
+  // product entries.
   const speechCandidates = [];
   for (const model of speech) {
     if (!isEligible(model)) {
@@ -221,9 +222,12 @@ async function main() {
     'Eligibility: ungated (anonymous download), a known licence, and a real',
     'artifact (a `.litertlm` bundle for Android, ONNX weights for the browser).',
     '',
-    'The speech shelf is newer than the site: tinymodel.stream has no measured',
-    'text-to-speech runtime, so a speech candidate is a pointer to evaluate, not',
-    'a model we can call tested.',
+    'The speech shelf started as a pointer list. One candidate,',
+    'KingNish/Chotu-TTS-v0.3, now powers the optional read-aloud button on',
+    '`/chat`: its weights and pronunciation data are fetched only after a sized',
+    'consent, and its engine speed is measured in the tab. Its voice quality is',
+    'not scored, and every other row here is still a pointer to evaluate, not a',
+    'model we can call tested.',
     '',
     'X signals are entered by hand in `scripts/signals.json` from public posts.',
     'There is no X API call and no scraping in this script.',

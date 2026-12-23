@@ -32,6 +32,7 @@
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
     "@llamaindex/liteparse-wasm": "^2.23.4",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "solid-js": "^1.9.20"

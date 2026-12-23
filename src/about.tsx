@@ -42,6 +42,16 @@ function About() {
           </dd>
         </div>
         <div>
+          <dt>Read aloud</dt>
+          <dd>
+            The optional button on a finished answer turns text into speech with the CMU
+            Pronouncing Dictionary (BSD-2-Clause) and a 0.99 MB Apache-2.0 voice model. Both load
+            only after a sized consent, and the audio is made in the tab. The dictionary notice
+            ships at{' '}
+            <a href="/tts/CMUDICT-LICENSE">/tts/CMUDICT-LICENSE</a>.
+          </dd>
+        </div>
+        <div>
           <dt>Proof</dt>
           <dd>
             For the PDF tools, the repository carries a script you can run yourself:{' '}
@@ -114,6 +124,13 @@ function About() {
         <p>
           No. There is no backend and no account; the only network requests are for model and
           runtime files.
+        </p>
+      </details>
+      <details class="about-faq">
+        <summary>Does Read aloud send the answer anywhere?</summary>
+        <p>
+          No. The voice model and pronunciation data are fetched once into the tab, and the audio
+          is synthesised on your device. Nothing you read aloud is uploaded.
         </p>
       </details>
       <details class="about-faq">

@@ -3,6 +3,21 @@
 The "no" log. Each entry says what we chose, when, and what would reopen it, so a
 future run does not relitigate the same question from scratch.
 
+## 2026-12-23 — Read aloud uses CMUdict and the installed ORT, not espeak-ng
+
+The Chotu-TTS weights want espeak-ng-style IPA. Bundling espeak-ng would put a
+GPLv3 engine inside an MIT site, so the read-aloud path uses the CMU Pronouncing
+Dictionary (BSD-2-Clause) plus a small ARPAbet→IPA map and letter-to-sound
+fallback. Unknown words are approximations, and the UI does not pretend
+otherwise. The model runs on `onnxruntime-web`, which was already installed at
+the exact version `@huggingface/transformers` pins; importing it directly only
+promotes that transitive package to a declared dependency at the same version,
+so no new package or version is fetched.
+
+_Reopen if_ a permissively licensed G2P with better out-of-vocabulary coverage
+appears, or the model ships its own tokenizer. Reopen the dependency question
+only if the pinned version has to move.
+
 ## 2026-12-13 — No analytics beacons
 
 A `fetch()` on export would make the funnel measurable and put a row in the

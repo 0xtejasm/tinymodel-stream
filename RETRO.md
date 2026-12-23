@@ -887,3 +887,42 @@ Slowed us:
 Try next:
 - Confirm the `/playground` 301 in Search Console once it is connected; keep
   the drawer's guide links pointing at the real task pages.
+
+## 2026-12-23 · read-aloud
+
+Shipped:
+- A Read aloud button on finished `/chat` answers: sized consent, CMUdict G2P,
+  Chotu-TTS v0.3 INT8 on the already-installed ORT WASM engine, streaming into
+  an AudioContext so audio starts before synthesis ends.
+- The consent names 1.9 MB of new data, the 3.6 MB unpacked dictionary and the
+  shared 26.9 MB engine (5.75 MB over the wire), and says nothing is uploaded.
+  Weights and dictionary are cached after the first press.
+- Measured cold first audio 3.6 s, then 9.9 s of audio in 0.33 s (31× realtime);
+  a warm press did it in 0.17 s (58× realtime).
+
+Worked:
+- The reference worker's streaming contract (4 then 64 phonemes, 8 lookahead,
+  feed every `new_*` state back) transferred almost verbatim, and a Node run of
+  the same loop proved the ONNX I/O before any UI existed.
+- `onnxruntime-web` was already in the tree at the pinned version, so the
+  feature added no new engine; the existing R2 `ort/` binary and CSP entry
+  covered it.
+- A Node-level G2P test and a fake download gate in the fast suite kept the
+  expensive parts (weights, WASM, audio) in the full suite.
+
+Slowed us:
+- The `.gz` dictionary was served with `Content-Encoding: gzip`, so the browser
+  decoded it and `DecompressionStream` failed on already-decoded bytes. Magic
+  bytes (`1f 8b`) now decide whether to decompress. The failure surfaced as a
+  bare `TypeError: Failed to fetch`, which is why the worker now names the file
+  that failed.
+- `page.route` does not intercept a module worker's fetch; `context.route`
+  does. The fast test was silently downloading the engine until that changed.
+- The first browser run reported "1× realtime" because the timer included
+  loading. Loading and inference are now separate clocks, and only the latter
+  feeds the realtime factor.
+
+Try next:
+- Add a voice picker only if asked; the model ships eight voices and we ship
+  one. Do not score voice quality until there is a local, reproducible way to
+  measure it.
