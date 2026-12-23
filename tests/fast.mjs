@@ -1119,7 +1119,68 @@ for (const width of [320, 360, 768]) {
 
   const sw = await fetch(`${BASE}/sw.js`);
   eq('static: service worker served', sw.status, 200);
-  includes('static: cache version is current', await sw.text(), "const CACHE = 'tinymodel-v6'");
+  const swText = await sw.text();
+  includes('static: cache version is current', swText, "const CACHE = 'tinymodel-v6'");
+
+  // Every worker is created from a URL, so none of them is in the HTML. The
+  // offline shell has to list each chunk; a missing one is an offline failure.
+  const buildAssets = JSON.parse(
+    swText.match(/const BUILD_ASSETS = (\[[^\]]*\]);/)?.[1] ?? '[]',
+  );
+  for (const [label, pattern] of [
+    ['chat model worker', /^\/assets\/worker-.+\.js$/],
+    ['PDF page worker', /^\/assets\/pdf-worker-.+\.js$/],
+    ['read-aloud speech worker', /^\/assets\/tts-worker-.+\.js$/],
+  ]) {
+    ok(
+      `static: the offline shell precaches the ${label}`,
+      buildAssets.some((asset) => pattern.test(asset)),
+      buildAssets.join(', '),
+    );
+  }
+  eq(
+    'static: the offline shell has no duplicate entries',
+    buildAssets.length,
+    new Set(buildAssets).size,
+  );
+
+  // The precache is only worth anything if the cache really answers with the
+  // network cut. Register, wait for control, then fetch the speech worker
+  // offline through the service worker.
+  {
+    const speechWorker = buildAssets.find((asset) => /tts-worker/.test(asset));
+    const { context, page, errors } = await open();
+    await visit(page, '/about', errors);
+    const controlled = await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) {
+        await new Promise((resolve) => {
+          navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
+            once: true,
+          });
+        });
+      }
+      return Boolean(navigator.serviceWorker.controller) && Boolean(registration.active);
+    });
+    eq('offline: the page is controlled by the service worker', controlled, true);
+    const precached = await page.evaluate(async (asset) => {
+      for (let attempt = 0; attempt < 60; attempt += 1) {
+        if (await caches.match(`${location.origin}${asset}`)) return true;
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+      return false;
+    }, speechWorker);
+    eq('offline: the speech worker is in the precache', precached, true);
+    await context.setOffline(true);
+    const offlineWorker = await page.evaluate(
+      (asset) => fetch(`${location.origin}${asset}`).then((response) => response.ok),
+      speechWorker,
+    );
+    eq('offline: the speech worker still answers with the network cut', offlineWorker, true);
+    eq('offline: no page errors while offline', errors, []);
+    await context.setOffline(false);
+    await context.close();
+  }
 
   const catalogResponse = await fetch(`${BASE}/android/models.json`);
   eq('static: android catalog is served', catalogResponse.status, 200);

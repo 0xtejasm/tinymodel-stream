@@ -6,11 +6,12 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 
 1. **Four agentic task cards** with local pipelines and downloadable artifacts
    (Mon 4 Jan; dated, waits for the date).
-2. **Put the read-aloud worker in the service-worker precache** — `tts-worker-*.js`
-   (124 KB) is created lazily, so an offline press on a warm cache can miss the
-   chunk; add it to the precache in `scripts/postbuild.mjs` and prove one
-   offline press. The engine, weights and dictionary still need a first online
-   press.
+2. **Prune superseded shell chunks on activate** — the service worker keeps every
+   previous build's `index-*`, `pdf-worker-*`, `tts-worker-*` and `worker-*` in
+   one cache forever, so each deploy adds ~0.7 MB of dead files. Delete
+   same-origin `/assets/` entries whose basename matches a current shell file but
+   whose hash does not, and leave everything else (lazily imported chunks, model
+   weights, the R2 runtime) alone.
 3. **Check the `/playground` 301 in Search Console** once it is connected —
    the redirect should move the old chat URL's signals to `/chat`; read any
    query still landing on `/playground` rather than guessing.
@@ -20,10 +21,18 @@ One line per item. Only three may be `next` at a time. `later` is not a promise.
 - Email capture with double opt-in, after 10k monthly visits.
 - Desktop/Tauri build for files above the browser memory ceiling.
 - Install Firefox and WebKit in CI (the workflows are still not on `main`).
-- Put the read-aloud worker (`tts-worker-*.js`, 124 KB) in the service-worker
-  precache. (Promoted to `next` on 2026-12-23.)
 
 ## shipped
+
+- **Every worker is in the offline shell** (2026-12-23) — the precache pattern
+  only caught `worker-*.js`, so the PDF page worker and the read-aloud speech
+  worker were cached only if a visitor used them online first. `postbuild` now
+  matches `(?:^|-)worker-.*\.js$`; the shell is five entries and 963,419 bytes
+  (0.96 MB), of which 144,684 bytes are the two newly listed workers. A new
+  offline check proves the speech chunk answers with `context.setOffline(true)`.
+  The cache name stays `v6` so cached model weights are not deleted (see
+  `DECISIONS.md`). Fast 558/558, live 562/562, axe 0. Deployed `738a8150`; full
+  suite, Firefox and WebKit not re-run.
 
 - **The job banner names the engine cost before the gate** (2026-12-23) — on
   `/pdf?job=<slug>`, the reader tasks now print their own `engineNote` under the

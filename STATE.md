@@ -5,6 +5,44 @@ the live site before believing it.
 
 _Last updated: 2026-12-23._
 
+## Every worker is in the offline shell (2026-12-23)
+
+`scripts/postbuild.mjs` precached the chat model worker and nothing else: the
+pattern was `^worker-.*\.js$`, so the PDF page worker and the read-aloud speech
+worker — both created with `new Worker(new URL(...))` and therefore absent from
+`index.html` — were only cached if a visitor happened to use them online first.
+An offline press of Read aloud could fail on a chunk the shell claimed to hold.
+
+The pattern is now `(?:^|-)worker-.*\.js$`, so the shell lists
+`worker-*.js`, `pdf-worker-*.js` and `tts-worker-*.js`. Measured on the live site
+after one plain visit: five shell entries, **963,419 bytes (0.96 MB)** — 550,702
+model worker, 184,588 entry JS, 125,164 speech worker, 83,445 CSS, 19,520 PDF
+worker. The two workers added here cost 144,684 bytes (0.14 MB) at install.
+
+What this does and does not fix: the chunk is now present with the network cut,
+which is what the new offline check proves. A first press still needs the engine
+(26.9 MB) and the 1.9 MB of weights and dictionary from a network, because the
+precache does not fake those; a second press on a warm device needs only caches.
+
+Implementation notes:
+
+- `public/sw.js` is unchanged; only the injected `BUILD_ASSETS` list grew. The
+  cache name stays `tinymodel-v6` on purpose: `activate` deletes differently
+  named caches, and the model weights live in this one, so a rename would re-bill
+  every returning visitor. Recorded in `DECISIONS.md`.
+- New fast checks: each of the three workers is listed, the list has no
+  duplicates, a page under service-worker control finds the speech worker in
+  `caches`, and the same URL answers with `context.setOffline(true)` while the
+  console stays clean.
+
+Verified: fast **558/558**, live **562/562**, axe 0. Deployed as
+`738a8150-2f25-4938-99c0-bede41ef90b8`; live `/sw.js` lists the five entries,
+the live suite's offline block passed 7/7, and a manual Chromium pass over
+`/`, `/chat`, `/pdf`, `/tasks` recorded 0 `cloudflareinsights.com`/`/cdn-cgi/rum`
+requests and no page errors. `verify:full`, Firefox and WebKit were not re-run:
+the change is build output plus a Chromium-only service-worker check, and no
+model, PDF or layout code path changed.
+
 ## The job banner names the engine before the gate (2026-12-23)
 
 `/pdf?job=<slug>` used to name the task and its first step, then leave the

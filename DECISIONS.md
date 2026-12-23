@@ -18,6 +18,25 @@ _Reopen if_ a permissively licensed G2P with better out-of-vocabulary coverage
 appears, or the model ships its own tokenizer. Reopen the dependency question
 only if the pinned version has to move.
 
+## 2026-12-23 — The offline shell precaches every worker chunk; the cache name stays `v6`
+
+Workers are created from a URL, so the model, PDF page and speech workers never
+appear in `index.html`; `scripts/postbuild.mjs` now lists all three in
+`BUILD_ASSETS`. That costs every visitor about 145 KB at install (0.55 MB model
+worker + 0.02 MB PDF worker + 0.13 MB speech worker; the shell totalled 0.96 MB
+when measured live), and it is treated as app code, not as part of a model or
+speech consent — the same convention the model worker has always had.
+
+The cache name is **not** bumped to `v7`. `activate` deletes every cache whose
+name differs, and model weights and the ORT runtime are cached under the same
+name, so a version bump would throw away tens or hundreds of MB that the visitor
+already paid for. A shell change is picked up by the new `sw.js` bytes
+(`updateViaCache: 'none'`), not by renaming the cache.
+
+_Reopen if_ a shell change needs to invalidate an incompatible cached asset, or
+if install cost becomes a measured problem on slow connections; the fix then is
+a targeted delete, not a rename.
+
 ## 2026-12-13 — No analytics beacons
 
 A `fetch()` on export would make the funnel measurable and put a row in the

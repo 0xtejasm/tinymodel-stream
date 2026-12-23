@@ -948,3 +948,38 @@ Slowed us:
 - The banner was a `<p>`; two paragraphs cannot nest. Turning it into a
   `div.pdf-job` with `p + p` styling is a small structural change that the
   existing text and link checks still cover, which is why they were left alone.
+
+## 2026-12-23 · offline shell covered the workers
+
+Shipped:
+- `postbuild` now precaches every worker chunk (`worker-*`, `pdf-worker-*`,
+  `tts-worker-*`), not just the chat model worker; the shell is five entries,
+  0.96 MB, and the two newly listed workers cost 144,684 bytes.
+- A check registers the service worker, waits for control, finds the speech
+  chunk in `caches`, then fetches it with `context.setOffline(true)` and asserts
+  the console stays clean.
+
+Worked:
+- The failing case was a regex, not a design: the note in the build script said
+  "the model worker is dynamically imported", and the pattern encoded that one
+  worker instead of the rule ("workers are created from a URL, so none is in the
+  HTML"). Naming the rule in the comment is what made the other two visible.
+- Measuring the shell after a plain live visit (963,419 bytes across five
+  entries) is a real number for the STATE line, not a byte count inferred from
+  the build log.
+
+Slowed us:
+- The cache name is load-bearing: `activate` deletes every other cache, and the
+  model weights live under this one, so a shell change cannot be "fixed" by a
+  version bump. That assumption had to be written into `DECISIONS.md` before the
+  next run tries it.
+- The first live `curl /sw.js` still returned the previous build's asset list
+  while the browser fetch saw the new one; edge propagation for `sw.js` is a
+  window, not a bug. Re-check with a cache-busting query before doubting the
+  deploy.
+
+Try next:
+- Bound what the cache keeps: each deploy leaves the previous `index-*`,
+  `*-worker-*` files behind, ~0.7 MB per release. Prune only the superseded
+  variants of files the shell lists, never the lazily imported chunks or the
+  weights.
